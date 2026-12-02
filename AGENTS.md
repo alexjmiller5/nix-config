@@ -124,7 +124,9 @@ routing table and workflow; this file is the in-repo map.
   reuses the selected tab list and overlaps independent metadata reads.
   Local navigation and reconnect remain available offline.
   Naming has an independent lock, so it cannot delay close/restore; redundant
-  activation refreshes skip a naming pass already in progress.
+  activation refreshes skip a naming pass already in progress. Session metadata
+  uses Core's full terminal-list snapshot rather than per-terminal CLI reads;
+  reopen duplicate checks query the saved identity labels directly.
   Tests: `tests/herdr-navigate.py`, `tests/herdr-native.py`.
   `herdr-native` registers exact Claude/Codex/Pi conversation identities.
   `close-session --agent <kind> --session <identity> [--dry-run]` safely

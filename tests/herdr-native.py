@@ -295,47 +295,18 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(n.preferred_title({"argv":["/bin/zsh"],"title":"  "}), "")
         self.assertEqual(n.preferred_title({"argv":["codex"],"title":"git status"}), "")
 
-    def test_live_summaries_are_expanded_before_identity_or_naming(self):
-        full = {
-            "address": "mini/t1",
-            "labels": {"session.agent": "codex", "session.id": SID},
-        }
-        with patch.object(
-            n,
-            "run",
-            side_effect=[
-                {"terminals": [{"address": "mini/t1", "agent": "codex"}]},
-                full,
-            ],
-        ) as call:
+    def test_terminal_metadata_comes_from_one_core_snapshot(self):
+        full = {"address": "mini/t1", "state": "live",
+                "labels": {"session.agent": "codex", "session.id": SID}}
+        finished = {"address": "t2", "state": "finished", "labels": {}}
+        with patch.object(n, "rpc", return_value={"terminals": [full, finished]}) as rpc, patch.object(n, "run", side_effect=AssertionError("No per-terminal hydration")):
             self.assertEqual(n.live_records(), [full])
-            self.assertEqual(call.call_args.args[0], [n.HC, "get", "mini/t1"])
+        rpc.assert_called_once_with("terminal.list")
 
-    def test_terminal_removed_during_listing_does_not_stop_title_updates(self):
-        missing = subprocess.CalledProcessError(
-            3, [], output='{"error":{"kind":"not_found"}}'
-        )
-        with patch.object(
-            n, "run", side_effect=[{"terminals": [{"address": "t1"}]}, missing]
-        ):
-            self.assertEqual(n.live_records(), [])
-        missing_stderr = subprocess.CalledProcessError(
-            3, [], output="", stderr='{"error":{"kind":"not_found"}}'
-        )
-        with patch.object(n, "run", side_effect=[{"terminals": [{"address": "t1"}]}, missing_stderr]):
-            self.assertEqual(n.live_records(), [])
-        unreachable = subprocess.CalledProcessError(
-            1, [], output='{"error":{"kind":"unreachable"}}'
-        )
-        with (
-            patch.object(
-                n,
-                "run",
-                side_effect=[{"terminals": [{"address": "mini/t1"}]}, unreachable],
-            ),
-            self.assertRaises(subprocess.CalledProcessError),
-        ):
-            n.live_records()
+    def test_terminal_snapshot_failure_is_not_treated_as_empty(self):
+        with patch.object(n, "rpc", side_effect=OSError("unreachable")):
+            with self.assertRaises(OSError):
+                n.live_records()
 
     def test_wrapped_core_events_refresh_titles(self):
         self.assertTrue(n.title_event({"method": "event", "params": {"type": "created"}}))
@@ -491,6 +462,15 @@ class NativeTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             n.ensure_closed(entry)
+
+    def test_reopen_duplicate_check_queries_only_saved_identities(self):
+        entry = {"original_tab": "gone", "records": {"t1": {"argv": ["codex", "resume", SID]}}}
+        with patch.object(n, "app", return_value={"spaces": []}), patch.object(n, "run", return_value={"terminals": []}) as run:
+            n.ensure_closed(entry)
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            [n.HC, "ls", "--label", "session.id=" + SID],
+            [n.HC, "ls", "--label", "session.file=" + SID],
+        ])
 
     def test_reopen_refuses_the_same_conversation_in_another_tab(self):
         entry = {
@@ -755,7 +735,7 @@ class NativeTests(unittest.TestCase):
                 }
             ]
         }
-        with patch.object(n, "run", return_value=records):
+        with patch.object(n, "rpc", return_value=records):
             self.assertEqual(n.locate("codex", SID)["terminal_id"], "t7")
             with self.assertRaises(LookupError):
                 n.locate("codex", "00000000-0000-4000-8000-000000000002")

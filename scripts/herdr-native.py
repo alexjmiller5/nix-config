@@ -129,27 +129,11 @@ def clear(terminal, session):
 
 
 def live_records():
-    # ls is a compact summary; a terminal can disappear before its get completes.
-    records = []
-    for summary in run([HC, "ls"])["terminals"]:
-        try:
-            record = (
-                summary if "labels" in summary else run([HC, "get", summary["address"]])
-            )
-        except subprocess.CalledProcessError as error:
-            try:
-                missing = (
-                    json.loads(error.stdout or error.stderr or "{}").get("error", {}).get("kind")
-                    == "not_found"
-                )
-            except ValueError:
-                missing = False
-            if missing:
-                continue
-            raise
-        if record.get("state", "live") == "live":
-            records.append(record)
-    return records
+    # Core's API includes labels and foreground metadata; the CLI ls omits them.
+    return [
+        record for record in rpc("terminal.list")["terminals"]
+        if record.get("state", "live") == "live"
+    ]
 
 
 def title_event(event):
@@ -331,13 +315,10 @@ def ensure_closed(entry):
         for record in entry.get("records", {}).values()
         if len(record["argv"]) == 3
     }
-    if identities:
-        for record in live_records():
-            labels = record.get("labels", {})
-            if (
-                labels.get("session.id") in identities
-                or labels.get("session.file") in identities
-            ):
+    # Query labels in Core instead of hydrating every unrelated terminal.
+    for identity in sorted(identities):
+        for label in ("session.id", "session.file"):
+            if run([HC, "ls", "--label", label + "=" + identity])["terminals"]:
                 raise ValueError(
                     "This conversation is already running; refusing a duplicate"
                 )
