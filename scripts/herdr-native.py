@@ -71,24 +71,10 @@ def save(path, value):
 
 
 def short_title(text):
-    words = re.findall(r"[\w]+(?:[-'][\w]+)*", text, re.UNICODE)
-    skip = {
-        "please",
-        "can",
-        "you",
-        "could",
-        "would",
-        "help",
-        "me",
-        "the",
-        "a",
-        "an",
-        "to",
-        "i",
-        "want",
-    }
-    words = [word for word in words if word.lower() not in skip]
-    return " ".join(words[:2]).title()[:24].rstrip()
+    title = " ".join(text.split())
+    if len(title) > 24 or not re.fullmatch(r"[\w]+(?:[-'][\w]+)* [\w]+(?:[-'][\w]+)*", title):
+        return ""
+    return title.title()
 
 
 def replace_title(current, previous, desired, named=True):
@@ -120,17 +106,6 @@ def register(agent, session, terminal=None, cwd=None, title=None, session_file=N
         labels["session.cwd"] = cwd
     if session_file:
         labels["session.file"] = session_file
-    if title and not (
-        previous.get("session.id") == session and previous.get("session.explicit-title")
-    ):
-        candidate = short_title(title)
-        existing = (
-            previous.get("session.title")
-            if previous.get("session.id") == session
-            else None
-        )
-        if candidate and (len(candidate.split()) >= 2 or not existing):
-            labels["session.title"] = candidate
     run([HC, "label", terminal, *[key + "=" + value for key, value in labels.items()]])
 
 
@@ -262,6 +237,7 @@ def resume_record(record):
             "argv": [agent, "resume" if agent == "codex" else "--resume", session],
             "working": status.get("state") == "working",
             "title": labels.get("session.title", ""),
+            "explicit_title": bool(labels.get("session.explicit-title")),
         }
     if agent == "pi":
         session_file = labels.get("session.file", "")
@@ -272,6 +248,7 @@ def resume_record(record):
             "argv": ["pi", "--session", session_file],
             "working": status.get("state") == "working",
             "title": labels.get("session.title", ""),
+            "explicit_title": bool(labels.get("session.explicit-title")),
         }
     if agent or foreground not in ("sh", "bash", "zsh", "fish", "nu", "pwsh"):
         raise ValueError("Cannot safely resume this program; leaving the tab open")
@@ -318,6 +295,8 @@ def label_restored(result, spec):
         labels["session.file"] = argv[2]
     if spec.get("title"):
         labels["session.title"] = spec["title"]
+        if spec.get("explicit_title"):
+            labels["session.explicit-title"] = "1"
     run(
         [
             HC,
@@ -741,29 +720,12 @@ def reopen(path):
 
 def preferred_title(record):
     labels = record.get("labels", {})
-    fallback = short_title(labels.get("session.title", ""))
-    if fallback and len(fallback.split()) == 1:
-        fallback += " Session"
     argv = record.get("argv") or []
     if not labels.get("session.agent") and argv and Path(argv[0]).name in ("zsh", "bash", "fish"):
         return " ".join(record.get("title", "").split())[:120]
     if labels.get("session.explicit-title"):
-        return short_title(fallback)
-    native = short_title(record.get("title", "").split("|", 1)[0])
-    if labels.get("session.agent") and len(native.split()) == 2 and native.lower() not in (
-        "",
-        "codex",
-        "claude",
-        "claude code",
-        "pi",
-        "working",
-        "ready",
-        "idle",
-        "done",
-        "openai codex",
-    ):
-        return native
-    return fallback or ("New Session" if labels.get("session.agent") else "")
+        return short_title(labels.get("session.title", "")) or "New Session"
+    return "New Session" if labels.get("session.agent") else ""
 
 
 def configure_spaces(declared):
@@ -995,7 +957,7 @@ def main():
             else:
                 title = short_title(args.title or "")
                 if not title:
-                    raise ValueError("A task title is required")
+                    raise ValueError("A task title needs exactly two complete words, at most 24 characters")
                 run(
                     [
                         HC,

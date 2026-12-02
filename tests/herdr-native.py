@@ -221,10 +221,10 @@ class NativeTests(unittest.TestCase):
             close.assert_not_called()
 
     def test_agent_titles_are_two_words_but_shell_commands_stay_intact(self):
-        self.assertEqual(n.short_title("Fix Broken Checkout Flow"),"Fix Broken")
+        self.assertEqual(n.short_title("Fix Broken Checkout Flow"),"")
         self.assertEqual(n.preferred_title({"labels":{"session.agent":"codex"},"title":"loginname"}),"New Session")
-        self.assertEqual(n.preferred_title({"labels":{"session.agent":"codex","session.explicit-title":"1","session.title":"Checkout"}}),"Checkout Session")
-        self.assertEqual(n.preferred_title({"labels":{"session.agent":"codex","session.explicit-title":"1","session.title":"Fix Broken Checkout"}}),"Fix Broken")
+        self.assertEqual(n.preferred_title({"labels":{"session.agent":"codex","session.explicit-title":"1","session.title":"Checkout"}}),"New Session")
+        self.assertEqual(n.preferred_title({"labels":{"session.agent":"codex","session.explicit-title":"1","session.title":"Fix Broken Checkout"}}),"New Session")
 
     def test_shell_hook_keeps_command_at_prompt_and_strips_control_characters(self):
         hook = Path(__file__).resolve().parents[1] / "home/zsh/herdr-title.zsh"
@@ -365,7 +365,7 @@ class NativeTests(unittest.TestCase):
 
     def test_short_titles_and_manual_names(self):
         self.assertEqual(
-            n.short_title("please fix the checkout bug in payments"), "Fix Checkout"
+            n.short_title("please fix the checkout bug in payments"), ""
         )
         self.assertLessEqual(
             len(n.short_title("investigate extraordinarilylongproblem with queues")), 24
@@ -613,7 +613,7 @@ class NativeTests(unittest.TestCase):
 
     def test_headless_dispatch_gets_one_named_tab_in_its_destination(self):
         document = {"version": 3, "value": {"spaces": [{"id": "captures", "tabs": []}]}}
-        record = {"address": "t1", "labels": {"dispatch.task": "opaque", "herdr.space": "captures", "session.title": "Repair Checkout"}}
+        record = {"address": "t1", "labels": {"dispatch.task": "opaque", "herdr.space": "captures", "session.title": "Repair Checkout", "session.explicit-title": "1"}}
         with tempfile.TemporaryDirectory() as d, patch.object(n, "rpc", return_value=document), patch.object(n, "live_records", return_value=[record]), patch.object(n, "run", return_value={}) as run:
             path = Path(d) / "titles.json"
             n.core_titles(path)
@@ -752,20 +752,19 @@ class NativeTests(unittest.TestCase):
             n.cycle_pane(-1)
         self.assertEqual(calls, [("pane.focus", {"pane": "mini/three"})])
 
-    def test_agent_written_title_wins_and_native_task_title_beats_prompt_fallback(self):
-        record = {
-            "title": "Repair Checkout | workstation",
-            "labels": {
-                "session.agent": "codex",
-                "session.title": "Please Fix Checkout",
-            },
-        }
-        self.assertEqual(n.preferred_title(record), "Repair Checkout")
-        record["labels"]["session.explicit-title"] = "1"
-        self.assertEqual(n.preferred_title(record), "Fix Checkout")
-        record["labels"].pop("session.explicit-title")
-        record["title"] = "Codex"
-        self.assertEqual(n.preferred_title(record), "Fix Checkout")
+    def test_prompt_and_terminal_titles_never_become_task_names(self):
+        record = {"title": "Start approved backlog work | workstation",
+                  "labels": {"session.agent": "codex", "session.title": "Start Approved"}}
+        self.assertEqual(n.preferred_title(record), "New Session")
+        record["labels"].update({"session.explicit-title": "1", "session.title": "Places Linking"})
+        self.assertEqual(n.preferred_title(record), "Places Linking")
+        for prompt in ("Start approved backlog work", "Work independently", "yes"):
+            with patch.object(n, "run", return_value={"labels": {}}) as run:
+                n.register("codex", SID, terminal="t1", title=prompt)
+                labels = run.call_args.args[0]
+                self.assertFalse(any(v.startswith("session.title=") and v != "session.title=" for v in labels))
+        self.assertEqual(n.short_title("Places Linking"), "Places Linking")
+        self.assertEqual(n.short_title("Extraordinarilylongword Linking"), "")
 
     def test_legacy_adapters_do_not_report_a_core_terminal_as_a_tui_pane(self):
         with tempfile.TemporaryDirectory() as d:
@@ -793,11 +792,13 @@ class NativeTests(unittest.TestCase):
                     "argv": ["codex", "resume", SID],
                     "cwd": "/workspace",
                     "title": "Saved Task",
+                    "explicit_title": True,
                 },
             )
             args = call.call_args.args[0]
             self.assertEqual(args[1:3], ["label", "mini/new"])
             self.assertIn("session.id=" + SID, args)
+            self.assertIn("session.explicit-title=1", args)
 
     def test_changed_split_tree_is_not_closed_from_an_old_snapshot(self):
         entry = {
