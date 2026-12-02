@@ -175,6 +175,8 @@
     ];
     runtime = "core";
     herdrWorkspace = "spb7e239b82e2e43fdbefae0439f269435";
+    # Automatic due-task dispatch is separate from explicit Requested tasks.
+    dueTasks.enable = false;
     # Claude while at least 5% of its quota is left, then Codex.
     minQuotaPercent = 5;
   };
