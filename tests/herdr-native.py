@@ -7,6 +7,7 @@ import json
 import importlib.util
 import tempfile
 import unittest
+import threading
 from pathlib import Path
 from unittest.mock import patch
 
@@ -114,6 +115,64 @@ class SelfCloseTests(unittest.TestCase):
                 n.close_session("codex", SID)
         self.assertEqual(self.killed, [])
         self.assertIsNone(self.written)
+
+
+class ClosePerformanceTests(unittest.TestCase):
+    def test_group_capture_reuses_validated_tab_list(self):
+        world = {"spaces": [{"tabs": [{"id": "a"}]}]}
+        with patch.object(n, "app", return_value=world), patch.object(n, "capture", return_value={}) as capture, patch.object(n, "close_tab"):
+            n.close_group(Path("archive"), ["a"])
+        capture.assert_called_once_with("a", world=world)
+
+    def test_remote_capture_overlaps_document_catalog_and_focus_reads(self):
+        barrier = threading.Barrier(3)
+        world = {"spaces": [{"id": "box/s", "machine": "box", "tabs": [{"id": "box/a"}]}]}
+        document = {"value": {"spaces": [{"id": "s", "name": "Work", "folder": "/workspace",
+            "tabs": [{"id": "a", "name": "Fix Tests", "root": {"id": "p", "content": {"terminal": "t1"}}}]}]}}
+        def rpc(*args, **kwargs):
+            barrier.wait(timeout=2)
+            return document
+        def run(argv, **kwargs):
+            if argv[1:3] == ["machine", "ls"]:
+                barrier.wait(timeout=2)
+                return {"machines": [{"id": "machine-id", "name": "box"}]}
+            return {"cwd": "/workspace", "foreground": {"name": "zsh"}}
+        def app(command, **kwargs):
+            self.assertEqual(command, "status", "Reuse group world; do not fetch it twice")
+            barrier.wait(timeout=2)
+            return {"focused_pane": "box/p"}
+        with patch.object(n, "rpc", side_effect=rpc), patch.object(n, "run", side_effect=run), patch.object(n, "app", side_effect=app), patch.object(n, "load", return_value=[]):
+            entry = n.capture("box/a", world=world)
+        self.assertEqual(entry["machine_id"], "machine-id")
+        self.assertEqual(entry["records"]["t1"]["argv"], [])
+
+    def test_snapshot_revalidation_overlaps_reads_but_refuses_changed_identity(self):
+        barrier = threading.Barrier(2)
+        tree = {"id": "p", "content": {"terminal": "t1"}}
+        entry = {"original_tab": "a", "machine": None, "tree": tree,
+                 "records": {"t1": {"argv": ["codex", "resume", SID]}}}
+        def rpc(*args, **kwargs):
+            barrier.wait(timeout=2)
+            return {"value": {"spaces": [{"tabs": [{"id": "a", "root": tree}]}]}}
+        def run(*args, **kwargs):
+            barrier.wait(timeout=2)
+            return {"cwd": "/workspace", "labels": {"session.agent": "codex", "session.id": "00000000-0000-4000-8000-000000000002"}}
+        with patch.object(n, "rpc", side_effect=rpc), patch.object(n, "run", side_effect=run):
+            with self.assertRaisesRegex(ValueError, "Conversation changed"):
+                n.check_snapshot(entry)
+
+
+    def test_revalidation_read_failure_never_closes_saved_tab(self):
+        entry = {"id": "snapshot", "original_tab": "a", "machine": None,
+                 "tree": {"id": "p"}, "records": {"t1": {"argv": []}}}
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "archive.json"
+            with patch.object(n, "capture", return_value=entry), patch.object(n, "rpc", side_effect=OSError("offline")), patch.object(n, "run", return_value={"cwd": "/workspace", "foreground": {"name": "zsh"}}), patch.object(n, "app") as app:
+                with self.assertRaises(OSError):
+                    n.close_tab(archive)
+                app.assert_not_called()
+                self.assertEqual(n.load(archive), [entry])
+
 
 
 class NativeTests(unittest.TestCase):

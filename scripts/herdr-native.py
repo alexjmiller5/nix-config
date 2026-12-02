@@ -10,6 +10,7 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
 STATE = Path(
     os.environ.get(
@@ -427,8 +428,8 @@ def check_connection(action):
         raise ValueError("Herdr is busy or unavailable. Action cancelled.") from None
 
 
-def capture(tab_id=None):
-    world = app("ls")
+def capture(tab_id=None, world=None):
+    world = app("ls") if world is None else world
     selected = [
         (space, tab)
         for space in world["spaces"]
@@ -441,9 +442,14 @@ def capture(tab_id=None):
         raise ValueError("No unique selected tab")
     space, tab = selected[0]
     machine = space.get("machine")
-    document = rpc("doc.get", name="herdr-app", **({"on": machine} if machine else {}))[
-        "value"
-    ]
+    # These reads are independent; remote latency should be paid once per phase.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        document_read = pool.submit(rpc, "doc.get", name="herdr-app", **({"on": machine} if machine else {}))
+        focus_read = pool.submit(app, "status")
+        machines_read = pool.submit(run, [HC, "machine", "ls"]) if machine else None
+        document = document_read.result()["value"]
+        focused = focus_read.result().get("focused_pane")
+        machines = machines_read.result()["machines"] if machines_read else []
     local_id = tab["id"].split("/", 1)[-1] if machine else tab["id"]
     matches = [
         (s, t) for s in document["spaces"] for t in s["tabs"] if t["id"] == local_id
@@ -456,7 +462,7 @@ def capture(tab_id=None):
         machine_id = next(
             (
                 item["id"]
-                for item in run([HC, "machine", "ls"])["machines"]
+                for item in machines
                 if item["name"] == machine
             ),
             None,
@@ -484,7 +490,7 @@ def capture(tab_id=None):
         == source_tab["name"],
         "tree": source_tab["root"],
         "records": records,
-        "focused": app("status").get("focused_pane"),
+        "focused": focused,
         "index": next(
             i for i, t in enumerate(space["tabs"], 1) if t["id"] == tab["id"]
         ),
@@ -493,9 +499,14 @@ def capture(tab_id=None):
 
 def check_snapshot(entry):
     machine = entry.get("machine")
-    document = rpc("doc.get", name="herdr-app", **({"on": machine} if machine else {}))[
-        "value"
-    ]
+    with ThreadPoolExecutor(max_workers=min(16, len(entry.get("records", {})) + 1)) as pool:
+        document_read = pool.submit(rpc, "doc.get", name="herdr-app", **({"on": machine} if machine else {}))
+        record_reads = {
+            terminal: pool.submit(run, [HC, "get", machine + "/" + terminal if machine else terminal])
+            for terminal in entry.get("records", {})
+        }
+        document = document_read.result()["value"]
+        current_records = {terminal: resume_record(future.result()) for terminal, future in record_reads.items()}
     local_id = (
         entry["original_tab"].split("/", 1)[-1] if machine else entry["original_tab"]
     )
@@ -508,8 +519,7 @@ def check_snapshot(entry):
     if len(matches) != 1 or matches[0]["root"] != entry["tree"]:
         raise ValueError("Tab layout changed while saving; tab left open")
     for terminal, saved in entry.get("records", {}).items():
-        address = machine + "/" + terminal if machine else terminal
-        current = resume_record(run([HC, "get", address]))
+        current = current_records[terminal]
         if current.get("argv") != saved.get("argv"):
             raise ValueError("Conversation changed while saving; tab left open")
         saved["working"] = current.get("working", False)
@@ -565,10 +575,10 @@ def close_session(agent, session, dry_run=False):
 def close_group(path, tab_ids):
     if not tab_ids or len(set(tab_ids)) != len(tab_ids):
         raise ValueError("Select distinct open tabs")
-    spaces = app("ls")["spaces"]
-    if not any(set(tab_ids) <= {t["id"] for t in s["tabs"]} for s in spaces):
+    world = app("ls")
+    if not any(set(tab_ids) <= {t["id"] for t in s["tabs"]} for s in world["spaces"]):
         raise ValueError("Selected tabs must still be open in the same space")
-    entries = [capture(tab_id) for tab_id in tab_ids]
+    entries = [capture(tab_id, world=world) for tab_id in tab_ids]
     for tab_id, entry in zip(tab_ids, entries):
         close_tab(path, tab_id, entry=entry)
 

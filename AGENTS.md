@@ -118,8 +118,10 @@ routing table and workflow; this file is the in-repo map.
   Hammerspoon dispatches Cmd+Shift+[/] directly to the custom layout for
   in-process global traversal, with `herdr-navigate` as the fallback for other
   layouts. Native hotkeys launch installed executables without login shells.
-  Remote create/close/restore/split/pane shortcuts use a bounded read-only
-  connection preflight; failed checks cancel rather than queue the action.
+  Remote create/restore/split/pane shortcuts use an asynchronous bounded read-only
+  connection preflight; restore resolves its saved machine by stable ID.
+  Close relies on its own durable snapshot and exact identity revalidation,
+  reuses the selected tab list and overlaps independent metadata reads.
   Local navigation and reconnect remain available offline.
   Naming has an independent lock, so it cannot delay close/restore; redundant
   activation refreshes skip a naming pass already in progress.
