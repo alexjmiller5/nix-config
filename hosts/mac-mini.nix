@@ -152,7 +152,8 @@
     enable = true;
     user = username;
     url = "https://networth.nqipomyrjb.workers.dev";
-    herdrWorkspace = "w1";
+    runtime = "core";
+    herdrWorkspace = "sp127095d663503df24b4375896791bc98";
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Herdr tab here. Outbound long poll on the hub subscription over

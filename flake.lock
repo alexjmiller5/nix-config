@@ -420,11 +420,11 @@
       },
       "locked": {
         "dir": "host",
-        "lastModified": 1791936762,
-        "narHash": "sha256-nItQnP2mP2Y1JPItsPw5GIWwVOKJcrnEdGR2djjUAfA=",
+        "lastModified": 1794612188,
+        "narHash": "sha256-t0tST0FJv1iN2XEYcqEjA9XEXJiUDFjgCvjLpkLqaQU=",
         "owner": "alexjmiller5",
         "repo": "networth",
-        "rev": "74db6857f11c43137a87e1c2e5b70b7f98e02080",
+        "rev": "cdef1cd53a42315495bf35936cdaad93a2210b23",
         "type": "github"
       },
       "original": {
