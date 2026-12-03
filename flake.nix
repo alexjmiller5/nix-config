@@ -88,6 +88,10 @@
       url = "github:alexjmiller5/page-archiver";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ota-install = {
+      url = "github:alexjmiller5/ios-app";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Find My friend-city collector (nix-darwin module, mini only): appends
     # city-grade checks to the soma stream friend_city_checks.
     findmy-cli = {
@@ -239,6 +243,7 @@
                 inputs.soma.homeModules.default
                 inputs.people-sync.homeModules.default
                 inputs.page-archiver.homeModules.default
+                inputs.ota-install.homeModules.default
                 inputs.verdict.homeModules.default
                 inputs.session-recovery.homeModules.default
               ];

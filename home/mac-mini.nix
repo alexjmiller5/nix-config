@@ -131,6 +131,9 @@ in
   # Photos discovery runs only on the mini; the app owns its baseline and enrollment.
   services.shared-album-reminders.enable = true;
 
+  # The private shared IPA page lives on the mini only.
+  services.ota-install.enable = true;
+
   # healthchecks.io check "mac-mini" (account: the primary Gmail, API key in
   # the AI Agent vault) emails when these pings stop for 5 minutes.
   services.heartbeat = {

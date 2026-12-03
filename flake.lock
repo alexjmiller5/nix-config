@@ -577,6 +577,26 @@
         "type": "github"
       }
     },
+    "ota-install": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796328957,
+        "narHash": "sha256-3YLTDzSJuDG/8NDrcWxEs27EoxKpSRPSt45BG8F3iOM=",
+        "owner": "alexjmiller5",
+        "repo": "ios-app",
+        "rev": "1c550e78690b013071de7ec630aa0dbd9676ed37",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "ios-app",
+        "type": "github"
+      }
+    },
     "page-archiver": {
       "inputs": {
         "nixpkgs": [
@@ -1085,6 +1105,7 @@
         "nix-openclaw-tools": "nix-openclaw-tools",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixpkgs": "nixpkgs_2",
+        "ota-install": "ota-install",
         "page-archiver": "page-archiver",
         "people-sync": "people-sync",
         "pi": "pi",
