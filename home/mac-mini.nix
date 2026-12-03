@@ -61,6 +61,12 @@ in
     spb7e239b82e2e43fdbefae0439f269435 = "Captures";
   };
 
+  # Silence the mini by default; the laptop keeps its own volume settings.
+  macos.audioVolume = {
+    output = 0;
+    alert = 0;
+  };
+
   # Quiet headless host; the laptop keeps its own notification preferences.
   macos.notificationPrefs.apps = {
     "com.apple.FaceTime" = {
@@ -99,6 +105,7 @@ in
     ./spotify-player.nix
     # Headless: no idle screen saver, so the desktop agents drive never locks.
     ./macos/screensaver.nix
+    ./macos/audio-volume.nix
     ./macos/notification-prefs.nix
     ./heartbeat.nix
   ];

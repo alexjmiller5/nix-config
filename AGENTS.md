@@ -190,7 +190,7 @@ routing table and workflow; this file is the in-repo map.
   the complete signed upstream package from `pkgs/codex-native.nix` in the Nix
   store; the cask remains available for existing sessions that use its paths.
   Update the pinned native package when upgrading the installed Codex version),
-  `macos/{finder,menu-bar,duti,nightlight,spotlight-raycast,chrome-extension-storage,chrome-remote-debugging,notification-prefs,screensaver}.nix`
+  `macos/{finder,menu-bar,duti,nightlight,spotlight-raycast,chrome-extension-storage,chrome-remote-debugging,audio-volume,notification-prefs,screensaver}.nix`
   (activation-script defaults by concern, each exported via `homeModules`;
   the mini disables Messages, FaceTime and Phone notifications;
   its `call-relay-off` manual step disables nearby-iPhone cellular calls in
