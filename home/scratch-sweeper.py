@@ -72,8 +72,10 @@ def open_files(timeout):
         field = field.removeprefix("\n")
         if field.startswith("p") and field[1:].isascii() and field[1:].isdigit():
             have_process = True
-        elif not have_process or not field or field[0] not in ("f", "n") or len(field) < 2:
+        elif not have_process or not field or field[0] not in ("f", "n") or field == "f":
             raise RuntimeError("lsof returned malformed or unexpected fields")
+        # macOS emits a bare n for descriptors without a name. It is a valid
+        # framed record, but contributes no filesystem path to the inventory.
         if field.startswith("n/"):
             name = field[1:].removesuffix(" (deleted)")
             paths.add(Path(name).resolve())
