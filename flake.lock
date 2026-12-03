@@ -605,11 +605,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796320467,
-        "narHash": "sha256-NUr02DDsGRta4Wz14g68syGmwFryYslTRCw9UaNLd9A=",
+        "lastModified": 1796322034,
+        "narHash": "sha256-1CvD5ABOcUzuFhw7WEt8nnqwyz1/5i+OJlbWz5TmggI=",
         "owner": "alexjmiller5",
         "repo": "people-sync",
-        "rev": "7bfc4b84e23a9a2d330428c714638f6081706882",
+        "rev": "25de35b72a867e1d963346ab3b8f1a888c4e0df6",
         "type": "github"
       },
       "original": {
