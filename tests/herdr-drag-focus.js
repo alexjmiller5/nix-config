@@ -78,6 +78,17 @@ source.handlers["down-left"](event, worker);
 sidebar.drag.lifted = true;
 sidebar.hoverDrop({id:"other-host",machine:"remote"}, null, worker);
 assert.equal(executions.length, 0, "different machines reject a drop");
+// Adjacent spaces can both be inside the original reorder hit area.
+sidebar.drag.valid = true;
+nodes.find(n => n.id === "space-same-host").handlers.move(event, worker);
+nodes.length = 0;
+sidebar.render();
+assert.deepEqual(
+  nodes.map(node => node.id).filter(id => typeof id === "string" && id.startsWith("sidebar-insertion-slot-")),
+  ["sidebar-insertion-slot-same-host"],
+  "hovering another space heading shows only the destination slot"
+);
+
 nodes.find(n => n.id === "terminal-target-terminal").handlers.move(
   {...event, position:{x:100,y:10}}, worker
 );

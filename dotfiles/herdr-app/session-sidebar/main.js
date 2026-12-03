@@ -78,7 +78,7 @@ export default class AgentSidebar extends View {
       rows.splice(index < 0 ? rows.length : index, 0, {gap:true});
       return rows;
     }
-    if (!this.drag?.lifted || this.drag.valid === false || this.drag.space !== space.id) return space.rows;
+    if (!this.drag?.lifted || this.drag.destination || this.drag.valid === false || this.drag.space !== space.id) return space.rows;
     const tabs=space.tabs.filter(t=>!this.drag.ids.includes(t.id));
     tabs.splice(this.drag.index,0,{gap:true});
     return tabs.flatMap(tab=>tab.gap ? [{gap:true}] : space.rows.filter(row=>row.tab===tab.id));
