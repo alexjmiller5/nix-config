@@ -46,6 +46,7 @@ class LaunchTests(unittest.TestCase):
             master, slave = pty.openpty()
             env = dict(os.environ, HERDR_CORE_BIN=str(core), HERDR_TUI_BIN=str(legacy), SSH_TTY="/dev/test")
             proc = subprocess.Popen(["/bin/bash", str(SCRIPT)], env=env, stdin=slave, stdout=slave, stderr=slave)
+            os.write(master, b"1\n")
             os.close(slave)
             output = b""
             try:
@@ -56,11 +57,51 @@ class LaunchTests(unittest.TestCase):
                         except OSError: break
                     if proc.poll() is not None: break
                 self.assertEqual(proc.poll(), 0, output.decode())
-                self.assertEqual(output.strip(), b"CORE attach")
+                self.assertIn(b"Select an existing session", output)
+                self.assertIn(b"Start a new session", output)
+                self.assertIn(b"CORE attach", output)
             finally:
                 if proc.poll() is None: proc.kill()
                 proc.wait()
                 os.close(master)
+
+
+    def test_interactive_new_session_and_cancel(self):
+        import json
+        import pty
+        import select
+        import time
+        for choice, expected in ((b"2\n", ["connect", "run", "attach"]), (b"q\n", []), (b"invalid\nq\n", [])):
+            with self.subTest(choice=choice), tempfile.TemporaryDirectory() as scratch:
+                root = Path(scratch)
+                log = root / "calls"
+                core = root / "core"
+                core.write_text("#!/usr/bin/python3\nimport json,os,sys\nwith open(os.environ['CALLS'], 'a') as f: f.write(json.dumps(sys.argv[1:]) + '\\n')\nif sys.argv[1] == 'connect': print(json.dumps({'result':{'value':{'spaces':[{'id':'space-id'}]}}}))\nif sys.argv[1] == 'run': print(json.dumps({'address':'t9'}))\n")
+                core.chmod(0o755)
+                master, slave = pty.openpty()
+                env = dict(os.environ, HERDR_CORE_BIN=str(core), HERDR_SPACE_ID="space-id", CALLS=str(log))
+                proc = subprocess.Popen(["/bin/bash", str(SCRIPT)], env=env, stdin=slave, stdout=slave, stderr=slave)
+                os.close(slave)
+                os.write(master, choice)
+                output = b""
+                try:
+                    deadline = time.monotonic() + 3
+                    while time.monotonic() < deadline:
+                        if select.select([master], [], [], .1)[0]:
+                            try: output += os.read(master, 65536)
+                            except OSError: break
+                        if proc.poll() is not None: break
+                    self.assertEqual(proc.poll(), 0, output.decode())
+                    calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+                    self.assertEqual([call[0] for call in calls], expected)
+                    if expected:
+                        self.assertIn("--no-parent", calls[1])
+                        self.assertIn(env["HOME"], calls[1])
+                        self.assertEqual(calls[2], ["attach", "t9"])
+                finally:
+                    if proc.poll() is None: proc.kill()
+                    proc.wait()
+                    os.close(master)
 
     def test_new_requires_explicit_space(self):
         result = subprocess.run(["/bin/bash", str(SCRIPT), "new"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True)

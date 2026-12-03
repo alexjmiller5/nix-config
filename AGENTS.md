@@ -144,7 +144,11 @@ routing table and workflow; this file is the in-repo map.
   remote core. Native identities are resolved before TUI fallback by the shared
   lifecycle helper. Legacy adapters ignore core terminals; zsh clears inherited
   TUI context. Pi emits native OSC 7501 state from the shared adapter.
-  `hdr` opens the native desktop locally and attaches directly to Core over SSH.
+  `hdr` offers existing-session selection or a new persistent shell when run
+  interactively without arguments; `hdr new [command...]` creates and attaches
+  directly. Noninteractive launches open the native desktop locally or attach
+  to Core over SSH. The mini authorizes the mobile SSH public key through
+  its declared authorized-keys activation.
   The native iOS app connects directly to Core and shares its sessions with the desktop.
   `programs.herdr-desktop.spaces` ensures named Core spaces at activation while preserving their tabs. The mini routes capture dispatch into Captures; ordinary terminals use Default.
   App/core versions are Nix-owned; do not apply in-app updates.

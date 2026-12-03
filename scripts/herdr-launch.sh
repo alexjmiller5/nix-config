@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 core=${HERDR_CORE_BIN:-herdr-core}
+if [[ $# -eq 0 && -t 0 ]]; then
+  while true; do
+    printf '1) Select an existing session\n2) Start a new session\nq) Cancel\n' >&2
+    read -r -p 'Choose [1/2/q]: ' choice || exit 0
+    case "$choice" in
+      1) exec "$core" attach ;;
+      2) set -- new; break ;;
+      q|Q) exit 0 ;;
+      *) printf 'Choose 1, 2, or q.\n' >&2 ;;
+    esac
+  done
+fi
 # New terminals share the native desktop space and persist after detaching.
 if [[ ${1:-} == new ]]; then
   shift
