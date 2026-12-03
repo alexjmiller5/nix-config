@@ -518,6 +518,33 @@ class NativeTests(unittest.TestCase):
                 n.close_tab(Path("/unused"))
             call.assert_not_called()
 
+    def test_close_ends_agent_even_when_working_status_is_stale(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "archive.json"
+            entry = {"id": "closed", "original_tab": "mini/selected", "machine": "mini",
+                     "records": {"t1": {"argv": ["codex", "resume", SID], "working": True}}}
+            open_tabs = {"mini/selected"}
+            live = {"t1"}
+
+            def core(argv, **kwargs):
+                if argv[1] == "kill":
+                    self.assertFalse(open_tabs)
+                    live.remove("t1")
+                return {"state": "live", "status": {"state": "working"}}
+
+            def desktop(command, **kwargs):
+                self.assertEqual(n.load(path), [entry])
+                open_tabs.remove(kwargs["id"])
+
+            with (patch.object(n, "capture", return_value=entry),
+                  patch.object(n, "check_snapshot"),
+                  patch.object(n, "run", side_effect=core),
+                  patch.object(n, "app", side_effect=desktop)):
+                n.close_tab(path, "mini/selected")
+            self.assertFalse(open_tabs)
+            self.assertFalse(live)
+            self.assertEqual(n.load(path)[0]["records"]["t1"]["argv"][-1], SID)
+
     def test_closed_remote_agent_reopens_exact_identity_after_last_space_closes(self):
         world = {
             "spaces": [

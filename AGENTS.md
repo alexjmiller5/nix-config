@@ -122,6 +122,7 @@ routing table and workflow; this file is the in-repo map.
   connection preflight; restore resolves its saved machine by stable ID.
   Close relies on its own durable snapshot and exact identity revalidation,
   reuses the selected tab list and overlaps independent metadata reads.
+  Explicit close ends captured processes even when advisory agent status remains working.
   Local navigation and reconnect remain available offline.
   Naming has an independent lock, so it cannot delay close/restore; redundant
   activation refreshes skip a naming pass already in progress. Session metadata

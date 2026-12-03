@@ -573,18 +573,7 @@ def close_tab(path, tab_id=None, entry=None):
     history.append(entry)
     save(path, history)  # A durable snapshot is required before ending any process.
     check_snapshot(entry)
-    for terminal, record in entry.get("records", {}).items():
-        if record.get("working"):
-            address = (
-                entry["machine"] + "/" + terminal if entry["machine"] else terminal
-            )
-            run([HC, "interrupt", address, "--timeout", "5"])
-            if (run([HC, "get", address]).get("status") or {}).get(
-                "state"
-            ) == "working":
-                raise ValueError(
-                    "The agent did not stop; snapshot saved and tab left open"
-                )
+    # Explicit close ends the process; advisory agent status can remain stale after stop.
     app("tab.close", id=entry["original_tab"], confirmed=True)
     # The window queues its kills; finish them before an immediate undo-close.
     for terminal in entry.get("records", {}):
