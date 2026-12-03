@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, theme, openOverlay, nextCommand, hc, exec, notify, shared, setShared, props, home, window as win } from "herdr";
+import { spaces, panes, run, theme, openOverlay, nextCommand, hc, exec, notify, shared, setShared, props, home, layout, settings, checking, window as win } from "herdr";
 
 export function sessionDestination(allSpaces, step) {
   const tabs=allSpaces.flatMap(space=>space.tabs.filter(tab=>!tab.settled).map(tab=>({id:tab.id,current:space.active && tab.active})));
@@ -145,6 +145,7 @@ function iconButton(id, icon, onClick) {
 
 export default class TerminalsBar extends View {
   init(_props, cx) {
+    if (checking()) return;
     this.selected = [];
     this.widths = {};
     setShared("compact.tabs.selection", null);
@@ -153,6 +154,7 @@ export default class TerminalsBar extends View {
         const command = await nextCommand();
         if (command === "new-space") this.newSpace(cx);
         if (command === "close") this.closeSelected(cx);
+        if (command === "toggle") this.toggle();
         if (command === "next" || command === "previous") {
           const id=sessionDestination(spaces(),command === "next" ? 1 : -1);
           if (id) run("tab.select",{id});
@@ -164,6 +166,28 @@ export default class TerminalsBar extends View {
         }
       }
     });
+  }
+
+  toggle() {
+    const tabs = layout()?.children?.find(node => node.id === "tabs");
+    // Keep the mod mounted so its keyboard commands still work.
+    run("layout.resize", {id:"tabs", px:tabs?.size?.px === 1 ? 38 : 1});
+  }
+
+  reserveWindowControls(root, window, collapsed) {
+    const body = root?.children?.find(node => node.id === "body");
+    const gutter = body?.children?.find(node => node.id === "window-gutter");
+    if (!gutter) return;
+    const sidebarHidden = body.children.find(node => node.id === "sidebar")?.hidden;
+    const needed = Boolean(collapsed && sidebarHidden && window?.platform === "macos" && !window.fullscreen);
+    const shown = !gutter.hidden;
+    if (shown !== needed) {
+      run(needed ? "layout.show" : "layout.hide", {id:gutter.id});
+    }
+    if (needed) {
+      const width = Math.ceil((root.traffic_lights[0] + 62) / settings().zoom);
+      if (gutter.size.px !== width) run("layout.resize", {id:gutter.id, px:width});
+    }
   }
 
   newSpace(cx) {
@@ -249,22 +273,30 @@ export default class TerminalsBar extends View {
   }
 
   render() {
+    const root = layout();
+    const w = win() ?? {};
+    const collapsed = root?.children?.find(node => node.id === "tabs")?.size?.px === 1;
+    this.reserveWindowControls(root, w, collapsed);
+    if (collapsed) {
+      this.drag = null;
+      return div().size_full();
+    }
+
     const t = theme();
     const space = spaces().find((p) => p.active);
     if (!space) return div();
     const ids = space.tabs.map(t => t.id);
+    const selection = shared("compact.tabs.selection");
     if (this.spaceId !== space.id) {
       this.drag = null;
       this.spaceId = space.id;
       this.selected = [];
       this.anchor = space.tabs.find(t => t.active)?.id;
-      setShared("compact.tabs.selection", null);
+      if (selection?.space !== space.id) setShared("compact.tabs.selection", null);
     }
-    const selection = shared("compact.tabs.selection");
     this.selected = selection?.space === space.id ? selection.ids.filter(id => ids.includes(id)) : [];
     if (selection?.space === space.id) this.anchor = selection.anchor;
     const all = panes();
-    const w = win() ?? {};
 
     const tab = (c) => {
       if (c.gap) return div().id("top-insertion-slot").w(c.width).h_full().flex_none().rounded(10)

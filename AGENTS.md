@@ -18,7 +18,7 @@ routing table and workflow; this file is the in-repo map.
 * `home/` — home-manager modules by concern: `common` (base identity; pulls
   `git.nix`, `git-signing.nix`, `git-hooks.nix`, `scripts.nix`, `cli-tools.nix`, `op-wrappers.nix`,
   `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
-  `herdr-app.nix` (native app/core, shared keys/themes and opt-in pinned Threads/Pasture examples and a minimal Terminals sidebar grouped by machine and space, including ordinary terminal panes, persistent configured machines, agent logos and native status dots, with always-available local navigation and title-sized tabs with range selection, group close, move controls and same-space drag reordering for GUI clients),
+  `herdr-app.nix` (native app/core, shared keys/themes and opt-in pinned Threads/Pasture examples and a minimal Terminals sidebar grouped by machine and space, including ordinary terminal panes, persistent configured machines, agent logos and native status dots, with always-available local navigation, a collapsible top tab bar, shared range selection, and drag reordering for tabs and spaces in the sidebar),
   `herdr-codex.nix` (exported pane-local TUI Codex registration relay over the shared daemon; native core clients run without the daemon and interactive launches discard inherited NO_COLOR so input shading remains visible; their Herdr marker forwards copies to attached viewers while stale TUI pane/socket identity is cleared),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   `agent-env.nix` (shared credential initialization in `.zshenv` and
@@ -137,7 +137,7 @@ routing table and workflow; this file is the in-repo map.
   pane working directories and split topology. Unregistered Codex/Claude tabs reopen through their resume picker.
   It refuses malformed identities and duplicate/uncertain restores; it never replays arbitrary foreground jobs.
   Shells reopen as fresh shells. Native close buttons bypass the undo snapshot.
-  Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. Cmd+N creates and names a space in the Terminals layout, Cmd+Option+R renames the active space, and sidebar dragging moves live tabs between spaces on their current machine. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
+  Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. In the Terminals layout, Shift-click selects a range in either bar. The sidebar moves selected tabs within or between spaces on the same machine, previews the new order immediately, and restores the saved order on failure. Drag a space heading to reorder spaces on its machine. Cmd+Shift+B toggles the top tab bar. Cmd+B toggles the sidebar. When both are hidden, a narrow left gutter clears the macOS window controls. Cmd+N creates and names a space, and Cmd+Option+R renames the active space. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
   Both Macs run the event-driven `herdr-native-titles` launchd agent. It persists local task names through version-checked Core document writes even without a desktop viewer, adopts live dispatched terminals into their labeled spaces once, then refreshes visible app tabs from
   explicit agent-written task labels (exactly two complete words, at most 24 characters), or `New Session` until named,
   preserving manual labels. Hammerspoon activation refreshes names on reopen.

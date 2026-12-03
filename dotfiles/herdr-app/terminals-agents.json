@@ -36,6 +36,7 @@
       "size": {
         "px": 38
       },
+      "min": 1,
       "window_drag": true,
       "content": {
         "mod": "compact-terminals-bar",
@@ -62,6 +63,14 @@
           },
           "min": 140,
           "max": 300
+        },
+        {
+          "id": "window-gutter",
+          "type": "column",
+          "size": { "px": 78 },
+          "hidden": true,
+          "window_drag": true,
+          "children": []
         },
         {
           "id": "main",

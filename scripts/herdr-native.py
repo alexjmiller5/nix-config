@@ -733,8 +733,6 @@ def move_tabs(tab_ids, space_id, before=None, source_space=None):
     machine = origin.get("machine")
     if machine != target.get("machine"):
         raise ValueError("Moving tabs requires spaces on the same machine")
-    if origin is target:
-        return
     on = {"on": machine} if machine else {}
     document = rpc("doc.get", name="herdr-app", **on)
     value = document["value"]
@@ -750,14 +748,18 @@ def move_tabs(tab_ids, space_id, before=None, source_space=None):
     tabs = [tab for tab in source_tabs if tab["id"] in local_ids]
     if len(tabs) != len(ids) or destination is None:
         raise ValueError("Tab or destination changed; refresh the spaces")
-    target_tabs = destination.setdefault("tabs", [])
+    remaining = [tab for tab in source_tabs if tab["id"] not in local_ids]
+    target_tabs = remaining if source is destination else list(destination.get("tabs", []))
     index = len(target_tabs)
     if before:
         index = next((i for i, tab in enumerate(target_tabs) if tab["id"] == local(before)), None)
         if index is None:
             raise ValueError("The drop position changed; try again")
-    source["tabs"] = [tab for tab in source_tabs if tab["id"] not in local_ids]
     target_tabs[index:index] = tabs
+    if source is destination and target_tabs == source_tabs:
+        return
+    source["tabs"] = remaining
+    destination["tabs"] = target_tabs
     rpc("doc.set", name="herdr-app", version=document["version"], value=value, **on)
 
 

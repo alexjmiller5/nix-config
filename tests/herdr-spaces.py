@@ -35,6 +35,28 @@ class SpaceTests(unittest.TestCase):
         self.assertEqual([t["id"] for t in spaces[0]["tabs"]], ["a2"])
         self.assertEqual([t["id"] for t in spaces[1]["tabs"]], ["b1", "a1", "a3", "b2"])
 
+    def test_same_space_drop_updates_once_and_keeps_the_group_in_order(self):
+        tabs = [{"id": id} for id in ("a", "b", "c", "d")]
+        world = {"spaces": [{"id": "space", "tabs": tabs}]}
+        with patch.object(n, "app", return_value=world), patch.object(
+            n, "rpc", return_value={"version": 3, "value": copy.deepcopy(world)}
+        ) as rpc:
+            n.move_tabs(["c", "a"], "space", before="d", source_space="space")
+        self.assertEqual(rpc.call_count, 2)
+        self.assertEqual(rpc.call_args.kwargs["version"], 3)
+        ordered = rpc.call_args.kwargs["value"]["spaces"][0]["tabs"]
+        self.assertEqual([tab["id"] for tab in ordered], ["b", "a", "c", "d"])
+
+    def test_same_space_drops_reject_stale_positions_and_skip_no_ops(self):
+        world = {"spaces": [{"id": "space", "tabs": [{"id": "a"}, {"id": "b"}]}]}
+        with patch.object(n, "app", return_value=world), patch.object(
+            n, "rpc", return_value={"version": 3, "value": copy.deepcopy(world)}
+        ) as rpc:
+            n.move_tabs(["b"], "space")
+            with self.assertRaisesRegex(ValueError, "drop position changed"):
+                n.move_tabs(["b"], "space", before="gone")
+        self.assertEqual([call.args[0] for call in rpc.call_args_list], ["doc.get", "doc.get"])
+
     def test_cross_machine_move_is_rejected_before_writing(self):
         world = {"spaces": [{"id": "a", "machine": None, "tabs": [{"id": "tab"}]}, {"id": "mini/b", "machine": "mini", "tabs": []}]}
         with patch.object(n, "app", return_value=world), patch.object(n, "rpc") as rpc:

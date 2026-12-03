@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { agents, spaces, panes, machines, hc, run, exec, notify, openOverlay, shared, setShared, theme, home, props, setAgentOrder } from "herdr";
+import { agents, spaces, panes, machines, hc, run, exec, notify, openOverlay, shared, setShared, theme, home, props, setAgentOrder, layout, settings, checking, window as win } from "herdr";
 
 export function previewPosition(pointer, bounds) {
   const marginY=Math.min(8,Math.max(0,(bounds.height-34)/2));
@@ -21,6 +21,27 @@ export function insertionSlot(sizes, gap, spacing, current, pointer) {
     at+=size+spacing;
   });
   return next;
+}
+
+function previewTabMove(allSpaces, {ids, space, destination, before}) {
+  const source = allSpaces.find(item => item.id === space);
+  const target = allSpaces.find(item => item.id === destination);
+  if (!source || !target) return allSpaces;
+  const selected = source.tabs.filter(tab => ids.includes(tab.id));
+  if (selected.length !== ids.length) return allSpaces;
+
+  const remaining = source.tabs.filter(tab => !ids.includes(tab.id));
+  const tabs = source === target ? remaining : [...target.tabs];
+  const index = before ? tabs.findIndex(tab => tab.id === before) : tabs.length;
+  if (index < 0) return allSpaces;
+  tabs.splice(index, 0, ...selected);
+  if (source === target && tabs.every((tab, i) => tab.id === source.tabs[i].id)) return allSpaces;
+
+  return allSpaces.map(item => {
+    if (item === target) return {...item, tabs};
+    if (item === source) return {...item, tabs:remaining};
+    return item;
+  });
 }
 
 export function groupSidebar(allSpaces, allPanes, sessions, allMachines = []) {
@@ -52,6 +73,7 @@ export function selectMachine(machine, allSpaces) {
 
 export default class AgentSidebar extends View {
   init(_props, cx) {
+    if (checking()) return;
     this.connections = [];
     this.refreshMachines(cx);
     cx.timer.every(15000, cx => this.refreshMachines(cx));
@@ -71,7 +93,19 @@ export default class AgentSidebar extends View {
     });
   }
 
+  selectPane(space, pane, shift) {
+    const selection = shared("compact.tabs.selection");
+    const ids = space.tabs.map(tab => tab.id);
+    const previous = selection?.space === space.id ? selection.anchor : space.tabs.find(tab => tab.active)?.id;
+    const anchor = shift && ids.includes(previous) ? previous : pane.tab;
+    const first = ids.indexOf(anchor), last = ids.indexOf(pane.tab);
+    const selected = shift ? ids.slice(Math.min(first, last), Math.max(first, last) + 1) : [];
+    setShared("compact.tabs.selection", {space:space.id, ids:selected, anchor});
+    run("pane.focus", {pane:pane.pane});
+  }
+
   dragRows(space) {
+    if (this.drag?.kind !== "tab") return space.rows;
     if (this.drag?.destination?.id === space.id && this.drag.showGap) {
       const rows = [...space.rows];
       const index = rows.findIndex(row => row.tab === this.drag.before);
@@ -85,7 +119,7 @@ export default class AgentSidebar extends View {
   }
 
   canDropIn(space) {
-    return this.drag?.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
+    return this.drag?.kind === "tab" && this.drag.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
   }
 
   hoverDrop(space, before, cx, showGap = true) {
@@ -97,58 +131,102 @@ export default class AgentSidebar extends View {
     cx.notify();
   }
 
-  dropIn(space, before, cx) {
-    if (!this.canDropIn(space)) return;
-    const { ids, space: source } = this.drag;
-    this.drag = null;
-    this.suppressClick = true;
-    cx.stop_propagation();
+  hoverSpace(space, group, event, cx) {
+    const drag = this.drag;
+    if (drag?.kind !== "space") return;
+    drag.lifted ||= Math.hypot(event.position.x-drag.start.x,event.position.y-drag.start.y)>4;
+    const after = event.position.y > event.bounds.y + event.bounds.height / 2;
+    const spaces = group.spaces.map(space => space.id);
+    const source = spaces.indexOf(drag.source);
+    const neighbors = spaces.filter(id => id !== drag.source);
+    const index = neighbors.indexOf(space.id) + Number(after);
+    const target = drag.lifted && source >= 0 && space.id !== drag.source && index !== source
+      ? {id:space.id, after, index:index+1} : null;
+    if (drag.target?.id === target?.id && drag.target?.after === target?.after) return;
+    drag.target = target;
     cx.notify();
+  }
+
+  dropTabs({ids, space:source}, destination, before, cx) {
+    const move = {ids, space:source, destination, before};
+    const allSpaces = spaces();
+    if (previewTabMove(allSpaces, move) === allSpaces) return;
+    this.pendingMove = move;
+    const selection = JSON.stringify(shared("compact.tabs.selection"));
     const helper = props()?.nativeHelper;
-    cx.spawn(async () => {
+    cx.spawn(async cx => {
       try {
         if (!helper?.startsWith("/")) throw new Error("The installed move helper is unavailable");
-        const args = ["move-tab", "--tabs", ...ids, "--space", space.id, "--source-space", source];
+        const args = ["move-tab", "--tabs", ...ids, "--space", destination, "--source-space", source];
         if (before) args.push("--before", before);
         const result = await exec(helper, args);
         if (result.code !== 0) throw new Error(result.stderr.trim() || "Could not move tabs");
-        setShared("compact.tabs.selection", null);
+        const current = shared("compact.tabs.selection");
+        if (source !== destination && current?.space === source && JSON.stringify(current) === selection) {
+          setShared("compact.tabs.selection", null);
+        }
+        // Give the app's document subscription time to observe the saved order.
+        if (this.pendingMove === move) cx.timer.after(5000, cx => this.finishPreview(move, cx));
       } catch (error) {
+        this.finishPreview(move, cx);
         notify({title: "Tab move failed", body: String(error)});
       }
     });
   }
 
+  finishPreview(move, cx) {
+    if (this.pendingMove !== move) return;
+    this.pendingMove = null;
+    cx.notify();
+  }
+
   render() {
     const t = theme();
-    const allSpaces = spaces();
+    const liveSpaces = spaces();
+    const allSpaces = this.pendingMove ? previewTabMove(liveSpaces, this.pendingMove) : liveSpaces;
+    if (allSpaces === liveSpaces) this.pendingMove = null;
     const sessions = agents();
     const connections = this.connections ?? [];
     const known = [...machines(), ...connections];
     const groups = groupSidebar(allSpaces, panes(), sessions, known);
+    const selection = shared("compact.tabs.selection");
+    const root = layout();
+    const window = win();
+    const tabsCollapsed = root?.children?.find(node => node.id === "tabs")?.size?.px === 1;
+    const clearLights = tabsCollapsed && window?.platform === "macos" && !window.fullscreen;
     setAgentOrder(sessions.map(agent => agent.address));
     return v_flex().relative().size_full().min_h(0)
+      .when(clearLights, el => el.pt((root.traffic_lights[1] + 10) / settings().zoom))
       .on_mouse_move((event,cx)=>{
         if (!this.drag) return;
         this.drag.pointer=event.local_position;
         this.drag.bounds=event.bounds;
         this.drag.lifted ||= Math.hypot(event.position.x-this.drag.start.x,event.position.y-this.drag.start.y)>4;
-        this.drag.valid=event.position.y>=this.drag.origin-16 && event.position.y<=this.drag.origin+this.drag.total+16;
-        if(this.drag.lifted && this.drag.valid) this.drag.index=insertionSlot(this.drag.sizes,this.drag.gap,1,this.drag.index,event.position.y-this.drag.origin);
+        if (this.drag.kind === "tab") {
+          this.drag.valid=event.position.y>=this.drag.origin-16 && event.position.y<=this.drag.origin+this.drag.total+16;
+          if(this.drag.lifted && this.drag.valid) this.drag.index=insertionSlot(this.drag.sizes,this.drag.gap,1,this.drag.index,event.position.y-this.drag.origin);
+        }
         cx.notify();
       })
       .on_hover((hovered,cx)=>{if (!hovered && this.drag) {this.drag=null;cx.notify();}})
       .child(v_flex().id("agent-sidebar").size_full().min_h(0)
       .on_mouse_up("left",(_event,cx)=>{
-        if (this.drag?.destination) {
-          this.dropIn(this.drag.destination, this.drag.before, cx);
-          return;
+        const drag = this.drag;
+        this.drag = null;
+        cx.notify();
+        if (!drag?.lifted) return;
+        this.suppressClick = true;
+        cx.stop_propagation();
+        if (drag.kind === "space") {
+          if (drag.target) run("space.move", {id:drag.source, index:drag.target.index});
+        } else if (drag.destination) {
+          this.dropTabs(drag, drag.destination.id, drag.before, cx);
+        } else if (drag.valid) {
+          const source = allSpaces.find(space => space.id === drag.space);
+          if (!source) return;
+          const remaining = source.tabs.filter(tab => !drag.ids.includes(tab.id));
+          this.dropTabs(drag, drag.space, remaining[drag.index]?.id, cx);
         }
-        if (this.drag?.lifted) this.suppressClick = true;
-        if(this.drag?.lifted && this.drag.valid!==false){
-          setShared("compact.tabs.drop",this.drag);run("compact-terminals-bar.drop");this.suppressClick=true;
-        }
-        this.drag=null;cx.notify();
       })
       .on_mouse_down_out(()=>{this.drag=null;})
       .on_scroll_wheel((_event,cx)=>{if(this.drag){this.drag=null;this.suppressClick=true;cx.notify();}})
@@ -159,8 +237,17 @@ export default class AgentSidebar extends View {
             .cursor_pointer().hover(heading => heading.text_color(t.foreground))
             .on_click(() => selectMachine(group.machine, allSpaces)).child(group.machine === "local" ? (props()?.localLabel ?? "Local") : `${group.machine} · ${(connections.find(m => m.name === group.machine)?.state ?? "loading").replace(/_/g, " ")}`))
           .children(group.spaces.map(space =>
-            v_flex().id(`space-drop-${space.id}`).gap(1)
+            v_flex().id(`space-drop-${space.id}`).relative().gap(1)
+              .when(this.drag?.kind === "space" && this.drag.target?.id === space.id, section =>
+                section.child(div().id("sidebar-space-insertion").absolute().left(0).right(0)
+                  .when(this.drag.target.after, line => line.bottom(0))
+                  .when(!this.drag.target.after, line => line.top(0))
+                  .h(2).rounded_full().bg(t.ansi4)))
               .on_hover((hovered, cx) => {
+                if (!hovered && this.drag?.kind === "space" && this.drag.target?.id === space.id) {
+                  this.drag.target = null;
+                  cx.notify();
+                }
                 if (!hovered && this.drag?.destination?.id === space.id) {
                   this.drag.destination = null;
                   cx.notify();
@@ -169,8 +256,19 @@ export default class AgentSidebar extends View {
               .child(div().id(`space-${space.id}`).px(8).py(3)
                 .text_size(11).text_color(space.active ? t.foreground : t.dim)
                 .cursor_pointer().hover(row => row.text_color(t.foreground))
-                .on_click(() => run("space.select", { id: space.id }))
-                .on_mouse_move((_event, cx) => this.hoverDrop(space, null, cx, false))
+                .on_click(() => {
+                  if (this.suppressClick) {this.suppressClick=false;return;}
+                  run("space.select", {id:space.id});
+                })
+                .on_mouse_down("left", (event, cx) => {
+                  this.suppressClick = false;
+                  this.drag = {kind:"space", source:space.id, name:space.name === "~" ? "Home" : space.name, start:event.position};
+                  cx.stop_propagation();
+                })
+                .on_mouse_move((event, cx) => {
+                  this.hoverSpace(space, group, event, cx);
+                  this.hoverDrop(space, null, cx, false);
+                })
                 .on_mouse_down("right", (_event, cx) => {
                   cx.stop_propagation();
                   openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"space",target:{id:space.id}}});
@@ -183,18 +281,18 @@ export default class AgentSidebar extends View {
                   .text_size(12).text_color(pane.focused ? t.foreground : t.muted)
                   .when(pane.focused, row => row.bg(t.hover))
                   .cursor_pointer().hover(row => row.bg(t.hover).text_color(t.foreground))
+                  .when(selection?.space === space.id && selection.ids.includes(pane.tab),
+                    row => row.bg(t.selection).hover(selected => selected.bg(t.selection)).text_color(t.foreground))
                   .on_mouse_down("left", (event,cx)=>{
                     this.suppressClick=false;
+                    if (this.pendingMove) return;
                     const selected=shared("compact.tabs.selection");
                     const chosen=selected?.space===space.id && selected.ids.includes(pane.tab);
-                    if (!chosen) {
-                      setShared("compact.tabs.selection",null);
-                    }
                     const ids=space.tabs.map(t=>t.id), moving=chosen ? ids.filter(id=>selected.ids.includes(id)) : [pane.tab];
                     const rowHeight=event.bounds.height;
                     const height=id=>{const count=space.rows.filter(row=>row.tab===id).length;return Math.max(0,count*(rowHeight+1)-1);};
                     const origin=event.bounds.y-space.rows.findIndex(row=>row.pane===pane.pane)*(rowHeight+1);
-                    this.drag={space:space.id,machine:space.machine,source:pane.tab,ids:moving,name:pane.name,start:event.position,origin,
+                    this.drag={kind:"tab",space:space.id,machine:space.machine,ids:moving,name:pane.name,start:event.position,origin,
                       sizes:ids.filter(id=>!moving.includes(id)).map(height),
                       total:ids.reduce((n,id)=>n+height(id),0)+ids.length-1,
                       gap:moving.reduce((n,id)=>n+height(id),0)+moving.length-1,
@@ -212,10 +310,10 @@ export default class AgentSidebar extends View {
                     const after = event.position.y > event.bounds.y + event.bounds.height / 2;
                     this.hoverDrop(space, space.tabs[index + Number(after)]?.id ?? null, cx);
                   })
-                  .on_click(()=>{
+                  .on_click((event, cx)=>{
                     if (this.suppressClick) {this.suppressClick=false;return;}
-                    setShared("compact.tabs.selection",null);
-                    run("pane.focus",{pane:pane.pane});
+                    this.selectPane(space, pane, event.modifiers.shift);
+                    cx.notify();
                   })
                   .when(Boolean(pane.program?.agent && pane.program?.icon), row =>
                     row.child(pane.program.tint
@@ -235,7 +333,7 @@ export default class AgentSidebar extends View {
           
           .w(160).h(34).px(10).flex().items_center().rounded(9).border_1().border_color(this.drag.valid === false && !this.drag.destination ? t.ansi1 : t.ansi4)
           .bg(t.hover).shadow_lg().opacity(0.95).text_size(12).text_color(t.foreground)
-          .child(div().truncate().child(this.drag.ids.length>1 ? `${this.drag.name} + ${this.drag.ids.length-1}` : this.drag.name))
+          .child(div().truncate().child(this.drag.ids?.length>1 ? `${this.drag.name} + ${this.drag.ids.length-1}` : this.drag.name))
       ));
   }
 }

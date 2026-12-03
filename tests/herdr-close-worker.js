@@ -4,7 +4,7 @@ const calls=[],notifications=[];
 mock.module("gpui-kit",()=>({View:class {},div(){},svg(){},image(){}}));
 mock.module("gpui-base",()=>({h_flex(){}}));
 mock.module("herdr",()=>({
- spaces:()=>[{id:"s",active:true,tabs:[{id:"mini/tab",active:true}]}],panes(){},run(){},theme(){},openOverlay(){},exec(){},nextCommand(){},window(){},
+ spaces:()=>[{id:"s",active:true,tabs:[{id:"mini/tab",active:true}]}],panes(){},run(){},theme(){},openOverlay(){},exec(){},nextCommand(){},window(){},layout(){},settings(){},checking(){},
  props:()=>({nativeHelper:"/installed/herdr-native"}),home:()=>"/home/fixture",
  shared(){},setShared(){},notify:n=>notifications.push(n),
  hc:async args=>{
