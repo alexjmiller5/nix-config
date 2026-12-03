@@ -79,6 +79,9 @@ in
 
   services.automatic-updates.host = "mac-mini";
 
+  # This host is the storage-maintenance target; the laptop keeps pruning opt-in.
+  services.scratch-sweeper.pruneUvCache = true;
+
   imports = [
     shared-album-reminders.homeModules.default
     ./common.nix

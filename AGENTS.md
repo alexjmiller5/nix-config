@@ -211,7 +211,15 @@ routing table and workflow; this file is the in-repo map.
   leave in the user temp dir's sibling `X` dir, and Xcode DerivedData
   entries idle for `derivedDataMaxAgeDays`; log
   `~/Library/Logs/scratch-sweeper.log`; script `scratch-sweeper.py`
-  (`--dry-run`), test `tests/scratch-sweeper.py`),
+  (`--dry-run`, `--chrome-only`, `--protect-path`); bounded single open-file
+  inventory requires complete NUL field framing and fails closed on errors;
+  deletion uses a verified root descriptor and rechecks identities after the
+  final age walk. `.keep`/`.pending` markers at a candidate root retain it.
+  JSON logs report exact roots/candidates/skips/errors and free
+  space against configurable `workingTargetGiB` (25 by default, a reporting
+  target only). Supported `uv cache prune` is opt-in and enabled on the mini
+  as the storage-maintenance target; the laptop keeps it disabled. No arbitrary
+  cache, Trash or personal-state pruning. Test `tests/scratch-sweeper.py`),
   `macos/finder.nix` owns the shared Finder baseline and nested list defaults.
   Tags are hidden in both native default list-column layouts.
   Both hosts enable the full Finder profile through `home/common.nix`.
@@ -250,7 +258,9 @@ routing table and workflow; this file is the in-repo map.
   weekly root daemon `org.nixos.nix-gc` running the installed Nix's
   `nix-collect-garbage --delete-older-than 14d` then `nix-store --optimise`;
   nix-darwin's own `nix.gc`/`nix.optimise` assert `nix.enable`, which is
-  false here; logs to `/var/log/nix-gc.log`)
+  false here; collection failure skips optimisation and preserves its exit
+  status while final disk usage is logged to `/var/log/nix-gc.log`;
+  fixture test `tests/nix-gc.py`)
 * `snapshots/<host>/` - committed read-only captures of state nix cannot own
   (TCC decisions from both system and user databases, Chrome UI prefs); `scripts/capture-snapshot` produces them,
   `just snapshot <name> [host]` refreshes one, and the matching `snapshot`

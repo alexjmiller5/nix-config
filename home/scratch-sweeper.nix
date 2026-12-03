@@ -20,6 +20,17 @@ in
       default = 14;
       description = "Remove a DerivedData entry once nothing in it changed for this many days.";
     };
+    commandTimeoutSeconds = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 30;
+      description = "Maximum wait per external inventory or supported prune command.";
+    };
+    workingTargetGiB = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 25;
+      description = "Free-space planning target reported in logs; never widens cleanup scope or acts as a hard floor.";
+    };
+    pruneUvCache = lib.mkEnableOption "periodic supported uv cache prune (without --force)";
   };
 
   config = lib.mkIf cfg.enable {
@@ -32,7 +43,15 @@ in
           "${./scratch-sweeper.py}"
           "--derived-data-days"
           (toString cfg.derivedDataMaxAgeDays)
-        ];
+          "--command-timeout"
+          (toString cfg.commandTimeoutSeconds)
+          "--working-target-gib"
+          (toString cfg.workingTargetGiB)
+        ] ++ lib.optional cfg.pruneUvCache "--prune-uv-cache";
+        EnvironmentVariables.PATH = lib.concatStringsSep ":" (
+          lib.optional cfg.pruneUvCache (lib.makeBinPath [ pkgs.uv ])
+          ++ [ "/usr/bin" "/bin" "/usr/sbin" "/sbin" ]
+        );
         StartCalendarInterval = [
           {
             Hour = 4;

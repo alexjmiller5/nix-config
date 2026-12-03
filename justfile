@@ -68,6 +68,7 @@ check:
     python3 tests/herdr-takeover.py
     python3 tests/herdr-codex.py
     bash tests/wifi-watchdog.sh
+    python3 tests/nix-gc.py
     bash tests/op-unlock.sh
     python3 tests/scratch-sweeper.py
 

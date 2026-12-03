@@ -17,11 +17,14 @@ let
   # multi-user installer put it there (Determinate or upstream).
   nixBin = "/nix/var/nix/profiles/default/bin";
   run = pkgs.writeShellScript "nix-gc" ''
+    set -eu
+    # Final disk reporting must run on failure without replacing the original
+    # collect/optimise exit status. A failed collection skips optimisation.
+    trap 'status=$?; trap - EXIT; echo "nix-gc finished with status $status"; /bin/df -h /nix || true; exit "$status"' EXIT
     echo "== $(/bin/date)"
     /bin/df -h /nix
     ${nixBin}/nix-collect-garbage ${cfg.options}
     ${nixBin}/nix-store --optimise
-    /bin/df -h /nix
   '';
 in
 {
