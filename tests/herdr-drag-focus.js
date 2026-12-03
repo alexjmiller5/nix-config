@@ -85,10 +85,30 @@ nodes.length = 0;
 sidebar.render();
 assert.deepEqual(
   nodes.map(node => node.id).filter(id => typeof id === "string" && id.startsWith("sidebar-insertion-slot-")),
-  ["sidebar-insertion-slot-same-host"],
-  "hovering another space heading shows only the destination slot"
+  [],
+  "hovering a space heading appends without showing a gap"
 );
 
+const drop = nodes.find(n => n.id === "agent-sidebar").handlers["up-left"];
+drop(event, worker);
+assert.deepEqual(executions.pop(), ["/installed/helper",
+  ["move-tab","--tabs","b","--space","same-host","--source-space","s"]]);
+
+nodes.find(n => n.id === "terminal-t-b").handlers["down-left"](event, worker);
+sidebar.drag.lifted = true;
+const targetRow = nodes.find(n => n.id === "terminal-target-terminal");
+targetRow.handlers.move({...event, position:{x:100,y:25}}, worker);
+assert.deepEqual(
+  sidebar.dragRows({...allSpaces[1],rows:[{tab:"target"}]}),
+  [{tab:"target"},{gap:true}],
+  "hovering the bottom half of the last session still shows a gap"
+);
+nodes.find(n => n.id === "space-same-host").handlers.move(event, worker);
+assert.deepEqual(
+  sidebar.dragRows({...allSpaces[1],rows:[{tab:"target"}]}),
+  [{tab:"target"}],
+  "moving from the last session to the heading hides the gap even though both append"
+);
 nodes.find(n => n.id === "terminal-target-terminal").handlers.move(
   {...event, position:{x:100,y:10}}, worker
 );

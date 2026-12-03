@@ -72,7 +72,7 @@ export default class AgentSidebar extends View {
   }
 
   dragRows(space) {
-    if (this.drag?.destination?.id === space.id) {
+    if (this.drag?.destination?.id === space.id && this.drag.showGap) {
       const rows = [...space.rows];
       const index = rows.findIndex(row => row.tab === this.drag.before);
       rows.splice(index < 0 ? rows.length : index, 0, {gap:true});
@@ -88,11 +88,12 @@ export default class AgentSidebar extends View {
     return this.drag?.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
   }
 
-  hoverDrop(space, before, cx) {
+  hoverDrop(space, before, cx, showGap = true) {
     if (!this.canDropIn(space)) return;
-    if (this.drag.destination?.id === space.id && this.drag.before === before) return;
+    if (this.drag.destination?.id === space.id && this.drag.before === before && this.drag.showGap === showGap) return;
     this.drag.destination = space;
     this.drag.before = before;
+    this.drag.showGap = showGap;
     cx.notify();
   }
 
@@ -169,7 +170,7 @@ export default class AgentSidebar extends View {
                 .text_size(11).text_color(space.active ? t.foreground : t.dim)
                 .cursor_pointer().hover(row => row.text_color(t.foreground))
                 .on_click(() => run("space.select", { id: space.id }))
-                .on_mouse_move((_event, cx) => this.hoverDrop(space, null, cx))
+                .on_mouse_move((_event, cx) => this.hoverDrop(space, null, cx, false))
                 .on_mouse_down("right", (_event, cx) => {
                   cx.stop_propagation();
                   openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"space",target:{id:space.id}}});
