@@ -1047,11 +1047,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796285082,
-        "narHash": "sha256-5kzxZ0KPtfeXkfKfgo+Oj+nTnQlNGXrF/mWZ+C4Z6+s=",
+        "lastModified": 1796325725,
+        "narHash": "sha256-xZkaPJ0W2p9Cblom+v7xNK1Knmd2KpwuTvxCez1U5yw=",
         "owner": "alexjmiller5",
         "repo": "receptor",
-        "rev": "7e0ce0e404175312d90822eda1550721a6bf52e9",
+        "rev": "8c7e36929fe48890346b01dcbf9dd842c51d8dbd",
         "type": "github"
       },
       "original": {
