@@ -156,7 +156,7 @@
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Herdr tab here. Outbound long poll on the hub subscription over
-  # tasks.dispatch; the job's own profile token (agent-dispatch-v1) is in the
+  # tasks.dispatch; the job's own profile token (agent-dispatch-v2) is in the
   # login Keychain (manual step below). The prompt template is user state at
   # ~/.config/agent-dispatch/prompt.md (absent = the built-in default).
   services.agent-dispatch = {
@@ -170,7 +170,7 @@
       "-s"
       "agent-dispatch"
       "-a"
-      "hub"
+      "hub-location-v2"
       "-w"
     ];
     runtime = "core";
@@ -495,20 +495,20 @@
       owner = "agent-dispatch";
       desktop = true;
       body = ''
-        The job's own Soma token (profile `agent-dispatch-v1`, enrolled headless:
-        `soma login --profile agent-dispatch-v1 --name "Agent Dispatch Mac mini"
+        The job's own Soma token (profile `agent-dispatch-v2`, enrolled headless:
+        `soma login --profile agent-dispatch-v2 --name "Agent Dispatch Mac mini"
         --start <state>`, approve the printed link, then `soma login --claim
         <state> --wait`) must be in the login Keychain as service
-        `agent-dispatch`, account `hub`. SSH sessions cannot write the Keychain:
+        `agent-dispatch`, account `hub-location-v2`. SSH sessions cannot write the Keychain:
         from the desktop session (a terminal over Screen Sharing, or a one-shot
         `launchctl submit` job that removes itself) pipe
-        `add-generic-password -A -U -s agent-dispatch -a hub -w <token>` into
+        `add-generic-password -A -U -s agent-dispatch -a hub-location-v2 -w <token>` into
         `security -i` on stdin. Then
         `launchctl kickstart -k gui/$(id -u)/com.alexmiller.agent-dispatch` and
         check `~/.local/state/agent-dispatch/agent-dispatch.log` for a
         `watching` line without `hub` warnings.
       '';
-      verify = "security find-generic-password -s agent-dispatch -a hub >/dev/null";
+      verify = "security find-generic-password -s agent-dispatch -a hub-location-v2 >/dev/null";
       redo = "On a replacement Mac (enroll a new token, revoke the old one at <hub>/login/devices).";
     };
     networth-host-enroll = {
