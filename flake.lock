@@ -1460,11 +1460,11 @@
         "uv2nix": "uv2nix_7"
       },
       "locked": {
-        "lastModified": 1796255225,
-        "narHash": "sha256-2ibqTDXqQH8jf99waju5RlldLOyhQd8Q2S58VQkgMvA=",
+        "lastModified": 1796325318,
+        "narHash": "sha256-gMC7ztGWuGSCKsrPe/xRXRh3EzLE20dPoDTthzKhdEM=",
         "owner": "alexjmiller5",
         "repo": "verdict",
-        "rev": "1fd756db92a2f0003e9f8418e427b1087e0fa975",
+        "rev": "9fedbde92968dbbedd5fb65b1162672ee9206ac6",
         "type": "github"
       },
       "original": {
