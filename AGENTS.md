@@ -378,3 +378,5 @@ NOPASSWD sudoers rule in `modules/darwin-base.nix`, so agents run them
 directly after a green proof-build.
 Laptop-local `just -- switch-laptop --max-jobs 1 --cores 1` forwards optional
 standard Nix flags to both the user proof build and the root rebuild.
+
+Session Recovery is installed on both hosts through its exported Home Manager module. `services.session-recovery.enable` owns five-minute backups, weekly integrity checks and monthly isolated archive restore drills. User configuration and native credentials are managed by the installed CLI, outside this repository. The legacy Claude takeover remains enabled until verified offsite native restore coverage permits retirement.

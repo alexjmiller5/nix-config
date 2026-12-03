@@ -64,6 +64,7 @@ check:
     python3 tests/herdr-launch.py
     python3 tests/herdr-retire-bridge.py
     python3 tests/herdr-native.py
+    python3 tests/herdr-spaces.py
     python3 tests/herdr-navigate.py
     python3 tests/herdr-takeover.py
     python3 tests/herdr-codex.py

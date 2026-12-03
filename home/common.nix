@@ -33,6 +33,7 @@
 
   programs.user-clipboard.enable = true;
 
+  services.session-recovery.enable = true;
   services.scratch-sweeper.enable = true;
   services.automatic-updates.enable = true;
 

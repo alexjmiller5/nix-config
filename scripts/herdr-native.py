@@ -708,6 +708,43 @@ def preferred_title(record):
     return "New Session" if labels.get("session.agent") else ""
 
 
+def new_space():
+    world = app("ls")
+    active = next((space for space in world.get("spaces", []) if space.get("active")), {})
+    created = app("space.new", machine=active.get("machine") or "", folder="", name="New Space")
+    app("space.rename", id=created["space"])
+
+
+def move_tab(tab_id, space_id):
+    world = app("ls")
+    sources = [(space, tab) for space in world.get("spaces", [])
+               for tab in space.get("tabs", []) if tab["id"] == tab_id]
+    targets = [space for space in world.get("spaces", []) if space["id"] == space_id]
+    if len(sources) != 1 or len(targets) != 1:
+        raise ValueError("Select an existing unique tab and destination space")
+    origin, tab = sources[0]
+    target = targets[0]
+    machine = origin.get("machine")
+    if machine != target.get("machine"):
+        raise ValueError("Moving tabs requires spaces on the same machine")
+    on = {"on": machine} if machine else {}
+    document = rpc("doc.get", name="herdr-app", **on)
+    value = document["value"]
+    local = lambda identity: identity.split("/", 1)[-1] if machine else identity
+    origin_id, target_id, tab_id = local(origin["id"]), local(target["id"]), local(tab["id"])
+    spaces = value.get("spaces", [])
+    source = next((space for space in spaces if space["id"] == origin_id), None)
+    destination = next((space for space in spaces if space["id"] == target_id), None)
+    tabs = [item for item in source.get("tabs", []) if item["id"] == tab_id] if source else []
+    if len(tabs) != 1 or destination is None:
+        raise ValueError("Tab or destination changed; refresh the spaces")
+    if source is destination:
+        return
+    source["tabs"].remove(tabs[0])
+    destination.setdefault("tabs", []).append(tabs[0])
+    rpc("doc.set", name="herdr-app", version=document["version"], value=value, **on)
+
+
 def configure_spaces(declared):
     document = rpc("doc.get", name="herdr-app")
     value = document.get("value") or {"spaces": []}
@@ -889,6 +926,8 @@ def main():
             "reopen",
             "titles",
             "spaces",
+            "new-space",
+            "move-tab",
             "watch",
             "pane-next",
             "pane-previous",
@@ -904,6 +943,7 @@ def main():
     parser.add_argument("--terminal")
     parser.add_argument("--cwd")
     parser.add_argument("--title")
+    parser.add_argument("--space")
     parser.add_argument("--spaces-file", type=Path)
     parser.add_argument("--session-file")
     parser.add_argument("--dry-run", action="store_true")
@@ -951,6 +991,12 @@ def main():
             clear(args.terminal, args.session)
         elif args.command == "hook":
             hook(args.agent)
+        elif args.command == "new-space":
+            new_space()
+        elif args.command == "move-tab":
+            if not args.tab or not args.space:
+                parser.error("--tab and --space are required")
+            move_tab(args.tab, args.space)
         elif args.command == "spaces":
             if not args.spaces_file:
                 parser.error("--spaces-file is required")

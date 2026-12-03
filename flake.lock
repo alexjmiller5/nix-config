@@ -809,6 +809,35 @@
     "pyproject-build-systems_5": {
       "inputs": {
         "nixpkgs": [
+          "session-recovery",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "session-recovery",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "session-recovery",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1782093830,
+        "narHash": "sha256-6gmEVe69+KlRkZD4PEEV5xAlB9CB0Y9TiuEgQjDrKTQ=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "430680a19bc85a3bda55f12e4cc1a1aadcf2e478",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems_6": {
+      "inputs": {
+        "nixpkgs": [
           "sticker-sync",
           "nixpkgs"
         ],
@@ -835,7 +864,7 @@
         "type": "github"
       }
     },
-    "pyproject-build-systems_6": {
+    "pyproject-build-systems_7": {
       "inputs": {
         "nixpkgs": [
           "verdict",
@@ -951,7 +980,7 @@
     "pyproject-nix_5": {
       "inputs": {
         "nixpkgs": [
-          "sticker-sync",
+          "session-recovery",
           "nixpkgs"
         ]
       },
@@ -970,6 +999,27 @@
       }
     },
     "pyproject-nix_6": {
+      "inputs": {
+        "nixpkgs": [
+          "sticker-sync",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1782905613,
+        "narHash": "sha256-SvXJcAemihifkTn4BGvyE5K1FJX9bl4U8DQ5pqKvD0s=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "7af23cfe91064865ecf2e835da28b45b3c6f49fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "pyproject-nix_7": {
       "inputs": {
         "nixpkgs": [
           "verdict",
@@ -1044,6 +1094,7 @@
         "receptor": "receptor",
         "screentime-backup": "screentime-backup",
         "screentime-dashboard": "screentime-dashboard",
+        "session-recovery": "session-recovery",
         "shared-album-reminders": "shared-album-reminders",
         "soma": "soma",
         "sticker-sync": "sticker-sync",
@@ -1083,6 +1134,29 @@
       "original": {
         "owner": "alexjmiller5",
         "repo": "screentime-dashboard",
+        "type": "github"
+      }
+    },
+    "session-recovery": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": "pyproject-build-systems_5",
+        "pyproject-nix": "pyproject-nix_5",
+        "uv2nix": "uv2nix_5"
+      },
+      "locked": {
+        "lastModified": 1796285016,
+        "narHash": "sha256-aA0wdco8qmHKqJvgv3FJtmh0PWMo9ZapXgqtcgEaDN4=",
+        "owner": "alexjmiller5",
+        "repo": "session-recovery",
+        "rev": "6569ba2833011d2e64664a3227deed6c0f819a69",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "session-recovery",
         "type": "github"
       }
     },
@@ -1132,9 +1206,9 @@
     "sticker-sync": {
       "inputs": {
         "nixpkgs": "nixpkgs_4",
-        "pyproject-build-systems": "pyproject-build-systems_5",
-        "pyproject-nix": "pyproject-nix_5",
-        "uv2nix": "uv2nix_5"
+        "pyproject-build-systems": "pyproject-build-systems_6",
+        "pyproject-nix": "pyproject-nix_6",
+        "uv2nix": "uv2nix_6"
       },
       "locked": {
         "lastModified": 1788324814,
@@ -1304,6 +1378,31 @@
     "uv2nix_5": {
       "inputs": {
         "nixpkgs": [
+          "session-recovery",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "session-recovery",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1783511944,
+        "narHash": "sha256-Z/Ss9rWw9QYcRK+Qqkmty7PB1pIik5XGbrtit+ad2qs=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "83995ef5e4ece3c9c704aa645bbff439e15a0ac3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "uv2nix_6": {
+      "inputs": {
+        "nixpkgs": [
           "sticker-sync",
           "nixpkgs"
         ],
@@ -1326,7 +1425,7 @@
         "type": "github"
       }
     },
-    "uv2nix_6": {
+    "uv2nix_7": {
       "inputs": {
         "nixpkgs": [
           "verdict",
@@ -1356,9 +1455,9 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "pyproject-build-systems": "pyproject-build-systems_6",
-        "pyproject-nix": "pyproject-nix_6",
-        "uv2nix": "uv2nix_6"
+        "pyproject-build-systems": "pyproject-build-systems_7",
+        "pyproject-nix": "pyproject-nix_7",
+        "uv2nix": "uv2nix_7"
       },
       "locked": {
         "lastModified": 1796255225,

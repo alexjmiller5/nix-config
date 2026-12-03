@@ -120,6 +120,10 @@
       url = "github:alexjmiller5/agent-dispatch";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    session-recovery = {
+      url = "github:alexjmiller5/session-recovery";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Native Apple Notes capture client; the mini alone scans the iCloud inbox.
     synapse = {
       url = "github:alexjmiller5/synapse";
@@ -236,6 +240,7 @@
                 inputs.people-sync.homeModules.default
                 inputs.page-archiver.homeModules.default
                 inputs.verdict.homeModules.default
+                inputs.session-recovery.homeModules.default
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each
               # exported homeModule documents exactly what a consumer must pass.
