@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, theme, openOverlay, nextCommand, hc, notify, shared, setShared, props, home, window as win } from "herdr";
+import { spaces, panes, run, theme, openOverlay, nextCommand, hc, exec, notify, shared, setShared, props, home, window as win } from "herdr";
 
 export function sessionDestination(allSpaces, step) {
   const tabs=allSpaces.flatMap(space=>space.tabs.filter(tab=>!tab.settled).map(tab=>({id:tab.id,current:space.active && tab.active})));
@@ -151,6 +151,7 @@ export default class TerminalsBar extends View {
     cx.spawn(async cx => {
       for (;;) {
         const command = await nextCommand();
+        if (command === "new-space") this.newSpace(cx);
         if (command === "close") this.closeSelected(cx);
         if (command === "next" || command === "previous") {
           const id=sessionDestination(spaces(),command === "next" ? 1 : -1);
@@ -161,6 +162,19 @@ export default class TerminalsBar extends View {
           setShared("compact.tabs.drop", null);
           if (drop) this.dropTabs(drop);
         }
+      }
+    });
+  }
+
+  newSpace(cx) {
+    const helper = props()?.nativeHelper;
+    if (!helper?.startsWith("/")) return;
+    cx.spawn(async () => {
+      try {
+        const result = await exec(helper, ["new-space"]);
+        if (result.code !== 0) throw new Error(result.stderr.trim() || "Could not create a space");
+      } catch (error) {
+        notify({title: "Space creation failed", body: String(error)});
       }
     });
   }
@@ -300,7 +314,7 @@ export default class TerminalsBar extends View {
             index:ids.slice(0,ids.findIndex(id=>moving.includes(id))).filter(id=>!moving.includes(id)).length};
         })
         .on_mouse_down("right", () =>
-          openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }),
+          openOverlay({ mod: "session-sidebar", kind: "popup", width: 230, props: { moveTab: c.id, nativeHelper: props()?.nativeHelper } }),
         )
         .child(tile(p))
         .when(Boolean(c.status), el=>{
@@ -354,6 +368,7 @@ export default class TerminalsBar extends View {
           .text_size(13)
           .text_color(C.dim)
           .hover((s) => s.text_color(C.text))
+          .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "space", target: { id: space.id } } }))
           .on_click(() => openOverlay({ mod: "picker", kind: "popup", at: "top", offset: 40, width: 640, height: 0.8 }))
           .child(svg("mods/terminals-bar/stack.svg").size(15))
           .child(div().max_w(160).truncate().text_color(C.text).child(space.name)),

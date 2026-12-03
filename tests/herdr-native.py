@@ -709,7 +709,9 @@ class NativeTests(unittest.TestCase):
             self.assertEqual(spaces[2]["tabs"], [])
             self.assertEqual(rpc.call_args.kwargs["version"], 4)
             rpc.reset_mock()
+            spaces[0]["name"] = "My Work"
             n.configure_spaces({"default": "Default", "captures": "Captures"})
+            self.assertEqual(spaces[0]["name"], "My Work")
             self.assertEqual(rpc.call_count, 1)
 
     def test_headless_naming_does_not_require_an_app_executable(self):

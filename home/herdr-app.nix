@@ -86,7 +86,7 @@ in
     spaces = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = { };
-      description = "Native space IDs and display names ensured at activation; existing tabs are preserved.";
+      description = "Native space IDs and initial display names ensured at activation; custom names and tabs are preserved.";
     };
     agentSidebar.localLabel = lib.mkOption {
       type = lib.types.str;

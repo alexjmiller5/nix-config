@@ -755,7 +755,7 @@ def configure_spaces(declared):
         if space is None:
             spaces.append({"id": identity, "name": name, "folder": str(Path.home()), "tabs": []})
             changed = True
-        elif space.get("name") != name:
+        elif not space.get("name"):
             space["name"] = name
             changed = True
     if changed:

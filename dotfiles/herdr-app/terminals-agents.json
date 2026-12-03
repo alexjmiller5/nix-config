@@ -56,7 +56,8 @@
           "content": {
             "mod": "session-sidebar",
             "props": {
-              "localLabel": "@localLabel@"
+              "localLabel": "@localLabel@",
+              "nativeHelper": "@nativeHelper@"
             }
           },
           "min": 140,

@@ -1,7 +1,7 @@
 import { mock } from "bun:test";
 import assert from "node:assert/strict";
 
-const nodes = [], commands = [], state = new Map();
+const nodes = [], commands = [], overlays = [], state = new Map();
 function element() {
   const data = { handlers: {} };
   const node = new Proxy(data, { get(target, key) {
@@ -18,7 +18,7 @@ function element() {
   nodes.push(node);
   return node;
 }
-const space = {id:"s",name:"Home",machine:null,active:true,tabs:[
+const space = {id:"s",name:"~",machine:null,active:true,tabs:[
   {id:"a",name:"Active",active:true},{id:"b",name:"Background",active:false},
 ]};
 const paneList = space.tabs.map(tab=>({pane:`p-${tab.id}`,tab:tab.id,terminal:`t-${tab.id}`,focused:tab.active}));
@@ -27,7 +27,7 @@ mock.module("gpui-base",()=>({h_flex:element,v_flex:element}));
 mock.module("herdr",()=>({spaces:()=>[space],panes:()=>paneList,agents:()=>[],machines:()=>[],
   run:(name,args)=>commands.push([name,args]),theme:()=>({}),window:()=>({}),
   shared:key=>state.get(key),setShared:(key,value)=>state.set(key,value),
-  openOverlay(){},nextCommand(){},hc(){},notify(){},home:()=>"/fixture",props:()=>({}),setAgentOrder(){},
+  openOverlay:spec=>overlays.push(spec),closeOverlay(){},exec(){},nextCommand(){},hc(){},notify(){},home:()=>"/fixture",props:()=>({}),setAgentOrder(){},
 }));
 const {default:Bar}=await import("../dotfiles/herdr-app/compact-terminals-bar/main.js");
 const {default:Sidebar}=await import("../dotfiles/herdr-app/session-sidebar/main.js");
@@ -51,3 +51,13 @@ for (const [Type,id,select] of [[Bar,"tm-b","tab.select"],[Sidebar,"terminal-t-b
   assert.equal(commands.at(-1)[0],select,"a regular click still selects its tab");
 }
 console.log("Drag preserves focus in both bars; regular clicks still select");
+
+const sidebar = new Sidebar();
+sidebar.render();
+const heading = nodes.find(n => n.id === "space-s");
+assert.ok(heading, "unnamed home space has a visible heading");
+heading.handlers["down-right"](event, cx);
+assert.equal(overlays.at(-1).props.tab, "space");
+assert.equal(overlays.at(-1).props.target.id, "s");
+nodes.find(n => n.id === "terminal-t-b").handlers["down-right"](event, cx);
+assert.equal(overlays.at(-1).props.moveTab, "b");

@@ -2,7 +2,7 @@ import { expect, mock, test } from "bun:test";
 mock.module("gpui-kit", () => ({ View: class {}, div() {}, svg() {}, image() {} }));
 mock.module("gpui-base", () => ({ v_flex() {}, h_flex() {} }));
 const commands = [];
-mock.module("herdr", () => ({ agents() {}, machines() {}, hc() {}, panes() {}, spaces() {}, run: (command,args) => commands.push([command,args]), theme() {}, home: () => "/local-home", props: () => ({}), setAgentOrder() {}, nextCommand() {}, exec() {}, notify() {}, openOverlay() {}, window() {}, shared() {}, setShared() {} }));
+mock.module("herdr", () => ({ agents() {}, machines() {}, hc() {}, panes() {}, spaces() {}, run: (command,args) => commands.push([command,args]), theme() {}, home: () => "/local-home", props: () => ({}), setAgentOrder() {}, nextCommand() {}, exec() {}, notify() {}, openOverlay() {}, closeOverlay() {}, window() {}, shared() {}, setShared() {} }));
 const { previewPosition, insertionSlot, groupSidebar, selectMachine } = await import("../dotfiles/herdr-app/session-sidebar/main.js");
 
 test("all spaces and shell panes remain visible under their actual machine", () => {

@@ -21,6 +21,11 @@ consumption by other flakes — e.g. a work-machine config pinning this repo.
 The native Herdr iOS app connects directly to Herdr Core and shares its sessions
 with the desktop app. Existing sessions remain owned by Core when a client disconnects.
 
+In the Terminals layout, press Cmd+N to create and name a space on the
+selected machine. Right-click a space and choose Rename, or press
+Cmd+Option+R for the current space. Right-click a session and choose
+Move to followed by the destination space on the same machine.
+
 `hdr` opens the native desktop app locally. Over SSH, it uses Core's own terminal
 picker and attach interface. `hdr attach <terminal-id>` attaches directly.
 
