@@ -132,7 +132,10 @@ in
   services.shared-album-reminders.enable = true;
 
   # The private shared IPA page lives on the mini only.
-  services.ota-install.enable = true;
+  services.ota-install = {
+    enable = true;
+    publishRoute = true;
+  };
 
   # healthchecks.io check "mac-mini" (account: the primary Gmail, API key in
   # the AI Agent vault) emails when these pings stop for 5 minutes.
