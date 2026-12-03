@@ -11,6 +11,7 @@ function element() {
       if (key === "when" && args[0]) args[1](node);
       if (key === "on_mouse_down") target.handlers[`down-${args[0]}`] = args[1];
       if (key === "on_click") target.handlers.click = args[0];
+      if (key === "on_mouse_move") target.handlers.move = args[0];
       if (key === "on_mouse_up") target.handlers[`up-${args[0]}`] = args[1];
       return node;
     };
@@ -75,11 +76,17 @@ sidebar.render();
 const source = nodes.find(n => n.id === "terminal-t-b");
 source.handlers["down-left"](event, worker);
 sidebar.drag.lifted = true;
-nodes.find(n => n.id === "space-drop-other-host").handlers["up-left"](event, worker);
+sidebar.hoverDrop({id:"other-host",machine:"remote"}, null, worker);
 assert.equal(executions.length, 0, "different machines reject a drop");
-nodes.find(n => n.id === "terminal-target-terminal").handlers["up-left"](
+nodes.find(n => n.id === "terminal-target-terminal").handlers.move(
   {...event, position:{x:100,y:10}}, worker
 );
+assert.deepEqual(
+  sidebar.dragRows({...allSpaces[1],rows:[{tab:"target"}]}),
+  [{gap:true},{tab:"target"}],
+  "the hovered slot opens before the target"
+);
+nodes.find(n => n.id === "agent-sidebar").handlers["up-left"](event, worker);
 assert.deepEqual(executions, [["/installed/helper",
   ["move-tab","--tabs","b","--space","same-host","--source-space","s","--before","target"]]]);
 assert.equal(sidebar.drag, null);

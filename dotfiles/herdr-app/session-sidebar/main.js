@@ -72,7 +72,13 @@ export default class AgentSidebar extends View {
   }
 
   dragRows(space) {
-    if(!this.drag?.lifted || this.drag.valid===false || this.drag.space!==space.id) return space.rows;
+    if (this.drag?.destination?.id === space.id) {
+      const rows = [...space.rows];
+      const index = rows.findIndex(row => row.tab === this.drag.before);
+      rows.splice(index < 0 ? rows.length : index, 0, {gap:true});
+      return rows;
+    }
+    if (!this.drag?.lifted || this.drag.valid === false || this.drag.space !== space.id) return space.rows;
     const tabs=space.tabs.filter(t=>!this.drag.ids.includes(t.id));
     tabs.splice(this.drag.index,0,{gap:true});
     return tabs.flatMap(tab=>tab.gap ? [{gap:true}] : space.rows.filter(row=>row.tab===tab.id));
@@ -80,6 +86,14 @@ export default class AgentSidebar extends View {
 
   canDropIn(space) {
     return this.drag?.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
+  }
+
+  hoverDrop(space, before, cx) {
+    if (!this.canDropIn(space)) return;
+    if (this.drag.destination?.id === space.id && this.drag.before === before) return;
+    this.drag.destination = space;
+    this.drag.before = before;
+    cx.notify();
   }
 
   dropIn(space, before, cx) {
@@ -125,6 +139,11 @@ export default class AgentSidebar extends View {
       .on_hover((hovered,cx)=>{if (!hovered && this.drag) {this.drag=null;cx.notify();}})
       .child(v_flex().id("agent-sidebar").size_full().min_h(0)
       .on_mouse_up("left",(_event,cx)=>{
+        if (this.drag?.destination) {
+          this.dropIn(this.drag.destination, this.drag.before, cx);
+          return;
+        }
+        if (this.drag?.lifted) this.suppressClick = true;
         if(this.drag?.lifted && this.drag.valid!==false){
           setShared("compact.tabs.drop",this.drag);run("compact-terminals-bar.drop");this.suppressClick=true;
         }
@@ -140,12 +159,17 @@ export default class AgentSidebar extends View {
             .on_click(() => selectMachine(group.machine, allSpaces)).child(group.machine === "local" ? (props()?.localLabel ?? "Local") : `${group.machine} · ${(connections.find(m => m.name === group.machine)?.state ?? "loading").replace(/_/g, " ")}`))
           .children(group.spaces.map(space =>
             v_flex().id(`space-drop-${space.id}`).gap(1)
-              .on_mouse_up("left", (_event, cx) => this.dropIn(space, null, cx))
-              .when(this.canDropIn(space), el => el.hover(s => s.rounded(5).bg(t.hover)))
+              .on_hover((hovered, cx) => {
+                if (!hovered && this.drag?.destination?.id === space.id) {
+                  this.drag.destination = null;
+                  cx.notify();
+                }
+              })
               .child(div().id(`space-${space.id}`).px(8).py(3)
                 .text_size(11).text_color(space.active ? t.foreground : t.dim)
                 .cursor_pointer().hover(row => row.text_color(t.foreground))
                 .on_click(() => run("space.select", { id: space.id }))
+                .on_mouse_move((_event, cx) => this.hoverDrop(space, null, cx))
                 .on_mouse_down("right", (_event, cx) => {
                   cx.stop_propagation();
                   openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"space",target:{id:space.id}}});
@@ -181,11 +205,11 @@ export default class AgentSidebar extends View {
                     this.drag=null;
                     openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"tab",target:{id:pane.tab,space:space.id}}});
                   })
-                  .on_mouse_up("left", (event, cx) => {
+                  .on_mouse_move((event, cx) => {
                     if (!this.canDropIn(space)) return;
                     const index = space.tabs.findIndex(tab => tab.id === pane.tab);
                     const after = event.position.y > event.bounds.y + event.bounds.height / 2;
-                    this.dropIn(space, space.tabs[index + Number(after)]?.id, cx);
+                    this.hoverDrop(space, space.tabs[index + Number(after)]?.id ?? null, cx);
                   })
                   .on_click(()=>{
                     if (this.suppressClick) {this.suppressClick=false;return;}
@@ -208,7 +232,7 @@ export default class AgentSidebar extends View {
       .when(this.drag?.lifted && this.drag.pointer, el=>el.child(
         div().id("sidebar-drag-preview").absolute().left(previewPosition(this.drag.pointer,this.drag.bounds).x).top(previewPosition(this.drag.pointer,this.drag.bounds).y)
           
-          .w(160).h(34).px(10).flex().items_center().rounded(9).border_1().border_color(this.drag.valid===false ? t.ansi1 : t.ansi4)
+          .w(160).h(34).px(10).flex().items_center().rounded(9).border_1().border_color(this.drag.valid === false && !this.drag.destination ? t.ansi1 : t.ansi4)
           .bg(t.hover).shadow_lg().opacity(0.95).text_size(12).text_color(t.foreground)
           .child(div().truncate().child(this.drag.ids.length>1 ? `${this.drag.name} + ${this.drag.ids.length-1}` : this.drag.name))
       ));
