@@ -587,11 +587,11 @@
         "uv2nix": "uv2nix_4"
       },
       "locked": {
-        "lastModified": 1791552809,
-        "narHash": "sha256-H2Ll8oLMq8J6oNci1JW2UPb9QOx+cNPYNrNv9gD5TAc=",
+        "lastModified": 1796309720,
+        "narHash": "sha256-tz/lsPK/2nlnJb8pvVMNmadj5+wtEdTJd6Cax3QccNM=",
         "owner": "alexjmiller5",
         "repo": "page-archiver",
-        "rev": "e00b4f6594c6643e84d2eef7939b1b8759c93e1a",
+        "rev": "9ddd6f8cbef30ce130a4cb686e77d4ae9eb821aa",
         "type": "github"
       },
       "original": {

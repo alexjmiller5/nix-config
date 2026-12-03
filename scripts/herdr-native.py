@@ -716,32 +716,48 @@ def new_space():
 
 
 def move_tab(tab_id, space_id):
+    move_tabs([tab_id], space_id)
+
+
+def move_tabs(tab_ids, space_id, before=None, source_space=None):
     world = app("ls")
-    sources = [(space, tab) for space in world.get("spaces", [])
-               for tab in space.get("tabs", []) if tab["id"] == tab_id]
-    targets = [space for space in world.get("spaces", []) if space["id"] == space_id]
-    if len(sources) != 1 or len(targets) != 1:
-        raise ValueError("Select an existing unique tab and destination space")
-    origin, tab = sources[0]
-    target = targets[0]
+    ids = set(tab_ids)
+    sources = [space for space in world["spaces"]
+               if ids <= {tab["id"] for tab in space.get("tabs", [])}]
+    targets = [space for space in world["spaces"] if space["id"] == space_id]
+    if not ids or len(sources) != 1 or len(targets) != 1:
+        raise ValueError("The tabs and destination must still exist")
+    origin, target = sources[0], targets[0]
+    if source_space and origin["id"] != source_space:
+        raise ValueError("The tabs have already moved")
     machine = origin.get("machine")
     if machine != target.get("machine"):
         raise ValueError("Moving tabs requires spaces on the same machine")
+    if origin is target:
+        return
     on = {"on": machine} if machine else {}
     document = rpc("doc.get", name="herdr-app", **on)
     value = document["value"]
-    local = lambda identity: identity.split("/", 1)[-1] if machine else identity
-    origin_id, target_id, tab_id = local(origin["id"]), local(target["id"]), local(tab["id"])
-    spaces = value.get("spaces", [])
-    source = next((space for space in spaces if space["id"] == origin_id), None)
-    destination = next((space for space in spaces if space["id"] == target_id), None)
-    tabs = [item for item in source.get("tabs", []) if item["id"] == tab_id] if source else []
-    if len(tabs) != 1 or destination is None:
+
+    def local(identity):
+        return identity.split("/", 1)[-1] if machine else identity
+
+    spaces = {space["id"]: space for space in value["spaces"]}
+    source = spaces.get(local(origin["id"]))
+    destination = spaces.get(local(space_id))
+    local_ids = {local(identity) for identity in ids}
+    source_tabs = source.get("tabs", []) if source else []
+    tabs = [tab for tab in source_tabs if tab["id"] in local_ids]
+    if len(tabs) != len(ids) or destination is None:
         raise ValueError("Tab or destination changed; refresh the spaces")
-    if source is destination:
-        return
-    source["tabs"].remove(tabs[0])
-    destination.setdefault("tabs", []).append(tabs[0])
+    target_tabs = destination.setdefault("tabs", [])
+    index = len(target_tabs)
+    if before:
+        index = next((i for i, tab in enumerate(target_tabs) if tab["id"] == local(before)), None)
+        if index is None:
+            raise ValueError("The drop position changed; try again")
+    source["tabs"] = [tab for tab in source_tabs if tab["id"] not in local_ids]
+    target_tabs[index:index] = tabs
     rpc("doc.set", name="herdr-app", version=document["version"], value=value, **on)
 
 
@@ -944,6 +960,8 @@ def main():
     parser.add_argument("--cwd")
     parser.add_argument("--title")
     parser.add_argument("--space")
+    parser.add_argument("--before")
+    parser.add_argument("--source-space")
     parser.add_argument("--spaces-file", type=Path)
     parser.add_argument("--session-file")
     parser.add_argument("--dry-run", action="store_true")
@@ -994,9 +1012,10 @@ def main():
         elif args.command == "new-space":
             new_space()
         elif args.command == "move-tab":
-            if not args.tab or not args.space:
-                parser.error("--tab and --space are required")
-            move_tab(args.tab, args.space)
+            tab_ids = args.tabs or ([args.tab] if args.tab else [])
+            if not tab_ids or not args.space:
+                parser.error("--tab or --tabs and --space are required")
+            move_tabs(tab_ids, args.space, args.before, args.source_space)
         elif args.command == "spaces":
             if not args.spaces_file:
                 parser.error("--spaces-file is required")

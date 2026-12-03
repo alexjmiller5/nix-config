@@ -23,6 +23,18 @@ class SpaceTests(unittest.TestCase):
         self.assertEqual(args["value"]["spaces"][0]["tabs"], [])
         self.assertEqual(args["value"]["spaces"][1]["tabs"], [tab])
 
+    def test_group_drop_preserves_order_at_target_position(self):
+        tabs = [{"id": id} for id in ("a1", "a2", "a3")]
+        target_tabs = [{"id": "b1"}, {"id": "b2"}]
+        world = {"spaces": [{"id": "a", "tabs": tabs}, {"id": "b", "tabs": target_tabs}]}
+        with patch.object(n, "app", return_value=world), patch.object(
+            n, "rpc", return_value={"version": 3, "value": copy.deepcopy(world)}
+        ) as rpc:
+            n.move_tabs(["a3", "a1"], "b", before="b2")
+        spaces = rpc.call_args.kwargs["value"]["spaces"]
+        self.assertEqual([t["id"] for t in spaces[0]["tabs"]], ["a2"])
+        self.assertEqual([t["id"] for t in spaces[1]["tabs"]], ["b1", "a1", "a3", "b2"])
+
     def test_cross_machine_move_is_rejected_before_writing(self):
         world = {"spaces": [{"id": "a", "machine": None, "tabs": [{"id": "tab"}]}, {"id": "mini/b", "machine": "mini", "tabs": []}]}
         with patch.object(n, "app", return_value=world), patch.object(n, "rpc") as rpc:

@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { agents, spaces, panes, machines, hc, run, exec, notify, closeOverlay, openOverlay, shared, setShared, theme, home, props, setAgentOrder } from "herdr";
+import { agents, spaces, panes, machines, hc, run, exec, notify, openOverlay, shared, setShared, theme, home, props, setAgentOrder } from "herdr";
 
 export function previewPosition(pointer, bounds) {
   const marginY=Math.min(8,Math.max(0,(bounds.height-34)/2));
@@ -52,12 +52,6 @@ export function selectMachine(machine, allSpaces) {
 
 export default class AgentSidebar extends View {
   init(_props, cx) {
-    if (props()?.moveTab) {
-      this.menuIndex = 0;
-      this.menuFocus = cx.focus_handle();
-      this.menuFocus.focus();
-      return;
-    }
     this.connections = [];
     this.refreshMachines(cx);
     cx.timer.every(15000, cx => this.refreshMachines(cx));
@@ -84,50 +78,33 @@ export default class AgentSidebar extends View {
     return tabs.flatMap(tab=>tab.gap ? [{gap:true}] : space.rows.filter(row=>row.tab===tab.id));
   }
 
-  renderTabMenu(menu) {
-    const t = theme();
-    const all = spaces();
-    const source = all.find(space => space.tabs.some(tab => tab.id === menu.moveTab));
-    const actions = source ? [
-      ["Rename tab", () => run("tab.rename", { id: menu.moveTab })],
-      ...all.filter(space => space.id !== source.id && space.machine === source.machine)
-        .map(space => [`Move to ${space.name === "~" ? "Home" : space.name}`, async () => {
-          try {
-            if (!menu.nativeHelper?.startsWith("/")) throw new Error("The installed move helper is unavailable");
-            const result = await exec(menu.nativeHelper, ["move-tab", "--tab", menu.moveTab, "--space", space.id]);
-            if (result.code !== 0) throw new Error(result.stderr.trim() || "Could not move tab");
-          } catch (error) {
-            notify({title: "Tab move failed", body: String(error)});
-          }
-        }]),
-      ["New tab", () => run("tab.new", { space: source.id })],
-      ["Close tab", () => run("tab.close", { id: menu.moveTab })],
-    ] : [];
-    const choose = index => {
-      closeOverlay(menu.overlay);
-      actions[index]?.[1]();
-    };
-    return v_flex().id("session-tab-menu").track_focus(this.menuFocus)
-      .w_full().min_h(0).overflow_y_scrollbar().p(5).bg(t.popover)
-      .on_key_down((event, cx) => {
-        if (event.key === "escape") closeOverlay(menu.overlay);
-        else if (event.key === "enter") choose(this.menuIndex);
-        else if (actions.length && ["up", "down"].includes(event.key)) {
-          const step = event.key === "up" ? -1 : 1;
-          this.menuIndex = (this.menuIndex + step + actions.length) % actions.length;
-          cx.notify();
-        }
-      })
-      .children(actions.map(([label], index) => div().id(`session-tab-action-${index}`)
-        .px(8).py(6).rounded(5).text_size(13).text_color(t.foreground).cursor_pointer()
-        .when(index === this.menuIndex, row => row.bg(t.selected))
-        .hover(row => row.bg(t.hover))
-        .on_click(() => choose(index)).child(label)));
+  canDropIn(space) {
+    return this.drag?.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
+  }
+
+  dropIn(space, before, cx) {
+    if (!this.canDropIn(space)) return;
+    const { ids, space: source } = this.drag;
+    this.drag = null;
+    this.suppressClick = true;
+    cx.stop_propagation();
+    cx.notify();
+    const helper = props()?.nativeHelper;
+    cx.spawn(async () => {
+      try {
+        if (!helper?.startsWith("/")) throw new Error("The installed move helper is unavailable");
+        const args = ["move-tab", "--tabs", ...ids, "--space", space.id, "--source-space", source];
+        if (before) args.push("--before", before);
+        const result = await exec(helper, args);
+        if (result.code !== 0) throw new Error(result.stderr.trim() || "Could not move tabs");
+        setShared("compact.tabs.selection", null);
+      } catch (error) {
+        notify({title: "Tab move failed", body: String(error)});
+      }
+    });
   }
 
   render() {
-    const menu = props();
-    if (menu?.moveTab) return this.renderTabMenu(menu);
     const t = theme();
     const allSpaces = spaces();
     const sessions = agents();
@@ -162,7 +139,9 @@ export default class AgentSidebar extends View {
             .cursor_pointer().hover(heading => heading.text_color(t.foreground))
             .on_click(() => selectMachine(group.machine, allSpaces)).child(group.machine === "local" ? (props()?.localLabel ?? "Local") : `${group.machine} · ${(connections.find(m => m.name === group.machine)?.state ?? "loading").replace(/_/g, " ")}`))
           .children(group.spaces.map(space =>
-            v_flex().gap(1)
+            v_flex().id(`space-drop-${space.id}`).gap(1)
+              .on_mouse_up("left", (_event, cx) => this.dropIn(space, null, cx))
+              .when(this.canDropIn(space), el => el.hover(s => s.rounded(5).bg(t.hover)))
               .child(div().id(`space-${space.id}`).px(8).py(3)
                 .text_size(11).text_color(space.active ? t.foreground : t.dim)
                 .cursor_pointer().hover(row => row.text_color(t.foreground))
@@ -190,7 +169,7 @@ export default class AgentSidebar extends View {
                     const rowHeight=event.bounds.height;
                     const height=id=>{const count=space.rows.filter(row=>row.tab===id).length;return Math.max(0,count*(rowHeight+1)-1);};
                     const origin=event.bounds.y-space.rows.findIndex(row=>row.pane===pane.pane)*(rowHeight+1);
-                    this.drag={space:space.id,source:pane.tab,ids:moving,name:pane.name,start:event.position,origin,
+                    this.drag={space:space.id,machine:space.machine,source:pane.tab,ids:moving,name:pane.name,start:event.position,origin,
                       sizes:ids.filter(id=>!moving.includes(id)).map(height),
                       total:ids.reduce((n,id)=>n+height(id),0)+ids.length-1,
                       gap:moving.reduce((n,id)=>n+height(id),0)+moving.length-1,
@@ -200,7 +179,13 @@ export default class AgentSidebar extends View {
                   .on_mouse_down("right", (_event,cx)=>{
                     cx.stop_propagation();
                     this.drag=null;
-                    openOverlay({mod:"session-sidebar",kind:"popup",width:230,props:{moveTab:pane.tab,nativeHelper:props()?.nativeHelper}});
+                    openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"tab",target:{id:pane.tab,space:space.id}}});
+                  })
+                  .on_mouse_up("left", (event, cx) => {
+                    if (!this.canDropIn(space)) return;
+                    const index = space.tabs.findIndex(tab => tab.id === pane.tab);
+                    const after = event.position.y > event.bounds.y + event.bounds.height / 2;
+                    this.dropIn(space, space.tabs[index + Number(after)]?.id, cx);
                   })
                   .on_click(()=>{
                     if (this.suppressClick) {this.suppressClick=false;return;}

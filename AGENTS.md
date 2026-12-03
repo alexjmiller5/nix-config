@@ -137,7 +137,7 @@ routing table and workflow; this file is the in-repo map.
   pane working directories and split topology. Unregistered Codex/Claude tabs reopen through their resume picker.
   It refuses malformed identities and duplicate/uncertain restores; it never replays arbitrary foreground jobs.
   Shells reopen as fresh shells. Native close buttons bypass the undo snapshot.
-  Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. Cmd+N creates and names a space in the Terminals layout, Cmd+Option+R renames the active space, and tab context menus move live tabs between spaces on their current machine. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
+  Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. Cmd+N creates and names a space in the Terminals layout, Cmd+Option+R renames the active space, and sidebar dragging moves live tabs between spaces on their current machine. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
   Both Macs run the event-driven `herdr-native-titles` launchd agent. It persists local task names through version-checked Core document writes even without a desktop viewer, adopts live dispatched terminals into their labeled spaces once, then refreshes visible app tabs from
   explicit agent-written task labels (exactly two complete words, at most 24 characters), or `New Session` until named,
   preserving manual labels. Hammerspoon activation refreshes names on reopen.

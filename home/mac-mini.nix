@@ -109,15 +109,6 @@ in
     enable = true;
     service.enable = true;
     settings = {
-      hub_url = "https://soma.nqipomyrjb.workers.dev";
-      subscription_id = "1521a54f-65ac-47d1-832d-1a4d5959dd66";
-      capture_table = "page_captures";
-      artifact_prefix = "captures/pages/";
-      max_artifact_bytes = 128 * 1024 * 1024;
-      max_screenshot_pixels = 200000000;
-      min_screenshot_scale = 0.5;
-      retain_partial = true;
-      browser_headless = false;
       credential_command = [
         "/usr/bin/security"
         "find-generic-password"

@@ -314,7 +314,7 @@ export default class TerminalsBar extends View {
             index:ids.slice(0,ids.findIndex(id=>moving.includes(id))).filter(id=>!moving.includes(id)).length};
         })
         .on_mouse_down("right", () =>
-          openOverlay({ mod: "session-sidebar", kind: "popup", width: 230, props: { moveTab: c.id, nativeHelper: props()?.nativeHelper } }),
+          openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }),
         )
         .child(tile(p))
         .when(Boolean(c.status), el=>{

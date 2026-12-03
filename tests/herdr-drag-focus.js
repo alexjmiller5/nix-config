@@ -1,7 +1,7 @@
 import { mock } from "bun:test";
 import assert from "node:assert/strict";
 
-const nodes = [], commands = [], overlays = [], state = new Map();
+const nodes = [], commands = [], overlays = [], executions = [], state = new Map();
 function element() {
   const data = { handlers: {} };
   const node = new Proxy(data, { get(target, key) {
@@ -21,13 +21,14 @@ function element() {
 const space = {id:"s",name:"~",machine:null,active:true,tabs:[
   {id:"a",name:"Active",active:true},{id:"b",name:"Background",active:false},
 ]};
+const allSpaces = [space];
 const paneList = space.tabs.map(tab=>({pane:`p-${tab.id}`,tab:tab.id,terminal:`t-${tab.id}`,focused:tab.active}));
 mock.module("gpui-kit",()=>({View:class {},div:element,svg:element,image:element}));
 mock.module("gpui-base",()=>({h_flex:element,v_flex:element}));
-mock.module("herdr",()=>({spaces:()=>[space],panes:()=>paneList,agents:()=>[],machines:()=>[],
+mock.module("herdr",()=>({spaces:()=>allSpaces,panes:()=>paneList,agents:()=>[],machines:()=>[],
   run:(name,args)=>commands.push([name,args]),theme:()=>({}),window:()=>({}),
   shared:key=>state.get(key),setShared:(key,value)=>state.set(key,value),
-  openOverlay:spec=>overlays.push(spec),closeOverlay(){},exec(){},nextCommand(){},hc(){},notify(){},home:()=>"/fixture",props:()=>({}),setAgentOrder(){},
+  openOverlay:spec=>overlays.push(spec),exec:async (...args)=>{executions.push(args);return {code:0};},nextCommand(){},hc(){},notify(){},home:()=>"/fixture",props:()=>({nativeHelper:"/installed/helper"}),setAgentOrder(){},
 }));
 const {default:Bar}=await import("../dotfiles/herdr-app/compact-terminals-bar/main.js");
 const {default:Sidebar}=await import("../dotfiles/herdr-app/session-sidebar/main.js");
@@ -60,4 +61,25 @@ heading.handlers["down-right"](event, cx);
 assert.equal(overlays.at(-1).props.tab, "space");
 assert.equal(overlays.at(-1).props.target.id, "s");
 nodes.find(n => n.id === "terminal-t-b").handlers["down-right"](event, cx);
-assert.equal(overlays.at(-1).props.moveTab, "b");
+assert.equal(overlays.at(-1).mod, "menu");
+assert.equal(overlays.at(-1).props.target.id, "b");
+
+allSpaces.push(
+  {id:"same-host",machine:null,tabs:[{id:"target"}]},
+  {id:"other-host",machine:"remote",tabs:[]}
+);
+paneList.push({pane:"target-pane",tab:"target",terminal:"target-terminal"});
+const worker = {...cx, spawn:fn=>fn()};
+nodes.length = 0;
+sidebar.render();
+const source = nodes.find(n => n.id === "terminal-t-b");
+source.handlers["down-left"](event, worker);
+sidebar.drag.lifted = true;
+nodes.find(n => n.id === "space-drop-other-host").handlers["up-left"](event, worker);
+assert.equal(executions.length, 0, "different machines reject a drop");
+nodes.find(n => n.id === "terminal-target-terminal").handlers["up-left"](
+  {...event, position:{x:100,y:10}}, worker
+);
+assert.deepEqual(executions, [["/installed/helper",
+  ["move-tab","--tabs","b","--space","same-host","--source-space","s","--before","target"]]]);
+assert.equal(sidebar.drag, null);
