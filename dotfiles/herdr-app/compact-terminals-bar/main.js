@@ -169,9 +169,14 @@ export default class TerminalsBar extends View {
   }
 
   toggle() {
-    const tabs = layout()?.children?.find(node => node.id === "tabs");
+    const height = layout()?.children?.find(node => node.id === "tabs")?.size?.px;
     // Keep the mod mounted so its keyboard commands still work.
-    run("layout.resize", {id:"tabs", px:tabs?.size?.px === 1 ? 38 : 1});
+    if (height === 1) {
+      run("layout.resize", {id:"tabs", px:shared("compact.tabs.height") ?? 38});
+    } else {
+      setShared("compact.tabs.height", height ?? 38);
+      run("layout.resize", {id:"tabs", px:1});
+    }
   }
 
   reserveWindowControls(root, window, collapsed) {

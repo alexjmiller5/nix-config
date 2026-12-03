@@ -235,6 +235,7 @@ const expectTabs = (visible) => {
 };
 const setTabsHeight = height => {layoutNode("tabs").size.px = height;};
 const gutter = layoutNode("window-gutter");
+setTabsHeight(35);
 bar.toggle();
 assert.deepEqual(commands.at(-1), ["layout.resize",{id:"tabs",px:1}]);
 setTabsHeight(1);
@@ -248,7 +249,7 @@ expectTabs(false);
 assert.deepEqual(commands.at(-1), ["layout.show",{id:"window-gutter"}]);
 gutter.hidden = false;
 bar.toggle();
-assert.deepEqual(commands.at(-1), ["layout.resize",{id:"tabs",px:38}]);
-setTabsHeight(38);
+assert.deepEqual(commands.at(-1), ["layout.resize",{id:"tabs",px:35}]);
+setTabsHeight(35);
 expectTabs(true);
 assert.deepEqual(commands.at(-1), ["layout.hide",{id:"window-gutter"}]);
