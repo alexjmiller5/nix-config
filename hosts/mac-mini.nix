@@ -186,7 +186,7 @@
   # One collector for the shared iCloud Notes inbox; keep the laptop disabled
   # to avoid separate journals dispatching duplicate captures. Inbox/exclusions
   # and native enrollment are user state configured through notes-intake.
-  services.synapse-notes-intake = {
+  services.receptor-notes-intake = {
     enable = true;
     user = username;
   };
