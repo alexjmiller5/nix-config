@@ -64,3 +64,14 @@ test("dragged tabs nudge neighbors before the pointer reaches their midpoint",()
  expect(insertionSlot([30,30],30,0,2,54)).toBe(1);
  expect(insertionSlot([30,30],30,0,1,36)).toBe(1);
 });
+
+test("spaces with duplicate labels show distinct machine-qualified names", () => {
+  const groups = groupSidebar([
+    {id:"a",machine:null,name:"~",tabs:[]},
+    {id:"b",machine:"mini",name:"Home",tabs:[]},
+    {id:"c",machine:"mini",name:"Home",tabs:[]},
+    {id:"d",machine:"mini",name:"Home (mini)",tabs:[]},
+  ], [], [], [], "laptop");
+  const labels = groups.flatMap(group => group.spaces.map(space => space.label));
+  expect(labels).toEqual(["Home (laptop)", "Home (mini) (2)", "Home (mini) (3)", "Home (mini)"]);
+});

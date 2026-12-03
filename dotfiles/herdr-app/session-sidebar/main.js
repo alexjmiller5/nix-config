@@ -44,13 +44,27 @@ function previewTabMove(allSpaces, {ids, space, destination, before}) {
   });
 }
 
-export function groupSidebar(allSpaces, allPanes, sessions, allMachines = []) {
+export function groupSidebar(allSpaces, allPanes, sessions, allMachines = [], localLabel = "Local") {
+  const labels = allSpaces.map(space => space.name === "~" ? "Home" : space.name || "Space");
+  const counts = new Map();
+  for (const label of labels) {
+    const key = label.toLowerCase();
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const taken = new Set(counts.keys());
   const agentsByTerminal = new Map(sessions.map(agent => [agent.address, agent]));
   const groups = new Map([["local", []]]);
   for (const machine of allMachines) {
     if (machine.name && !machine.temporary) groups.set(machine.name, []);
   }
-  for (const space of allSpaces) {
+  for (const [index, space] of allSpaces.entries()) {
+    let label = labels[index];
+    if (counts.get(label.toLowerCase()) > 1) {
+      const base = `${label} (${space.machine ?? localLabel})`;
+      label = base;
+      for (let suffix = 2; taken.has(label.toLowerCase()); suffix++) label = `${base} (${suffix})`;
+      taken.add(label.toLowerCase());
+    }
     const machine = space.machine ?? "local";
     if (!groups.has(machine)) groups.set(machine, []);
     const rows = space.tabs.flatMap(tab => allPanes
@@ -59,7 +73,7 @@ export function groupSidebar(allSpaces, allPanes, sessions, allMachines = []) {
         ...pane,
         name: agentsByTerminal.get(pane.terminal)?.tab_name || tab.name || pane.title || "Terminal",
       })));
-    groups.get(machine).push({ ...space, rows });
+    groups.get(machine).push({ ...space, label, rows });
   }
   return [...groups].map(([machine, spaces]) => ({ machine, spaces }));
 }
@@ -118,12 +132,13 @@ export default class AgentSidebar extends View {
     return tabs.flatMap(tab=>tab.gap ? [{gap:true}] : space.rows.filter(row=>row.tab===tab.id));
   }
 
-  canDropIn(space) {
-    return this.drag?.kind === "tab" && this.drag.lifted && this.drag.space !== space.id && this.drag.machine === space.machine;
+  overOtherSpace(space) {
+    return this.drag?.kind === "tab" && this.drag.lifted && this.drag.space !== space.id;
   }
 
   hoverDrop(space, before, cx, showGap = true) {
-    if (!this.canDropIn(space)) return;
+    if (!this.overOtherSpace(space)) return;
+    showGap &&= this.drag.machine === space.machine;
     if (this.drag.destination?.id === space.id && this.drag.before === before && this.drag.showGap === showGap) return;
     this.drag.destination = space;
     this.drag.before = before;
@@ -188,7 +203,7 @@ export default class AgentSidebar extends View {
     const sessions = agents();
     const connections = this.connections ?? [];
     const known = [...machines(), ...connections];
-    const groups = groupSidebar(allSpaces, panes(), sessions, known);
+    const groups = groupSidebar(allSpaces, panes(), sessions, known, props()?.localLabel);
     const selection = shared("compact.tabs.selection");
     const root = layout();
     const window = win();
@@ -220,7 +235,11 @@ export default class AgentSidebar extends View {
         if (drag.kind === "space") {
           if (drag.target) run("space.move", {id:drag.source, index:drag.target.index});
         } else if (drag.destination) {
-          this.dropTabs(drag, drag.destination.id, drag.before, cx);
+          if (drag.machine === drag.destination.machine) {
+            this.dropTabs(drag, drag.destination.id, drag.before, cx);
+          } else {
+            notify({title: "Tab stays on its Mac", body: "These spaces are on different Macs. Drag tabs between spaces on the same Mac."});
+          }
         } else if (drag.valid) {
           const source = allSpaces.find(space => space.id === drag.space);
           if (!source) return;
@@ -262,7 +281,7 @@ export default class AgentSidebar extends View {
                 })
                 .on_mouse_down("left", (event, cx) => {
                   this.suppressClick = false;
-                  this.drag = {kind:"space", source:space.id, name:space.name === "~" ? "Home" : space.name, start:event.position};
+                  this.drag = {kind:"space", source:space.id, name:space.label, start:event.position};
                   cx.stop_propagation();
                 })
                 .on_mouse_move((event, cx) => {
@@ -273,7 +292,7 @@ export default class AgentSidebar extends View {
                   cx.stop_propagation();
                   openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"space",target:{id:space.id}}});
                 })
-                .child(div().truncate().child(space.name === "~" ? "Home" : space.name)))
+                .child(div().truncate().child(space.label)))
               .children(this.dragRows(space).map(pane =>
                 pane.gap ? div().id(`sidebar-insertion-slot-${space.id}`).h(this.drag.gap).w_full().flex_none()
                   .rounded(5).border_1().border_color(t.ansi4).bg(t.hover)
@@ -305,7 +324,7 @@ export default class AgentSidebar extends View {
                     openOverlay({mod:"menu",kind:"popup",width:200,props:{tab:"tab",target:{id:pane.tab,space:space.id}}});
                   })
                   .on_mouse_move((event, cx) => {
-                    if (!this.canDropIn(space)) return;
+                    if (!this.overOtherSpace(space)) return;
                     const index = space.tabs.findIndex(tab => tab.id === pane.tab);
                     const after = event.position.y > event.bounds.y + event.bounds.height / 2;
                     this.hoverDrop(space, space.tabs[index + Number(after)]?.id ?? null, cx);
@@ -331,7 +350,7 @@ export default class AgentSidebar extends View {
       .when(this.drag?.lifted && this.drag.pointer, el=>el.child(
         div().id("sidebar-drag-preview").absolute().left(previewPosition(this.drag.pointer,this.drag.bounds).x).top(previewPosition(this.drag.pointer,this.drag.bounds).y)
           
-          .w(160).h(34).px(10).flex().items_center().rounded(9).border_1().border_color(this.drag.valid === false && !this.drag.destination ? t.ansi1 : t.ansi4)
+          .w(160).h(34).px(10).flex().items_center().rounded(9).border_1().border_color((this.drag.destination ? this.drag.machine !== this.drag.destination.machine : this.drag.valid === false) ? t.ansi1 : t.ansi4)
           .bg(t.hover).shadow_lg().opacity(0.95).text_size(12).text_color(t.foreground)
           .child(div().truncate().child(this.drag.ids?.length>1 ? `${this.drag.name} + ${this.drag.ids.length-1}` : this.drag.name))
       ));

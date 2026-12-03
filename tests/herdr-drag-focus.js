@@ -8,7 +8,7 @@ let windowState = {};
 const layoutNode = (id, node = activeLayout) => node.id === id ? node
   : node.children?.map(child => layoutNode(id, child)).find(Boolean);
 
-const nodes = [], commands = [], overlays = [], executions = [], state = new Map();
+const nodes = [], commands = [], overlays = [], executions = [], notifications = [], state = new Map();
 let finishMove;
 function element() {
   const data = { handlers: {} };
@@ -38,7 +38,7 @@ mock.module("gpui-base",()=>({h_flex:element,v_flex:element}));
 mock.module("herdr",()=>({spaces:()=>allSpaces,panes:()=>paneList,agents:()=>[],machines:()=>[],
   run:(name,args)=>commands.push([name,args]),theme:()=>({}),window:()=>windowState,layout:()=>activeLayout,settings:()=>({zoom:1}),checking:()=>false,
   shared:key=>state.get(key),setShared:(key,value)=>state.set(key,value),
-  openOverlay:spec=>overlays.push(spec),exec:(...args)=>{executions.push(args);return new Promise(resolve=>{finishMove=resolve;});},nextCommand(){},hc(){},notify(){},home:()=>"/fixture",props:()=>({nativeHelper:"/installed/helper"}),setAgentOrder(){},
+  openOverlay:spec=>overlays.push(spec),exec:(...args)=>{executions.push(args);return new Promise(resolve=>{finishMove=resolve;});},nextCommand(){},hc(){},notify:spec=>notifications.push(spec),home:()=>"/fixture",props:()=>({nativeHelper:"/installed/helper"}),setAgentOrder(){},
 }));
 const {default:Bar}=await import("../dotfiles/herdr-app/compact-terminals-bar/main.js");
 const {default:Sidebar}=await import("../dotfiles/herdr-app/session-sidebar/main.js");
@@ -88,8 +88,12 @@ sidebar.render();
 const source = nodes.find(n => n.id === "terminal-t-b");
 source.handlers["down-left"](event, worker);
 sidebar.drag.lifted = true;
-sidebar.hoverDrop({id:"other-host",machine:"remote"}, null, worker);
+nodes.find(n => n.id === "space-other-host").handlers.move(event, worker);
+nodes.find(n => n.id === "agent-sidebar").handlers["up-left"](event, worker);
 assert.equal(executions.length, 0, "different machines reject a drop");
+assert.match(notifications.at(-1)?.body ?? "", /different Macs/);
+source.handlers["down-left"](event, worker);
+sidebar.drag.lifted = true;
 // Adjacent spaces can both be inside the original reorder hit area.
 sidebar.drag.valid = true;
 nodes.find(n => n.id === "space-same-host").handlers.move(event, worker);

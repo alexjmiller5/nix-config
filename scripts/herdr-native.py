@@ -763,6 +763,33 @@ def move_tabs(tab_ids, space_id, before=None, source_space=None):
     rpc("doc.set", name="herdr-app", version=document["version"], value=value, **on)
 
 
+def unique_space_names(spaces):
+    home = Path.home()
+
+    def display_name(space):
+        folder = Path(space.get("folder") or home)
+        name = (space.get("name") or "").strip() or ("Home" if folder == home else folder.name)
+        return "Home" if name == "~" else name
+
+    names = [display_name(space) for space in spaces]
+    first_names = {}
+    reserved = {name.casefold() for name in names}
+    changed = False
+    for space, name in zip(spaces, names):
+        key = name.casefold()
+        if key not in first_names:
+            first_names[key] = name
+            continue
+        base = first_names[key]
+        suffix = 2
+        while f"{base} ({suffix})".casefold() in reserved:
+            suffix += 1
+        space["name"] = f"{base} ({suffix})"
+        reserved.add(space["name"].casefold())
+        changed = True
+    return changed
+
+
 def configure_spaces(declared):
     document = rpc("doc.get", name="herdr-app")
     value = document.get("value") or {"spaces": []}
@@ -776,7 +803,7 @@ def configure_spaces(declared):
         elif not space.get("name"):
             space["name"] = name
             changed = True
-    if changed:
+    if unique_space_names(spaces) or changed:
         rpc("doc.set", name="herdr-app", version=document["version"], value=value)
 
 
@@ -786,7 +813,6 @@ def core_titles(path):
     value = document.get("value") or {}
     records = {record["address"]: record for record in live_records()}
     previous = dict(load(path))
-    changed = False
 
     def terminals(node):
         terminal = node.get("content", {}).get("terminal")
@@ -796,6 +822,7 @@ def core_titles(path):
             yield from terminals(child)
 
     spaces = value.get("spaces", [])
+    changed = unique_space_names(spaces)
     represented = {terminal for space in spaces for tab in space.get("tabs", [])
                    for terminal in terminals(tab.get("root", {}))}
     for terminal, record in records.items():

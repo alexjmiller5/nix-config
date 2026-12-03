@@ -11,6 +11,28 @@ spec.loader.exec_module(n)
 
 
 class SpaceTests(unittest.TestCase):
+    def test_duplicate_names_preserve_space_ids_tabs_and_existing_suffixes(self):
+        home = str(Path.home())
+        spaces = [
+            {"id": "first", "name": "", "folder": home, "tabs": [{"id": "t1"}]},
+            {"id": "second", "name": " home ", "tabs": [{"id": "t2"}]},
+            {"id": "third", "name": "Home (2)", "tabs": []},
+            {"id": "fourth", "name": "~", "tabs": []},
+        ]
+        document = {"version": 12, "value": {"spaces": spaces}}
+        with patch.object(n, "rpc", return_value=document) as rpc, patch.object(n, "live_records", return_value=[]), patch.object(n, "load", return_value=[]), patch.object(n, "save"):
+            n.core_titles(Path("unused"))
+            self.assertEqual(rpc.call_args.kwargs["version"], 12)
+            self.assertEqual(rpc.call_args.kwargs["value"]["spaces"], [
+                {"id": "first", "name": "", "folder": home, "tabs": [{"id": "t1"}]},
+                {"id": "second", "name": "Home (3)", "tabs": [{"id": "t2"}]},
+                {"id": "third", "name": "Home (2)", "tabs": []},
+                {"id": "fourth", "name": "Home (4)", "tabs": []},
+            ])
+            rpc.reset_mock()
+            n.core_titles(Path("unused"))
+            self.assertEqual([call.args[0] for call in rpc.call_args_list], ["doc.get"])
+
     def test_move_preserves_entire_split_and_uses_document_version(self):
         tab = {"id": "tab", "root": {"children": [{"content": {"terminal": "t1"}}, {"content": {"terminal": "t2"}}]}}
         document = {"version": 8, "value": {"spaces": [{"id": "a", "tabs": [tab]}, {"id": "b", "tabs": []}]}}
