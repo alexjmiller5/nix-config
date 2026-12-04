@@ -213,19 +213,20 @@
     # Unattended: restart Find My when it stops refreshing friends.
     repair = true;
   };
-  # Circle nearby alerts and same-city hangout reminders: Find My checks + this
+  # Circle nearby, hangout, and saved-city arrival reminders: Find My checks + this
   # owner's location -> APNs, sent from here with Circle's own key. Phones register
   # over the tailnet (owner only).
   services.circle-push = {
     enable = true;
     user = username;
     hubUrl = "https://soma.nqipomyrjb.workers.dev";
-    hubTokenCommand = "/usr/bin/security find-generic-password -s circle-push -a soma-hub -w";
+    hubTokenCommand = "/usr/bin/security find-generic-password -s circle-push -a soma-hub-arrivals -w";
     apnsKeyCommand = "/usr/bin/security find-generic-password -s circle-push -a apns-key -w";
     teamId = "467A4PRB8F";
     keyId = "S6T4WB56FR";
     checksStream = "friend_city_checks";
     locationStream = "location";
+    findMyRosterFile = "/Users/${username}/.local/state/friend-location-collector/handles.json";
     bindings = {
       people = {
         table = "people";
@@ -253,6 +254,16 @@
           id = "id";
           date = "date";
           people = "person_ids";
+          deleted = "deleted_at";
+        };
+      };
+      arrivalReminders = {
+        table = "circle_arrival_reminders";
+        fields = {
+          id = "id";
+          person = "person_id";
+          city = "override_city";
+          country = "override_country";
           deleted = "deleted_at";
         };
       };
