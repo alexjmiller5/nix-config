@@ -23,6 +23,38 @@ class Updates(unittest.TestCase):
             self.assertFalse((Path(tmp) / 'state/last-success').exists())
         self.assertFalse(any(c[0] == 'sudo' or c[:2] == ['git', 'push'] for c in calls))
 
+    def test_regenerates_and_commits_manuals_with_updated_lock(self):
+        calls = []
+        manuals = ['MANUAL-macbook-air.md', 'MANUAL-mac-mini.md']
+
+        def run(args, cwd=None, capture=False):
+            calls.append(args)
+            if args == ['nix', 'flake', 'check']:
+                self.assertIn(['just', 'manual'], calls)
+            if args[:2] == ['git', 'status']:
+                changes = {
+                    'flake.lock': ' M flake.lock',
+                    manuals[1]: f' M {manuals[1]}',
+                }
+                return subprocess.CompletedProcess(
+                    args, 0, stdout='\n'.join(changes[p] for p in args[4:] if p in changes))
+            return subprocess.CompletedProcess(args, 0, stdout='fixture\n')
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'run', side_effect=run):
+            state = Path(tmp) / 'state'
+            m.update(Path(tmp), 'test-host', state)
+            self.assertTrue((state / 'last-success').exists())
+
+        expected = [
+            ['nix', 'flake', 'update'],
+            ['just', 'manual'],
+            ['nix', 'flake', 'check'],
+            ['git', 'add', 'flake.lock', *manuals],
+            ['git', 'push', 'origin', 'HEAD:main'],
+        ]
+        indices = [calls.index(command) for command in expected]
+        self.assertEqual(indices, sorted(indices))
+
     def test_recent_success_skips_every_command(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'run') as run:
             state = Path(tmp)

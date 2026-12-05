@@ -290,8 +290,10 @@ routing table and workflow; this file is the in-repo map.
   Homebrew formulae and casks update daily at 10:15; only changed running
   services restart. At 10:30, Nix inputs update and activate when the last
   successful update is at least seven days old; failures retry the next day.
-  A temporary clone builds the host before committing/pushing its lockfile
-  and switching with passwordless sudo. Failed builds or pushes never switch.
+  A temporary clone rerenders both host manuals after updating inputs, checks
+  the flake, and builds the host before pushing the lockfile and changed manuals
+  together. It then switches with passwordless sudo. Failed checks, builds, or
+  pushes never switch.
   Working checkouts are preserved; only clean ones fast-forward afterward.
   Logs: `package-updates.log` and `system-updates.log` in `~/Library/Logs`.
   Custom package version pins are not advanced by flake input updates.

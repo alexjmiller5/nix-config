@@ -24,11 +24,13 @@ def update(repo, host, state, force=False):
     with tempfile.TemporaryDirectory(prefix='system-updates-') as tmp:
         run(['git', 'clone', '--depth', '1', '--branch', 'main', origin, tmp])
         run(['nix', 'flake', 'update'], tmp)
+        run(['just', 'manual'], tmp)
         run(['nix', 'flake', 'check'], tmp)
         run(['nix', 'build', f'.#darwinConfigurations.{host}.system', '--no-link', '--max-jobs', '1', '--cores', '2'], tmp)
-        changed = run(['git', 'status', '--porcelain', '--', 'flake.lock'], tmp, True).stdout
+        update_files = ['flake.lock', 'MANUAL-macbook-air.md', 'MANUAL-mac-mini.md']
+        changed = run(['git', 'status', '--porcelain', '--', *update_files], tmp, True).stdout
         if changed:
-            run(['git', 'add', 'flake.lock'], tmp)
+            run(['git', 'add', *update_files], tmp)
             # Use the configured repository identity; never embed a person's identity.
             for key in ('user.name', 'user.email'):
                 value = run(['git', 'config', '--get', key], repo, True).stdout.strip()
