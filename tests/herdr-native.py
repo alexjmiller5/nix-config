@@ -82,6 +82,30 @@ class SelfCloseTests(unittest.TestCase):
         self.assertIsNone(self.written)
         self.assertFalse((self.directory / "archive.json").exists())
 
+    def test_core_self_close_finds_exact_layout_with_missing_or_stale_tab_label(self):
+        for label in ("", "other"):
+            with self.subTest(label=label), patch.dict(self.record["labels"], {"herdr.tab": label}):
+                with patch("sys.stdout") as stdout:
+                    n.close_session("codex", SID, dry_run=True)
+                result = json.loads(stdout.write.call_args_list[0].args[0])
+                self.assertEqual(result["tab_id"], "own")
+                self.assertEqual(result["workspace_id"], "space")
+        self.record["labels"].pop("herdr.tab")
+        n.close_session("codex", SID)
+        self.assertEqual(self.killed, ["t1"])
+
+    def test_unrepresented_or_multiply_represented_terminal_never_closes(self):
+        with patch.dict(self.tab, root={"content": {"terminal": "t2"}}):
+            with self.assertRaisesRegex(ValueError, "No unique native tab"):
+                n.close_session("codex", SID)
+        other = self.document["value"]["spaces"][0]["tabs"][1]
+        with patch.dict(other, root={"content": {"terminal": "t1"}}):
+            with self.assertRaisesRegex(ValueError, "No unique native tab"):
+                n.close_session("codex", SID)
+        self.assertEqual(self.killed, [])
+        self.assertIsNone(self.written)
+        self.assertFalse((self.directory / "archive.json").exists())
+
     def test_shared_or_stale_tab_never_closes_any_terminal(self):
         for content in ({"terminal": "t2"}, {"mod": "editor"}):
             self.tab["root"]["children"].append({"id": "second", "content": content})

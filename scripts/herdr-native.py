@@ -519,12 +519,16 @@ def close_session(agent, session, dry_run=False):
         raise ValueError("Self-close must run on the conversation's own Core host")
     document = rpc("doc.get", name="herdr-app")
     value = document.get("value") or {}
-    tabs = [(space, tab) for space in value.get("spaces", [])
-            for tab in space.get("tabs", []) if tab["id"] == owned["tab_id"]]
+    # Tab labels can be absent or out of date. The versioned layout owns pane membership.
+    tabs = []
+    for space in value.get("spaces", []):
+        for tab in space.get("tabs", []):
+            panes = leaves(tab["root"])
+            if any(pane.get("content", {}).get("terminal") == terminal for pane in panes):
+                tabs.append((space, tab, panes))
     if len(tabs) != 1:
         raise ValueError("No unique native tab; leaving the session open")
-    space, tab = tabs[0]
-    panes = leaves(tab["root"])
+    space, tab, panes = tabs[0]
     if len(panes) != 1:
         raise ValueError("Shared tab: refusing to close other panes")
     if panes[0].get("content") != {"terminal": terminal}:
@@ -533,6 +537,7 @@ def close_session(agent, session, dry_run=False):
     if spec["argv"] != [agent, "--session" if agent == "pi" else
                         "resume" if agent == "codex" else "--resume", session]:
         raise ValueError("Native conversation identity changed; leaving the session open")
+    owned.update(tab_id=tab["id"], workspace_id=space["id"])
     if dry_run:
         print(json.dumps({**owned, "action": "would_close"}), flush=True)
         return
