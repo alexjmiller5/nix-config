@@ -10,7 +10,7 @@ let
     PATH = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     AGENT_SHELL = "repo-sync";
   };
-  job = name: args: minute: {
+  job = name: args: hour: minute: {
     enable = true;
     config = {
       Label = "local.${name}";
@@ -18,7 +18,7 @@ let
       EnvironmentVariables = env;
       StartCalendarInterval = [
         {
-          Hour = 10;
+          Hour = hour;
           Minute = minute;
         }
       ];
@@ -34,6 +34,11 @@ in
       type = lib.types.str;
       description = "Darwin flake configuration name.";
     };
+    systemUpdateHour = lib.mkOption {
+      type = lib.types.ints.between 0 23;
+      default = 10;
+      description = "Local hour for the daily scheduled Nix update attempt.";
+    };
     repository = lib.mkOption {
       type = lib.types.str;
       default = "${config.xdg.configHome}/nix-config";
@@ -44,7 +49,7 @@ in
       "${pkgs.python3}/bin/python3"
       "${../scripts/package-updates.py}"
       "/opt/homebrew/bin/brew"
-    ] 15;
+    ] 10 15;
     launchd.agents.system-updates = job "system-updates" [
       "${pkgs.python3}/bin/python3"
       "${../scripts/system-updates.py}"
@@ -54,6 +59,6 @@ in
       cfg.host
       "--state"
       "${config.xdg.stateHome}/system-updates"
-    ] 30;
+    ] cfg.systemUpdateHour 30;
   };
 }

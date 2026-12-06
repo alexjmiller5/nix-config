@@ -289,13 +289,18 @@ routing table and workflow; this file is the in-repo map.
   its watcher and backup hook use the same native app credential.
 * `home/automatic-updates.nix` exports `services.automatic-updates` on both hosts.
   Homebrew formulae and casks update daily at 10:15; only changed running
-  services restart. At 10:30, Nix inputs update and activate when the last
-  successful update is at least seven days old; failures retry the next day.
+  services restart. Nix inputs update and activate when the last successful
+  update is at least seven days old. The laptop checks at 10:30 and the mini at
+  12:30 to spread GitHub API requests across separate hourly windows.
   A temporary clone rerenders both host manuals after updating inputs, checks
   the flake, and builds the host before pushing the lockfile and changed manuals
   together. It then switches with passwordless sudo. Failed checks, builds, or
   pushes never switch.
-  Working checkouts are preserved; only clean ones fast-forward afterward.
+  GitHub connection errors during clone or input refresh get two short retries.
+  Rate limits and exhausted connection retries defer to the next scheduled run.
+  A GitHub outage lasting a day triggers a notification. Other failures alert
+  immediately. Working checkouts are preserved; only clean ones fast-forward
+  afterward.
   Logs: `package-updates.log` and `system-updates.log` in `~/Library/Logs`.
   Custom package version pins are not advanced by flake input updates.
 

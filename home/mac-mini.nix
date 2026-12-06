@@ -83,7 +83,11 @@ in
     };
   };
 
-  services.automatic-updates.host = "mac-mini";
+  services.automatic-updates = {
+    host = "mac-mini";
+    # Keep the two flake refreshes outside the same GitHub API quota window.
+    systemUpdateHour = 12;
+  };
 
   # This host is the storage-maintenance target; the laptop keeps pruning opt-in.
   services.scratch-sweeper.pruneUvCache = true;

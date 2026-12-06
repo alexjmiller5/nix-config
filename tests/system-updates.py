@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -12,7 +13,7 @@ spec.loader.exec_module(m)
 class Updates(unittest.TestCase):
     def test_build_failure_never_pushes_or_switches_or_records_success(self):
         calls = []
-        def run(args, *rest):
+        def run(args, *rest, **kwargs):
             calls.append(args)
             if args[:2] == ['nix', 'build']:
                 raise subprocess.CalledProcessError(1, args)
@@ -27,7 +28,7 @@ class Updates(unittest.TestCase):
         calls = []
         manuals = ['MANUAL-macbook-air.md', 'MANUAL-mac-mini.md']
 
-        def run(args, cwd=None, capture=False):
+        def run(args, cwd=None, capture=False, **kwargs):
             calls.append(args)
             if args == ['nix', 'flake', 'check']:
                 self.assertIn(['just', 'manual'], calls)
@@ -64,7 +65,7 @@ class Updates(unittest.TestCase):
 
     def test_push_failure_never_switches(self):
         calls = []
-        def run(args, *rest):
+        def run(args, *rest, **kwargs):
             calls.append(args)
             if args[:2] == ['git', 'push']:
                 raise subprocess.CalledProcessError(1, args)
@@ -73,6 +74,56 @@ class Updates(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 m.update(Path(tmp), 'test-host', Path(tmp) / 'state')
         self.assertFalse(any(c[0] == 'sudo' for c in calls))
+
+
+    def test_github_dns_failure_recovers_on_retry(self):
+        command = ['git', 'clone', 'https://github.com/example/config.git', 'clone']
+        dns_error = subprocess.CalledProcessError(
+            128, command, stderr="fatal: could not resolve host: github.com")
+        success = subprocess.CompletedProcess(command, 0)
+        with patch.object(m, 'run', side_effect=[dns_error, success]) as run, \
+                patch.object(m.time, 'sleep') as sleep:
+            m.github_command(command)
+        self.assertEqual(run.call_count, 2)
+        sleep.assert_called_once_with(5)
+
+    def test_github_rate_limit_is_deferred_without_immediate_retry(self):
+        command = ['nix', 'flake', 'update']
+        rate_error = subprocess.CalledProcessError(
+            1, command, stderr="https://api.github.com/repos/example/config/commits/HEAD: "
+            'HTTP error 403: API rate limit exceeded')
+        with patch.object(m, 'run', side_effect=rate_error) as run, \
+                patch.object(m.time, 'sleep') as sleep:
+            with self.assertRaises(m.GitHubUnavailable):
+                m.github_command(command)
+        self.assertEqual(run.call_count, 1)
+        sleep.assert_not_called()
+
+    def test_github_permission_failure_remains_an_error(self):
+        command = ['nix', 'flake', 'update']
+        error = subprocess.CalledProcessError(
+            1, command, stderr='https://api.github.com/repos/example/config: HTTP error 403')
+        with patch.object(m, 'run', side_effect=error) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                m.github_command(command)
+        self.assertEqual(run.call_count, 1)
+
+    def test_scheduled_outage_alerts_after_a_day_and_clears_on_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'notify') as notify, \
+                patch.object(m.time, 'time', return_value=time.time()) as clock, \
+                patch.object(m, 'update', side_effect=m.GitHubUnavailable('offline')) as update:
+            state = Path(tmp)
+            self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
+            notify.assert_not_called()
+            clock.return_value += 86401
+            self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
+            notify.assert_called_once()
+            update.side_effect = None
+            self.assertEqual(m.scheduled_update(state, 'test-host', state), 0)
+            update.side_effect = m.GitHubUnavailable('offline again')
+            self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
+            notify.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()
