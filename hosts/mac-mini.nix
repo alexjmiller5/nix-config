@@ -84,6 +84,7 @@
 
   # GUI apps that aren't packaged well in nixpkgs on macOS.
   homebrew.casks = [
+    "1password"
     # Desktop host for ChatGPT mobile access; also installed on the laptop.
     "chatgpt"
     # @latest tracks releases faster than the plain cask; fable-5-1 needs >= 2.1.251
@@ -304,6 +305,18 @@
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
   manual.steps = {
+    onepassword-passkeys = {
+      title = "Connect 1Password Desktop to Chrome for passkeys";
+      owner = "1password";
+      desktop = true;
+      body = ''
+        Sign into 1Password Desktop. In the Chrome profile that needs passkeys,
+        install the official 1Password extension, then enable Settings > Browser >
+        Connect with 1Password in the browser in the desktop app. Unlock 1Password
+        and use the extension's "Use passkey" prompt when a site asks for an
+        existing passkey saved in an enrolled vault.
+      '';
+    };
     autologin = {
       title = "Auto-login password";
       owner = "loginwindow";
