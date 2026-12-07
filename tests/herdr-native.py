@@ -20,6 +20,68 @@ spec.loader.exec_module(n)
 SID = "00000000-0000-4000-8000-000000000001"
 
 
+class BootResumeTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.cwd = directory.name
+        self.record = {
+            "address": "t1", "created_ms": 900, "state": "live", "keep": True, "pid": 12,
+            "labels": {"session.agent": "codex", "session.id": SID, "session.cwd": self.cwd},
+        }
+        self.addCleanup(patch.stopall)
+        patch.dict(os.environ, HC_TERMINAL_ID="t1").start()
+        patch.object(n, "boot_time_ms", return_value=1000).start()
+        patch.object(n.os, "getppid", return_value=12).start()
+        patch.object(n.os, "tcgetpgrp", return_value=12).start()
+        patch.object(n.os, "getpgrp", return_value=12).start()
+        patch.object(n, "run", side_effect=self.core).start()
+        self.rpc = patch.object(n, "rpc", return_value={"terminals": [self.record]}).start()
+        self.transcript_patch = patch.object(n, "has_transcript", return_value=True)
+        self.transcript = self.transcript_patch.start()
+        self.chdir = patch.object(n.os, "chdir").start()
+        self.execute = patch.object(n.os, "execvp").start()
+
+    def core(self, args, **kwargs):
+        if args[1] == "get":
+            return self.record
+        self.assertEqual(args, [n.HC, "label", "t1", "herdr.resume-boot=1000"])
+        self.record["labels"]["herdr.resume-boot"] = "1000"
+
+    def test_resumes_exact_session_once_in_the_existing_shell(self):
+        n.resume_after_boot()
+        self.chdir.assert_called_once_with(self.cwd)
+        self.execute.assert_called_once_with("codex", ["codex", "resume", SID])
+        n.resume_after_boot()
+        self.execute.assert_called_once()
+
+    def test_does_not_resume_same_boot_or_a_nested_shell(self):
+        self.record["created_ms"] = 1001
+        n.resume_after_boot()
+        self.record["created_ms"] = 900
+        self.record["pid"] = 11
+        n.resume_after_boot()
+        self.execute.assert_not_called()
+
+    def test_does_not_resume_a_duplicate_or_missing_transcript(self):
+        other = {**self.record, "address": "t2"}
+        self.rpc.return_value = {"terminals": [self.record, other]}
+        n.resume_after_boot()
+        self.rpc.return_value = {"terminals": [self.record]}
+        self.transcript.return_value = False
+        n.resume_after_boot()
+        self.execute.assert_not_called()
+        self.assertNotIn("herdr.resume-boot", self.record["labels"])
+
+    def test_transcript_must_have_content(self):
+        file = Path(self.cwd) / (SID + ".jsonl")
+        file.touch()
+        self.transcript_patch.stop()
+        self.assertFalse(n.has_transcript(["pi", "--session", str(file)]))
+        file.write_text("{}\n")
+        self.assertTrue(n.has_transcript(["pi", "--session", str(file)]))
+
+
 class SelfCloseTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

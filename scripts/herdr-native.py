@@ -267,6 +267,63 @@ def validate_spec(spec):
         uuid.UUID(argv[2])
 
 
+def boot_time_ms():
+    output = subprocess.check_output(
+        ["/usr/sbin/sysctl", "-n", "kern.boottime"], text=True, timeout=2
+    )
+    match = re.search(r"sec = (\d+), usec = (\d+)", output)
+    if not match:
+        raise ValueError("Could not identify the macOS boot time")
+    return int(match[1]) * 1000 + int(match[2]) // 1000
+
+
+def has_transcript(argv):
+    agent, _, session = argv
+    if agent == "pi":
+        candidates = [Path(session)]
+    elif agent == "codex":
+        root = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        candidates = (root / "sessions").glob(f"*/*/*/rollout-*-{session}.jsonl")
+    else:
+        root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        candidates = (root / "projects").glob(f"*/{session}.jsonl")
+    files = [path for path in candidates if path.is_file() and not path.is_symlink()]
+    return len(files) == 1 and files[0].stat().st_size > 0
+
+
+def resume_after_boot():
+    terminal = os.environ.get("HC_TERMINAL_ID", "")
+    if not re.fullmatch(r"t[0-9a-z]+", terminal) or os.tcgetpgrp(0) != os.getpgrp():
+        return
+    record = run([HC, "get", terminal], timeout=5)
+    labels = record["labels"]
+    if (
+        record.get("state") != "live"
+        or record.get("keep") is not True
+        or record.get("pid") != os.getppid()
+        or not labels.get("session.agent")
+        or not labels.get("session.id")
+    ):
+        return
+    boot = boot_time_ms()
+    created = record.get("created_ms")
+    if type(created) is not int or not 0 < created < boot or labels.get("herdr.resume-boot") == str(boot):
+        return
+    spec = resume_record(record)
+    validate_spec(spec)
+    argv = spec["argv"]
+    if len(argv) != 3 or not Path(spec["cwd"]).is_dir() or not has_transcript(argv):
+        return
+    matches = rpc("terminal.list", timeout=5, labels={"session.id": labels["session.id"]})
+    if [item["address"] for item in matches["terminals"] if item.get("state") == "live"] != [terminal]:
+        return
+    # The root shell is executing this helper at its first prompt. Claim this
+    # boot before launching in place so a failed resume cannot replay in a loop.
+    os.chdir(spec["cwd"])
+    run([HC, "label", terminal, f"herdr.resume-boot={boot}"], timeout=5)
+    os.execvp(argv[0], argv)
+
+
 def label_restored(result, spec):
     if len(spec.get("argv", [])) != 3:
         return
@@ -974,6 +1031,7 @@ def main():
             "close-session",
             "close-group",
             "reopen",
+            "resume-after-boot",
             "titles",
             "spaces",
             "new-space",
@@ -1013,6 +1071,8 @@ def main():
             check_connection(args.action)
         elif args.command == "guard-legacy":
             guard_legacy(Path.home())
+        elif args.command == "resume-after-boot":
+            resume_after_boot()
         elif args.command == "register":
             register(
                 args.agent,

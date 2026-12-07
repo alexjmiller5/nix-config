@@ -137,6 +137,10 @@ routing table and workflow; this file is the in-repo map.
   It records Cmd+W closures and resumes them through Cmd+Shift+T with tab names,
   pane working directories and split topology. Unregistered Codex/Claude tabs reopen through their resume picker.
   It refuses malformed identities and duplicate/uncertain restores; it never replays arbitrary foreground jobs.
+  After a macOS reboot, the root shell in a kept Core terminal resumes a unique
+  registered Claude, Codex, or Pi conversation in place when its saved directory
+  and nonempty transcript are available. The first-prompt hook makes one attempt
+  per boot and works without a desktop viewer or offsite backup.
   Shells reopen as fresh shells. Native close buttons bypass the undo snapshot.
   Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. In the Terminals layout, Shift-click selects a range in either bar. The sidebar moves selected tabs within or between spaces on the same machine, previews the new order immediately, and restores the saved order on failure. Drops on another machine explain that the session stays on its host. The sidebar qualifies matching space names across machines, and the Core watcher suffixes duplicate names on the same host without changing space IDs or tabs. For automation, pass the exact existing destination space ID to `tab.new`, prefixed with the machine alias for remote spaces. Omitting it can place work in the viewer’s local Home. Drag a space heading to reorder spaces on its machine. Cmd+Shift+B toggles the top tab bar. Cmd+B toggles the sidebar. When both are hidden, a narrow left gutter clears the macOS window controls. Cmd+N creates and names a space, and Cmd+Option+R renames the active space. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
   Both Macs run the event-driven `herdr-native-titles` launchd agent. It persists local task names through version-checked Core document writes even without a desktop viewer, adopts live dispatched terminals into their labeled spaces once, then refreshes visible app tabs from

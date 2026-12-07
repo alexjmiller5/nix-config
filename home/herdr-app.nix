@@ -182,6 +182,17 @@ in
         unset HERDR_ENV HERDR_PANE_ID HERDR_SOCKET_PATH HERDR_TAB_ID
       fi
     '';
+    programs.zsh.initContent = ''
+      if [[ -n ''${HC_TERMINAL_ID:-} ]]; then
+        autoload -Uz add-zsh-hook
+        _herdr_resume_after_boot() {
+          add-zsh-hook -d precmd _herdr_resume_after_boot
+          ${lib.getExe native} resume-after-boot
+          return 0
+        }
+        add-zsh-hook precmd _herdr_resume_after_boot
+      fi
+    '';
     # Herdr's asset sandbox refuses symlinks that escape its config directory.
     home.activation.herdrLayoutMods = lib.mkIf cfg.app.enable (
       lib.hm.dag.entryAfter [ "linkGeneration" ] (

@@ -35,6 +35,10 @@ picker and attach interface. `hdr attach <terminal-id>` attaches directly.
 the native app. `hdr new codex --no-daemon` starts Codex there directly.
 Other arguments pass to `herdr-core`, for example `hdr ls`. Core sessions remain available to native desktop and iOS clients.
 
+After a Mac reboots, Herdr Core restores kept terminal shells. The configured
+zsh hook resumes registered Codex, Claude, and Pi conversations in their
+original panes from the local transcript. Regular shells return to their prompt.
+
 Synapse's exact `$ agent` context sets `dispatch = Requested`. The mini's
 Agent Dispatch service uses the native core and the configured native space,
 so dispatched work appears in the desktop and phone picker. Runtime selection
