@@ -145,7 +145,6 @@
     { app = "${pkgs.callPackage ../pkgs/herdr-app.nix { }}/Applications/Herdr.app"; }
     { app = "/Applications/Google Chrome.app"; }
     { app = "/Applications/Notion Calendar.app"; }
-    { app = "/Applications/Nix Apps/Iris.app"; }
     { app = "/System/Applications/Notes.app"; }
     { app = "/Applications/Claude.app"; }
     { app = "/Users/${username}/Applications/Chrome Apps.localized/Google Maps.app"; }
@@ -158,7 +157,6 @@
     migrateFromHomebrew = true;
   };
 
-  programs.iris.enable = true;
   programs.cochlea = {
     enable = true;
     migrateFromHomebrew = true;
