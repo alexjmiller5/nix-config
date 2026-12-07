@@ -669,6 +669,21 @@
       '';
       redo = "After replacing this Mac or signing back in to Messages.";
     };
+    tv-optimize-storage = {
+      title = "Optimize Apple TV storage";
+      owner = "tv";
+      desktop = true;
+      body = ''
+        Open **TV → Settings → Files** and select
+        **Automatically delete watched movies and TV shows**. The mini's
+        macOS preference service restricts writes from system activation.
+      '';
+      verify = ''
+        [ "$(/usr/bin/plutil -extract automaticallyDeleteVideoAssetsAfterWatching raw \
+          "$HOME/Library/Preferences/com.apple.TV.plist" 2>/dev/null)" = true ]
+      '';
+      redo = "After replacing this Mac or resetting TV settings.";
+    };
     whatsapp-companion = {
       title = "WhatsApp companion device";
       owner = "whatsapp";

@@ -76,6 +76,9 @@
 
   # Disable auto display brightness (laptop-only; written to /Library/Preferences
   # as root — takes effect after a restart).
+  system.defaults.CustomUserPreferences."com.apple.TV".automaticallyDeleteVideoAssetsAfterWatching =
+    true;
+
   system.defaults.CustomSystemPreferences = {
     "/Library/Preferences/com.apple.iokit.AmbientLightSensor" = {
       "Automatic Display Enabled" = false;
