@@ -70,6 +70,8 @@
       "com.apple.bird" = {
         optimize-storage = true;
       };
+      # TV's "Automatically delete watched movies and TV shows" setting.
+      "com.apple.TV".automaticallyDeleteVideoAssetsAfterWatching = lib.mkDefault true;
       "com.apple.desktopservices" = {
         DSDontWriteNetworkStores = true;
         DSDontWriteUSBStores = true;
