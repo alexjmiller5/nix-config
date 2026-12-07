@@ -1,4 +1,10 @@
-{ username, pkgs, ... }:
+{
+  config,
+  lib,
+  username,
+  pkgs,
+  ...
+}:
 
 # Shared home-manager base for every host. The package list lives in
 # cli-tools.nix (exported via homeModules); this file adds only the
@@ -44,14 +50,16 @@
   # configured through `soma background enable` on each device.
   services.soma.enable = true;
 
-  # The Verdict CLI on both Macs, publishing to the mini's server
-  # (hosts/mac-mini.nix services.verdict). The MagicDNS name resolves to the
-  # server's tailnet bind address on the mini too, and review links carry it.
-  # Every review an agent publishes arms agent-wake (agent-config skill), which
-  # types into the publishing agent's Herdr pane when Done is pressed.
+  # Both Macs use their own login Keychain with the hosted HTTPS origin.
+  # Keep the origin and the command paired when changing the route.
   programs.verdict = {
     enable = true;
-    url = "http://mac-mini.tailee59b5.ts.net:7071";
+    url = "https://verdict.nqipomyrjb.workers.dev";
+    proxyHeadersCommand = [
+      (lib.getExe' config.programs.verdict.package "verdict")
+      "macos-credentials"
+      "read"
+    ];
     publishHook = ''"$HOME/.config/agent-config/skills/agent-wake/scripts/agent-wake" verdict "$VERDICT_REVIEW_ID"'';
   };
 

@@ -348,6 +348,13 @@ private revision journal and native Keychain enrollment; Nix carries only
 enable/user settings. The laptop is disabled to prevent duplicate iCloud
 capture journals.
 
+Both Macs run the managed Verdict CLI against hosted HTTPS. In
+`home/common.nix`, keep `programs.verdict.url` and the installed
+`macos-credentials read` argv together. Each Mac enrolls its own login
+Keychain credential through Verdict. The mini has no managed Verdict
+listener in this configuration. Test both profiles with
+`python3 tests/verdict-routing.py`.
+
 * **Two-machine parity rule**: every change to a host file or per-host home
   profile must explicitly consider the OTHER machine — does this belong on
   both (→ a shared module: `dev-tools`, `cli-tools`, `ai-agent`, ...), or on

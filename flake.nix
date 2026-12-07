@@ -20,10 +20,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     callhistory-backup.url = "github:alexjmiller5/callhistory-backup";
-    # Verdict: the review server (nix-darwin module) on the mini, the CLI
-    # (home module) on both Macs.
+    # Verdict CLI and native credential helper on both Macs.
     verdict = {
-      url = "github:alexjmiller5/verdict";
+      url = "github:alexjmiller5/verdict/0e33d854845cdae71d1c85929e164125230a2a74";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Screentime Dashboard's ingest job: rebuilds the dashboard's series from

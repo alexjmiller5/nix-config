@@ -38,6 +38,7 @@ check:
     python3 tests/package-updates.py
     python3 tests/system-updates.py
     python3 tests/switch-laptop.py
+    python3 tests/verdict-routing.py
     nix flake check
     python3 tests/people-sync-operator.py
     python3 tests/manual-render.py
