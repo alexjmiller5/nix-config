@@ -658,6 +658,17 @@
       '';
       verify = "[ \"$(sqlite3 ~/Library/Messages/chat.db \"select count(*) from message where service='SMS'\")\" -gt 0 ]";
     };
+    messages-icloud = {
+      title = "Enable Messages in iCloud";
+      owner = "messages";
+      desktop = true;
+      body = ''
+        After signing in to Messages, open **Messages → Settings → iMessage**
+        and confirm **Enable Messages in iCloud** is checked. macOS manages
+        local attachment storage through this Apple Account setting.
+      '';
+      redo = "After replacing this Mac or signing back in to Messages.";
+    };
     whatsapp-companion = {
       title = "WhatsApp companion device";
       owner = "whatsapp";
