@@ -332,6 +332,7 @@
         # needs an Xcode 27 install on the host (modules/xcode-agent.nix)
         apple-agent = ./home/apple-agent.nix;
         cli-tools = ./home/cli-tools.nix;
+        mobile-traffic-capture = ./home/mobile-traffic-capture.nix;
         rust = ./home/rust.nix;
         go = ./home/go.nix;
         herdr = ./home/herdr.nix;

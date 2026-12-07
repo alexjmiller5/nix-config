@@ -100,6 +100,7 @@ in
     ./ai-agent.nix
     ./claude-rc.nix
     ./dev-tools.nix
+    ./mobile-traffic-capture.nix
     ./apple-agent.nix
     ./zsh.nix
     ./aliases/dev.nix
@@ -113,6 +114,8 @@ in
     ./macos/notification-prefs.nix
     ./heartbeat.nix
   ];
+
+  programs.mobile-traffic-capture.enable = true;
 
   # Continuous archival runs only on the always-on mini. The laptop does not
   # run a second consumer; the app's dedicated credential lives in Keychain.

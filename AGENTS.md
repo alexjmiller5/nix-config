@@ -101,6 +101,9 @@ routing table and workflow; this file is the in-repo map.
   `programs.rust-development.enable` installs rustc, Cargo, rustfmt, Clippy,
   rust-analyzer, nextest and cargo-audit with Nix-owned standard-library
   sources through `RUST_SRC_PATH`; enabled by dev-tools on both hosts),
+  `mobile-traffic-capture.nix` (exported opt-in CLI tools, enabled on the mini;
+  adds Nixpkgs mitmproxy and a hash-pinned Reqcove release. Reqcove uses the
+  Nix-provided uv to launch its own locked mitmproxy runtime on demand),
   `dev-tools.nix` (portable dev toolbox + memo wrapper, shared by BOTH
   hosts — laptop-only tooling stays in `macbook-air.nix`),
   `herdr-app.nix` (exported `programs.herdr-desktop`: pinned, signed native
