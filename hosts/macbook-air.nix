@@ -146,6 +146,7 @@
     { app = "/Applications/Google Chrome.app"; }
     { app = "/Applications/Notion Calendar.app"; }
     { app = "/System/Applications/Notes.app"; }
+    { app = "/Applications/1Password.app"; }
     { app = "/Applications/Claude.app"; }
     { app = "/Users/${username}/Applications/Chrome Apps.localized/Google Maps.app"; }
     { app = "/System/Applications/Utilities/Screen Sharing.app"; }
