@@ -81,4 +81,15 @@ grep -q 'token refresh failed (invalid_grant) - refresh token likely revoked' "$
 if probe AUTH=no ITEM="$fresh" 2>/dev/null; then fail "no auth exited 0"; fi
 [ ! -e "$work/argv.log" ] || fail "op called without auth"
 
+# A second profile reads and writes only its own token item.
+bu_stale="$(jq '.fields[0].id = "custom-field-id"' <<<"$stale")"
+[ "$(probe GOG_PROFILE=bu ITEM="$bu_stale" RESP="$grant")" = at-new-secret ] || fail "BU refresh"
+grep -q '^op item get hq4fen64b5i4kbi7sivahgn6cm ' "$work/argv.log" || fail "BU token read"
+grep -q '^op item edit hq4fen64b5i4kbi7sivahgn6cm ' "$work/argv.log" || fail "BU token writeback"
+if grep -q 'jjc6xu22cew46e6zpyfdsdjv3e' "$work/argv.log"; then fail "BU touched the personal token"; fi
+
+if probe GOG_PROFILE=typo ITEM="$fresh" 2>"$work/err"; then fail "unknown profile succeeded"; fi
+grep -q 'unknown GOG_PROFILE' "$work/err" || fail "unknown profile message"
+[ ! -e "$work/argv.log" ] || fail "unknown profile reached 1Password"
+
 echo 'gog-access-token: all checks passed'

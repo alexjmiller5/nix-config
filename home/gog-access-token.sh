@@ -6,9 +6,15 @@
 # still valid for a minute) = ONE op call, no Google round-trip; slow path (~hourly) =
 # curl refresh + 1P writeback. Secrets travel via stdin and the environment, never
 # argv. Interpolated after agent-detect.sh and agent-op-env.sh (op_has_auth).
+profile="${GOG_PROFILE:-personal}"
+case "$profile" in
+  personal) token_item=jjc6xu22cew46e6zpyfdsdjv3e ;;
+  bu) token_item=hq4fen64b5i4kbi7sivahgn6cm ;;
+  *) echo "gog wrapper: unknown GOG_PROFILE (choose personal or bu)" >&2; exit 1 ;;
+esac
 item=""
 if op_has_auth; then
-  item="$(op item get jjc6xu22cew46e6zpyfdsdjv3e --vault 4eeyrkqibibn7k4j6rz2fbzvxm --format json || true)"
+  item="$(op item get "$token_item" --vault 4eeyrkqibibn7k4j6rz2fbzvxm --format json || true)"
 fi
 if [ -z "$item" ]; then
   echo "gog wrapper: no 1Password auth to read the gog token item" >&2
@@ -22,12 +28,12 @@ if [ -n "$at" ] && [ "$now" -lt "$((exp - 60))" ]; then
   printf '%s\n' "$at"
   exit 0
 fi
-rt="$(jq -r '[.fields[] | select(.id == "credential")][0].value // empty' <<<"$item" | jq -r '.refresh_token // empty' 2>/dev/null || true)"
+rt="$(jq -r '[.fields[] | select(.label == "credential")][0].value // empty' <<<"$item" | jq -r '.refresh_token // empty' 2>/dev/null || true)"
 client="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/4x66lrvreiljbmepa6esgkyu2e/credential' || true)"
 cid="$(jq -r '.installed.client_id // .web.client_id // empty' <<<"$client" 2>/dev/null || true)"
 csec="$(jq -r '.installed.client_secret // .web.client_secret // empty' <<<"$client" 2>/dev/null || true)"
 if [ -z "$rt" ] || [ -z "$cid" ]; then
-  echo "gog wrapper: no refresh token or OAuth client in 1Password - Alex runs \`gog-auth-bootstrap\` in his own terminal" >&2
+  echo "gog wrapper: no refresh token or OAuth client in 1Password - Alex runs \`gog-auth-bootstrap --profile $profile\` in his own terminal" >&2
   exit 1
 fi
 resp="$(printf 'grant_type=refresh_token&client_id=%s&client_secret=%s&refresh_token=%s' "$cid" "$csec" "$rt" \
@@ -39,7 +45,7 @@ if [ -z "$at" ]; then
   # invalid_grant = refresh token revoked (password change / 6mo idle / consent
   # withdrawn) -> human re-consent is the only fix.
   err="$(jq -r '.error // empty' <<<"$resp" 2>/dev/null || true)"
-  echo "gog wrapper: token refresh failed (${err:-no response from Google}) - refresh token likely revoked. Fix: Alex runs \`gog-auth-bootstrap\` in his own terminal (alias; script in the gog skill)." >&2
+  echo "gog wrapper: token refresh failed (${err:-no response from Google}) - refresh token likely revoked. Fix: Alex runs \`gog-auth-bootstrap --profile $profile\` in his own terminal (alias; script in the gog skill)." >&2
   exit 1
 fi
 # Cache the new pair: the item JSON (tags included) goes back as an edit template on
@@ -51,5 +57,5 @@ AT="$at" EXP="$((now + expin))" jq '
     then (.fields[] | select(.label == $label)).value = $value
     else .fields += [{label: $label, type: $type, value: $value}] end;
   put("access_token"; "CONCEALED"; env.AT) | put("expires_at"; "STRING"; env.EXP)' <<<"$item" \
-  | op item edit jjc6xu22cew46e6zpyfdsdjv3e --vault 4eeyrkqibibn7k4j6rz2fbzvxm >/dev/null 2>&1 || true
+  | op item edit "$token_item" --vault 4eeyrkqibibn7k4j6rz2fbzvxm >/dev/null 2>&1 || true
 printf '%s\n' "$at"

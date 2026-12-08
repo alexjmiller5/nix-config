@@ -147,12 +147,16 @@ in
     # structurally broken for nix binaries (adhoc-signed, store path changes
     # each rebuild → ACL prompt flood). Caller-set GOG_ACCESS_TOKEN or GOG_HOME
     # bypasses everything (the consent bootstrap uses GOG_HOME; see the gog
-    # skill). Without a token gog runs anyway and reports its own auth error.
+    # skill). An explicitly requested profile requires its own token.
     (pkgs.writeShellApplication {
       name = "gog";
       text = ''
-        if [ -z "''${GOG_ACCESS_TOKEN:-}''${GOG_HOME:-}" ] && at="$(${gogAccessToken}/bin/gog-access-token)"; then
-          export GOG_ACCESS_TOKEN="$at"
+        if [ -z "''${GOG_ACCESS_TOKEN:-}''${GOG_HOME:-}" ]; then
+          if at="$(${gogAccessToken}/bin/gog-access-token)"; then
+            export GOG_ACCESS_TOKEN="$at"
+          elif [ -n "''${GOG_PROFILE:-}" ]; then
+            exit 4
+          fi
         fi
         exec ${gogcliPkg}/bin/gog "$@"
       '';
