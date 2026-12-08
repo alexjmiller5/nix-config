@@ -152,12 +152,14 @@ portable skills and their installed CLI/browser tools remain available.
 
 ## Automatic updates
 
-Both Macs upgrade Homebrew formulae and casks daily at 10:15, restarting
-only running services whose package version changed. Nix updates check at
-10:30 daily and run when the last success is at least a week old. They use
+Both Macs start Homebrew updates at 10:15, restarting only running services
+whose package version changed. Nix updates check at 10:30 on the laptop and
+12:30 on the mini and run when the last success is at least a week old. They use
 an isolated clone, build the target system, commit and push the lockfile,
-then activate. Failed builds or pushes stop activation; failures retry the
-next day. Work in progress in the normal checkout is preserved.
+then activate. Failed builds or pushes stop activation. Each job can retry
+four and eight hours after its first attempt. A network outage only alerts
+after a day, with at most one notification per job per day. Work in progress
+in the normal checkout is preserved.
 
 Inspect `~/Library/Logs/package-updates.log` and `system-updates.log`, or
 `launchctl print gui/$(id -u)/local.system-updates`. Package versions pinned

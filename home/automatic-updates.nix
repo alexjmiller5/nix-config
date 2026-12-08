@@ -10,18 +10,22 @@ let
     PATH = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     AGENT_SHELL = "repo-sync";
   };
-  job = name: args: hour: minute: {
+  scripts = pkgs.runCommand "automatic-update-scripts" { } ''
+    mkdir -p "$out"
+    cp ${../scripts/package-updates.py} "$out/package-updates.py"
+    cp ${../scripts/system-updates.py} "$out/system-updates.py"
+    cp ${../scripts/update_schedule.py} "$out/update_schedule.py"
+  '';
+  job = name: args: hour: minute: extraEnv: {
     enable = true;
     config = {
       Label = "local.${name}";
       ProgramArguments = args;
-      EnvironmentVariables = env;
-      StartCalendarInterval = [
-        {
-          Hour = hour;
-          Minute = minute;
-        }
-      ];
+      EnvironmentVariables = env // extraEnv;
+      StartCalendarInterval = map (retryHour: {
+        Hour = retryHour;
+        Minute = minute;
+      }) (lib.filter (retryHour: retryHour < 24) [ hour (hour + 4) (hour + 8) ]);
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/${name}.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/${name}.log";
     };
@@ -47,18 +51,20 @@ in
   config = lib.mkIf cfg.enable {
     launchd.agents.package-updates = job "package-updates" [
       "${pkgs.python3}/bin/python3"
-      "${../scripts/package-updates.py}"
+      "${scripts}/package-updates.py"
       "/opt/homebrew/bin/brew"
-    ] 10 15;
+      "--state"
+      "${config.xdg.stateHome}/package-updates"
+    ] 10 15 { HOMEBREW_NO_AUTO_UPDATE = "1"; };
     launchd.agents.system-updates = job "system-updates" [
       "${pkgs.python3}/bin/python3"
-      "${../scripts/system-updates.py}"
+      "${scripts}/system-updates.py"
       "--repo"
       cfg.repository
       "--host"
       cfg.host
       "--state"
       "${config.xdg.stateHome}/system-updates"
-    ] cfg.systemUpdateHour 30;
+    ] cfg.systemUpdateHour 30 { };
   };
 }

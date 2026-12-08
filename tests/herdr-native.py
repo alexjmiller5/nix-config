@@ -1,5 +1,6 @@
 """Native close/restore refuses unknown identities and preserves exact conversations."""
 
+import shlex
 import subprocess
 import os
 import sys
@@ -274,9 +275,17 @@ class NativeTests(unittest.TestCase):
             root=Path(d)
             fake=root/"app"; core=root/"core"
             world={"spaces":[{"id":"s","active":True,"machine":"box","tabs":[]}]}
-            fake.write_text("#!"+sys.executable+"\nimport json\nprint("+repr(json.dumps(world))+")\n")
-            core.write_text("#!"+sys.executable+"\nimport sys,time\nif sys.argv[1]=='connect': time.sleep(4)\nelse: print('"+json.dumps({"machines":[{"name":"box","state":"connected"}]})+"')\n")
+            fake.write_text("#!/bin/sh\nprintf '%s\\n' " + shlex.quote(json.dumps(world)) + "\n")
+            machines = {"machines": [{"name": "box", "state": "connected"}]}
+            core.write_text(
+                "#!/bin/sh\n"
+                'if [ "$1" = connect ]; then exec /bin/sleep 4; fi\n'
+                "printf '%s\\n' " + shlex.quote(json.dumps(machines)) + "\n"
+            )
             fake.chmod(0o700);core.chmod(0o700)
+            # First execution of a newly written script can exceed the local probe budget on macOS.
+            subprocess.run([fake, "ls"], capture_output=True, check=True, timeout=5)
+            subprocess.run([core, "machine", "ls"], capture_output=True, check=True, timeout=5)
             result=subprocess.run([sys.executable,n.__file__,"check-connection","--action","new"],env={**os.environ,"HERDR_NATIVE_STATE_DIR":d,"HERDR_APP_BIN":str(fake),"HERDR_CORE_BIN":str(core)},capture_output=True,text=True,timeout=2)
             self.assertEqual(result.returncode,1)
             self.assertIn("box is not responding",result.stderr)

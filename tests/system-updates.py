@@ -1,10 +1,14 @@
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
 spec = importlib.util.spec_from_file_location('updates', Path(__file__).parents[1] / 'scripts/system-updates.py')
 m = importlib.util.module_from_spec(spec)
@@ -110,12 +114,14 @@ class Updates(unittest.TestCase):
 
     def test_scheduled_outage_alerts_after_a_day_and_clears_on_recovery(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'notify') as notify, \
-                patch.object(m.time, 'time', return_value=time.time()) as clock, \
                 patch.object(m, 'update', side_effect=m.GitHubUnavailable('offline')) as update:
             state = Path(tmp)
             self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
             notify.assert_not_called()
-            clock.return_value += 86401
+            stale = time.time() - 86401
+            os.utime(state / 'github-unavailable-since', (stale, stale))
+            self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
+            notify.assert_called_once()
             self.assertEqual(m.scheduled_update(state, 'test-host', state), 75)
             notify.assert_called_once()
             update.side_effect = None

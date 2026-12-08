@@ -8,6 +8,8 @@ import sys
 import tempfile
 import time
 
+from update_schedule import alert_once_today, defer
+
 
 class GitHubUnavailable(Exception):
     pass
@@ -96,16 +98,11 @@ def scheduled_update(repo, host, state, force=False):
     try:
         update(repo, host, state, force)
     except GitHubUnavailable as exc:
-        print(f'System update deferred until the next scheduled run: {exc}', flush=True)
-        if not outage.exists():
-            outage.touch()
-        elif time.time() - outage.stat().st_mtime >= 86400:
-            notify()
-        return 75
+        return defer(state, outage, exc, notify)
     except Exception as exc:
         outage.unlink(missing_ok=True)
         print(f'System update FAILED: {exc}', flush=True)
-        notify()
+        alert_once_today(state, notify)
         raise
     outage.unlink(missing_ok=True)
     return 0
