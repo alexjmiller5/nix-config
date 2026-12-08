@@ -112,11 +112,10 @@ let
     /usr/bin/xcrun simctl delete unavailable || true
   '';
 
-  # Most login items use open so launchd does not own the app process. Raycast
-  # and Hammerspoon are launched directly because their global hooks are ready
-  # much sooner than when Launch Services starts them through open.
+  # Use Launch Services for Hammerspoon so login-agent reloads reuse its
+  # running instance and its single IPC port. Raycast starts directly so its
+  # global hooks are ready sooner.
   directLoginApps = [
-    "Hammerspoon"
     "Raycast"
   ];
 
@@ -202,7 +201,6 @@ in
         "Notion Calendar"
         "Raycast"
         "Receptor"
-        "RepoBar"
         "Spotify"
       ]
   );

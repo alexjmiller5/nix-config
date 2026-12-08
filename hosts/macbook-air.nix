@@ -202,7 +202,6 @@
       "pearcleaner"
       "processing"
       "raycast"
-      "repobar"
       "rex-app"
       "slack"
       "spotify"

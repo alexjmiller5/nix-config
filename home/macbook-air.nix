@@ -382,12 +382,6 @@ in
       content_visibility = 0;
       grouping = 0;
     };
-    "com.steipete.repobar" = {
-      enable = true;
-      flags = 268443662;
-      content_visibility = 0;
-      grouping = 0;
-    };
     "com.tinyspeck.slackmacgap" = {
       enable = false;
       flags = 8396814;
@@ -573,7 +567,7 @@ in
 
         Reference layout, right → left (snapshotted 2026-08-04): clock,
         Control Center, Sound, WiFi, BetterDisplay, Tailscale, Battery, Bluetooth,
-        Screen Mirroring, Weather, 1Password, AirDrop, RepoBar, CodexBar.
+        Screen Mirroring, Weather, 1Password, AirDrop, CodexBar.
       '';
     };
     notification-sources = {
