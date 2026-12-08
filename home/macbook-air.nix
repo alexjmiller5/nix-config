@@ -38,6 +38,7 @@ in
     light = "catppuccin-latte";
     dark = "catppuccin-mocha";
   };
+  xdg.configFile."rex/init.lua".source = ../dotfiles/rex/init.lua;
 
   services.automatic-updates.host = "macbook-air";
 
