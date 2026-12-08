@@ -177,6 +177,16 @@
     ];
     runtime = "core";
     herdrWorkspace = "spb7e239b82e2e43fdbefae0439f269435";
+    failureNotificationCommand = [
+      "/opt/homebrew/bin/moshi-hook"
+      "notify"
+      "--strict"
+      "--error"
+      "--source"
+      "agent-dispatch"
+      "--title"
+      "Capture dispatch failed"
+    ];
     # Automatic due-task dispatch is separate from explicit Requested tasks.
     dueTasks = {
       enable = true;
