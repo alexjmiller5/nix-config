@@ -124,6 +124,15 @@ in
         hooks = [
           {
             type = "command";
+            command = "${hooksDir}/rex-session-start.sh codex";
+            timeout = 5;
+          }
+        ];
+      }
+      {
+        hooks = [
+          {
+            type = "command";
             command = "herdr-native hook --agent codex";
             timeout = 10;
           }

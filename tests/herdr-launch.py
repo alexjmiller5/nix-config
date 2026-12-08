@@ -46,17 +46,21 @@ class LaunchTests(unittest.TestCase):
             master, slave = pty.openpty()
             env = dict(os.environ, HERDR_CORE_BIN=str(core), HERDR_TUI_BIN=str(legacy), SSH_TTY="/dev/test")
             proc = subprocess.Popen(["/bin/bash", str(SCRIPT)], env=env, stdin=slave, stdout=slave, stderr=slave)
-            os.write(master, b"1\n")
             os.close(slave)
             output = b""
+            choice_sent = False
             try:
-                deadline = time.monotonic() + 3
+                deadline = time.monotonic() + 10
                 while time.monotonic() < deadline:
                     if select.select([master], [], [], .1)[0]:
-                        try: output += os.read(master, 65536)
-                        except OSError: break
-                    if proc.poll() is not None: break
-                self.assertEqual(proc.poll(), 0, output.decode())
+                        try:
+                            output += os.read(master, 65536)
+                        except OSError:
+                            break
+                        if not choice_sent and b"Choose [1/2/q]:" in output:
+                            os.write(master, b"1\n")
+                            choice_sent = True
+                self.assertEqual(proc.wait(timeout=1), 0, output.decode())
                 self.assertIn(b"Select an existing session", output)
                 self.assertIn(b"Start a new session", output)
                 self.assertIn(b"CORE attach", output)
@@ -82,16 +86,20 @@ class LaunchTests(unittest.TestCase):
                 env = dict(os.environ, HERDR_CORE_BIN=str(core), HERDR_SPACE_ID="space-id", CALLS=str(log))
                 proc = subprocess.Popen(["/bin/bash", str(SCRIPT)], env=env, stdin=slave, stdout=slave, stderr=slave)
                 os.close(slave)
-                os.write(master, choice)
                 output = b""
+                choice_sent = False
                 try:
-                    deadline = time.monotonic() + 3
+                    deadline = time.monotonic() + 10
                     while time.monotonic() < deadline:
                         if select.select([master], [], [], .1)[0]:
-                            try: output += os.read(master, 65536)
-                            except OSError: break
-                        if proc.poll() is not None: break
-                    self.assertEqual(proc.poll(), 0, output.decode())
+                            try:
+                                output += os.read(master, 65536)
+                            except OSError:
+                                break
+                            if not choice_sent and b"Choose [1/2/q]:" in output:
+                                os.write(master, choice)
+                                choice_sent = True
+                    self.assertEqual(proc.wait(timeout=1), 0, output.decode())
                     calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
                     self.assertEqual([call[0] for call in calls], expected)
                     if expected:

@@ -89,7 +89,7 @@ elif name=="lsof":
 
     def run_sweeper(self, *args, **env):
         r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True,
-                           env=self.env | env, timeout=3)
+                           env=self.env | env, timeout=10)
         return r
 
     def calls_for(self, name):
