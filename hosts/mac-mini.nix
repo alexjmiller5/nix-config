@@ -177,6 +177,17 @@
     ];
     runtime = "core";
     herdrWorkspace = "spb7e239b82e2e43fdbefae0439f269435";
+    # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
+    # the same native session as the dispatch credential.
+    healthcheckUrlCommand = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "agent-dispatch"
+      "-a"
+      "healthchecks"
+      "-w"
+    ];
     # Automatic due-task dispatch is separate from explicit Requested tasks.
     dueTasks = {
       enable = true;
