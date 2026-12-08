@@ -103,8 +103,10 @@
   # MAS relies on Spotlight; the App Store receipt also proves installation.
   # Keep the declaration so a replacement Mac still installs Flighty.
   homebrew.extraConfig = ''
-    if File.file?("/Applications/Flighty.app/Contents/_MASReceipt/receipt")
-      ENV["HOMEBREW_BUNDLE_MAS_SKIP"] = [ENV["HOMEBREW_BUNDLE_MAS_SKIP"], "1358823008"].compact.join(" ")
+    { "Flighty" => "1358823008", "Xcode" => "497799835" }.each do |app, id|
+      if File.file?("/Applications/#{app}.app/Contents/_MASReceipt/receipt")
+        ENV["HOMEBREW_BUNDLE_MAS_SKIP"] = [ENV["HOMEBREW_BUNDLE_MAS_SKIP"], id].compact.join(" ")
+      end
     end
   '';
   services.flighty-sync = {
