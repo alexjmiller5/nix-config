@@ -133,24 +133,10 @@
     fi
   '';
 
-  # Dock contents, in order. The list IS the dock:
-  # nix rewrites it on switch, so manual drag-ins don't survive.
-  system.defaults.dock.persistent-apps = [
-    { app = "/Applications/Spotify.app"; }
-    { app = "/System/Applications/Messages.app"; }
-    { app = "/Applications/WhatsApp.app"; }
-    { app = "/System/Applications/Mail.app"; }
-    { app = "/Applications/Ghostty.app"; }
-    { app = "/Applications/Visual Studio Code.app"; }
-    { app = "${pkgs.callPackage ../pkgs/herdr-app.nix { }}/Applications/Herdr.app"; }
-    { app = "/Applications/Google Chrome.app"; }
-    { app = "/Applications/Notion Calendar.app"; }
-    { app = "/System/Applications/Notes.app"; }
-    { app = "/Applications/1Password.app"; }
-    { app = "/Applications/Claude.app"; }
-    { app = "/Users/${username}/Applications/Chrome Apps.localized/Google Maps.app"; }
-    { app = "/System/Applications/Utilities/Screen Sharing.app"; }
-  ];
+  system.defaults.dock.persistent-apps = import ../modules/dock-apps.nix {
+    inherit lib pkgs username;
+    laptop = true;
+  };
 
   # Signed release bytes and the guarded app-only cask transition are app-owned.
   programs.receptor = {

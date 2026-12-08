@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   inputs,
@@ -26,6 +27,16 @@
   # window. The password half is the autologin manual step below. The laptop
   # keeps the login window.
   system.defaults.loginwindow.autoLoginUser = username;
+
+  system.defaults.dock.persistent-apps =
+    import ../modules/dock-apps.nix {
+      inherit lib pkgs username;
+    }
+    ++ [
+      { app = "/Applications/Flighty.app"; }
+      { app = "/Applications/ChatGPT.app"; }
+      { app = "/Applications/Xcode.app"; }
+    ];
 
   # Apple build host for agents: Xcode 27 (App Store), Apple's headless MCP
   # server, simulators. The laptop stays on Xcode 26.3 until its macOS passes
