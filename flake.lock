@@ -103,11 +103,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796762307,
-        "narHash": "sha256-evNnerK2LVBHqboWHbuuI9rNcMWGuQr8fUE1TLRlodI=",
+        "lastModified": 1796765177,
+        "narHash": "sha256-sjttmB59bI+/r2HexirNbz07QNrh8npS34DDJk0BPQg=",
         "owner": "electrikmilk",
         "repo": "cherri",
-        "rev": "ef4b91e8edb581f4d4d139937a7272996f3a4d72",
+        "rev": "6239e7ad26172fd8df895d0fdff56270c841b851",
         "type": "github"
       },
       "original": {
