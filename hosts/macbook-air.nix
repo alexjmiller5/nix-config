@@ -150,7 +150,10 @@
   programs.iris-desktop = {
     enable = true;
     workspaceUrl = "https://iris.nqipomyrjb.workers.dev/workspace";
-    accessUrl = "https://calm-hat-7d40.cloudflareaccess.com";
+    accessOrigins = [
+      "https://calm-hat-7d40.cloudflareaccess.com"
+      "https://dash.cloudflare.com"
+    ];
   };
 
   # Signed release bytes and the guarded app-only cask transition are app-owned.
