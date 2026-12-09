@@ -55,6 +55,13 @@
   # the machine's own working clone (companionRepos, machine-vault-git.nix).
   environment.etc."nix-darwin".source = "/Users/${username}/.config/nix-config";
 
+  # Dedicated peer-agent keys set this marker so remote commands use the
+  # agent's existing credential and signing routes. Keep other key-supplied
+  # environment variables disabled.
+  environment.etc."ssh/sshd_config.d/098-agent-environment.conf".text = ''
+    PermitUserEnvironment AGENT_SHELL
+  '';
+
   # De-quarantine declared casks — successor to brew's removed
   # --no-quarantine (Homebrew/brew#20755). Runs after brew bundle
   # (postActivation is last), so freshly installed casks are covered. Both
