@@ -156,9 +156,8 @@ routing table and workflow; this file is the in-repo map.
   TUI context. Pi emits native OSC 7501 state from the shared adapter.
   `hdr` opens existing Herdr sessions in the native desktop locally or
   through Core over SSH. `hdr new [command...]` opens a new Rex window
-  in the Mac mini's Default session. The mini authorizes the mobile SSH public key through
-  its declared authorized-keys activation.
-  The native iOS app connects directly to Core and shares its sessions with the desktop.
+  in the Mac mini's Default session. The MacBook declares the mini as a Rex
+  host in Home Manager.
   `programs.herdr-desktop.spaces` ensures named Core spaces at activation while preserving their tabs. New Agent Dispatch workers use Rex on the mini.
   App/core versions are Nix-owned; do not apply in-app updates.
   Option+H launches the app through Hammerspoon; Option+T keeps Ghostty),

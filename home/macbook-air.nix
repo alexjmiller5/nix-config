@@ -20,6 +20,7 @@ let
   nixConfig = "${config.home.homeDirectory}/.config/nix-config";
   agentConfig = "${config.home.homeDirectory}/.config/agent-config";
   mkLink = path: config.lib.file.mkOutOfStoreSymlink path;
+  rexMiniEndpoint = "ssh://mac-mini-tailscale";
 in
 {
   peopleSyncOperator.commTokenReference =
@@ -30,7 +31,7 @@ in
   programs.herdr-desktop.app.enable = true;
   programs.herdr-desktop.newSessionRex = {
     session = "Default";
-    server = "ssh://mac-mini-tailscale";
+    server = rexMiniEndpoint;
   };
   programs.herdr-desktop.agentSidebar.enable = true;
   programs.herdr-desktop.agentSidebar.localLabel = "laptop";
@@ -42,7 +43,14 @@ in
     light = "catppuccin-latte";
     dark = "catppuccin-mocha";
   };
-  xdg.configFile."rex/init.lua".source = ../dotfiles/rex/init.lua;
+  xdg.configFile."rex/init.lua".text = ''
+    rex.host {
+      id = "host:01a25860-ffa8-7a6f-b92d-69e075a6d8e7",
+      label = "Mac mini",
+      endpoint = ${builtins.toJSON rexMiniEndpoint},
+    }
+    ${builtins.readFile ../dotfiles/rex/init.lua}
+  '';
 
   services.automatic-updates.host = "macbook-air";
 
