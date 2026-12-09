@@ -291,11 +291,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1791582406,
-        "narHash": "sha256-5yeeRfK8Uwt+Hz+2nH4lU4pWcOzKo14v+PN/rhoHFrA=",
+        "lastModified": 1796778794,
+        "narHash": "sha256-qSwmZ0hW5SFTN/d18NXKru5hVOgAYnp+tc/sUo3e+RE=",
         "owner": "alexjmiller5",
         "repo": "flighty-sync",
-        "rev": "421e01898bcb5ab87dcaffe1f9789b41d8c4366d",
+        "rev": "f696dc532be499934bc87280c9fb1886dcfc09ea",
         "type": "github"
       },
       "original": {
@@ -1067,11 +1067,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796672187,
-        "narHash": "sha256-aC8Pk5iqnwwVlzljW6sVQvv2+dk/s+w+bEOqJ/3AJkQ=",
+        "lastModified": 1796778020,
+        "narHash": "sha256-VlDFN+WD0F5Fo/Xq0eSKvcpPY+B8+NTR6HFeco87yyo=",
         "owner": "alexjmiller5",
         "repo": "receptor",
-        "rev": "6bc9a88ba9efc48b5cf2fb5708361cb421e57b40",
+        "rev": "a1ca9334130364d94f66c78e0553eff9b153121a",
         "type": "github"
       },
       "original": {

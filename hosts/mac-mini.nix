@@ -123,6 +123,15 @@
   services.flighty-sync = {
     enable = true;
     user = username;
+    credentialCommands.FLIGHTY_SYNC_HEALTHCHECK_URL = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "flighty-sync.monitor"
+      "-a"
+      "healthchecks"
+      "-w"
+    ];
   };
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
@@ -215,6 +224,15 @@
   services.receptor-notes-intake = {
     enable = true;
     user = username;
+    healthcheckUrlCommand = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "synapse-notes-intake"
+      "-a"
+      "healthchecks"
+      "-w"
+    ];
   };
   # Find My friends -> soma stream friend_city_checks, one city-grade check per
   # resolved friend every 10 minutes. Reads the console's Find My window, so it
