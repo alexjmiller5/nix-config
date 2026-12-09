@@ -28,20 +28,9 @@ in
 
   # The personal browser lives on the laptop; the mini only runs agent Chrome.
   programs.bookmark-mirror.enable = true;
-  programs.herdr-desktop.app.enable = true;
   programs.herdr-desktop.newSessionRex = {
     session = "Default";
     server = rexMiniEndpoint;
-  };
-  programs.herdr-desktop.agentSidebar.enable = true;
-  programs.herdr-desktop.agentSidebar.localLabel = "laptop";
-  programs.herdr-desktop.exampleLayouts = [
-    "threads"
-    "pasture"
-  ];
-  programs.herdr-desktop.settings.theme = {
-    light = "catppuccin-latte";
-    dark = "catppuccin-mocha";
   };
   xdg.configFile."rex/init.lua".text = ''
     rex.host {
@@ -546,23 +535,6 @@ in
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
   manual.steps = {
-    herdr-mini-machine = {
-      title = "Herdr saved machine: the mini";
-      owner = "herdr";
-      body = ''
-        Once, from a laptop terminal: `herdr machine add mac-mini-tailscale --label Mini`.
-        Herdr starts the mini's server over ssh (keep it that way: an ssh-spawned
-        server inherits the mini's `sshd-keygen-wrapper` TCC grants; a launchd
-        server would not) and saves the profile in its client state. The sidebar
-        then shows Local and Mini; agents on the mini report state and get the
-        mini's capability sheet. After a mini reboot the client restarts the
-        server over ssh by itself within a minute; only if the Mini row stays
-        on Attention, run `herdr --remote mac-mini-tailscale` once and restart
-        the client. Image handoff into a mini pane is ctrl+v (clipboard image),
-        not drag-and-drop.
-      '';
-      verify = "herdr machine list --json | jq -e 'any(.[]; .label == \"Mini\")' >/dev/null";
-    };
     menu-bar-order = {
       title = "Third-party menu bar icon order";
       owner = "menu-bar";

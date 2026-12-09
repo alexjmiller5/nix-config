@@ -16,7 +16,6 @@ map (app: { inherit app; }) (
   ++ lib.optionals laptop [
     "/Applications/Ghostty.app"
     "/Applications/Visual Studio Code.app"
-    "${pkgs.callPackage ../pkgs/herdr-app.nix { }}/Applications/Herdr.app"
     "/Applications/Rex.app"
   ]
   ++ [ "/Applications/Google Chrome.app" ]
