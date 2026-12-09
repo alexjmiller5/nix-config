@@ -169,7 +169,7 @@
     ];
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
-  # a new Herdr tab here. Outbound long poll on the hub subscription over
+  # a new Rex window here. Outbound long poll on the hub subscription over
   # tasks.dispatch; the job's own profile token (agent-dispatch-v2) is in the
   # login Keychain (manual step below). The prompt template is user state at
   # ~/.config/agent-dispatch/prompt.md (absent = the built-in default).
@@ -187,8 +187,8 @@
       "hub-location-v2"
       "-w"
     ];
-    runtime = "core";
-    herdrWorkspace = "spb7e239b82e2e43fdbefae0439f269435";
+    runtime = "rex";
+    path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin";
     # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
     # the same native session as the dispatch credential.
     healthcheckUrlCommand = [
