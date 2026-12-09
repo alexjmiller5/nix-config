@@ -10,6 +10,12 @@ let
 in
 {
   home.packages = [
+    (script "rex-tab-title" {
+      text = ''
+        exec ${pkgs.python3}/bin/python3 ${../scripts/rex-tab-title.py} "$@"
+      '';
+    })
+
     # Notion data-source schema (2026-03-11 API; the old /v1/databases/ query
     # endpoint is dead). Auth comes from the ntn wrapper (op-wrappers.nix).
     (script "notiondbprops" {
