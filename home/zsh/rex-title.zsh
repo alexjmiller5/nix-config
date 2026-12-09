@@ -9,7 +9,14 @@ _rex_command_preexec() {
   local -a words
   words=(${(z)1})
   case ${words[1]:t} in
-    codex|claude|pi)
+    codex|cdx)
+      local resume_id=
+      if [[ ${words[2]:-} == resume ]]; then
+        resume_id=${words[3]:-}
+      fi
+      rex-tab-title agent "$resume_id"
+      ;;
+    claude|pi)
       rex-tab-title agent
       ;;
     *)

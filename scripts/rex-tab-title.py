@@ -24,6 +24,28 @@ def task_title(value):
     return title
 
 
+def codex_resume_title(session_id, index, saved_titles):
+    fallback = ("New Session", "agent")
+    try:
+        if str(UUID(session_id)) != session_id:
+            return fallback
+        saved_title = saved_titles / session_id
+        if saved_title.is_file():
+            return task_title(saved_title.read_text()), "task"
+        name = ""
+        with index.open(encoding="utf-8") as entries:
+            for line in entries:
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(entry, dict) and entry.get("id") == session_id:
+                    name = entry.get("thread_name")
+        return (task_title(name), "task") if isinstance(name, str) else fallback
+    except (OSError, ValueError):
+        return fallback
+
+
 def shell_title(command, username):
     title = " ".join("".join(char if char.isprintable() else " " for char in command).split())
     if re.search(r"(?i)\b(?:[\w-]*[_-])?(?:password|passphrase|secret|key|token|bearer)\b|://\S+@", title):
@@ -37,7 +59,7 @@ def rex(*args):
     return json.loads(subprocess.check_output(command, text=True, stderr=subprocess.PIPE, timeout=3))
 
 
-def rename(block_id, label, kind, state_dir):
+def rename(block_id, label, kind, state_dir, resume_id=""):
     prefix, _, identifier = block_id.partition(":")
     if prefix != "block" or str(UUID(identifier)) != identifier:
         raise ValueError("An exact Rex block ID is required")
@@ -52,7 +74,9 @@ def rename(block_id, label, kind, state_dir):
     with (state_dir / UUID(window_id.removeprefix("window:")).hex).open("a+") as receipt:
         fcntl.flock(receipt, fcntl.LOCK_EX)
         receipt.seek(0)
-        previous_label, _, previous_kind = receipt.read().partition("\n")
+        previous_label = receipt.readline().rstrip("\n")
+        previous_kind = receipt.readline().rstrip("\n")
+        previous_id = receipt.readline().strip()
         window = rex("window", "inspect", "--json", "-s", session, window_id)
         current = window["label"]
         default = current in ("Terminal", "Window " + window_id[-8:])
@@ -60,15 +84,24 @@ def rename(block_id, label, kind, state_dir):
             current != previous_label and (previous_label or not default)
         ):
             return False
-        if (kind == "agent" and previous_kind == "task" and current == previous_label) or current == label:
+        if (kind in {"agent", "resume"} and previous_kind == "task") or (
+            current == label and not resume_id and kind != "task"
+        ):
             return False
-        rex("api", "call", "session.set_window_label", json.dumps(
-            {"session_id": session, "window_id": window_id, "label": label}
-        ))
+        if current != label:
+            rex("api", "call", "session.set_window_label", json.dumps(
+                {"session_id": session, "window_id": window_id, "label": label}
+            ))
+        if kind == "task":
+            resume_id = resume_id or previous_id
+            if resume_id and str(UUID(resume_id)) == resume_id:
+                saved_titles = state_dir / "codex"
+                saved_titles.mkdir(exist_ok=True, mode=0o700)
+                (saved_titles / resume_id).write_text(label)
         receipt.seek(0)
         receipt.truncate()
-        receipt.write(label + "\n" + kind)
-        return True
+        receipt.write(label + "\n" + ("task" if kind == "resume" else kind) + "\n" + resume_id)
+        return current != label
 
 
 def main():
@@ -76,18 +109,29 @@ def main():
     parser.add_argument("--block", default=os.environ.get("REX_BLOCK"))
     parser.add_argument("kind", choices=("task", "agent", "shell"))
     parser.add_argument("value", nargs="?", default="")
+    parser.add_argument("--resume-id", default="")
     args = parser.parse_args()
     if not args.block:
         parser.error("An exact Rex block ID is required")
     try:
-        label = {
-            "task": lambda: task_title(args.value),
-            "agent": lambda: "New Session",
-            "shell": lambda: shell_title(sys.stdin.read(), getpass.getuser()),
-        }[args.kind]()
+        kind = args.kind
+        resume_id = ""
         state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+        titles = state / "rex" / "tab-titles"
+        if kind == "agent":
+            codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+            label, resolved_kind = codex_resume_title(args.value, codex_home / "session_index.jsonl", titles / "codex")
+            if args.value and re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", args.value):
+                resume_id = args.value
+            kind = "resume" if resolved_kind == "task" else resolved_kind
+        elif kind == "task":
+            label = task_title(args.value)
+            if args.resume_id:
+                resume_id = str(UUID(args.resume_id))
+        else:
+            label = shell_title(sys.stdin.read(), getpass.getuser())
         os.umask(0o077)
-        rename(args.block, label, args.kind, state / "rex" / "tab-titles")
+        rename(args.block, label, kind, titles, resume_id)
     except (KeyError, OSError, ValueError, subprocess.SubprocessError) as error:
         if args.kind == "task":
             parser.exit(1, f"Rex tab title: {error}\n")
