@@ -1,8 +1,44 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
+
+let
+  # Keep the release signature intact so the native Keychain enrollment
+  # can survive upgrades. The shared operator gog stays on its own path.
+  signedGog = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+    pname = "gogcli-signed";
+    version = "0.48.3";
+    src = pkgs.fetchurl {
+      url = "https://github.com/openclaw/gogcli/releases/download/v${finalAttrs.version}/gogcli_${finalAttrs.version}_darwin_${if pkgs.stdenv.hostPlatform.isAarch64 then "arm64" else "amd64"}.tar.gz";
+      hash =
+        if pkgs.stdenv.hostPlatform.isAarch64 then
+          "sha256-rj3wQHEpDvviJuUzMw7yVeeLmKfC8AyviHuv02vKW64="
+        else
+          "sha256-mZzOKwXud+4Lyw7xW4tm4PwFkoXRGHxjNOqdRq5lVws=";
+    };
+    sourceRoot = ".";
+    dontBuild = true;
+    dontFixup = true;
+    installPhase = ''
+      install -Dm755 gog "$out/bin/gog"
+    '';
+    meta.platforms = lib.platforms.darwin;
+  });
+
+  contactsClient = pkgs.writeShellApplication {
+    name = "people-sync-google";
+    text = ''
+      unset GOG_ACCESS_TOKEN GOG_ACCOUNT GOG_PROFILE GOG_QUOTA_PROJECT
+      export GOG_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}/people-sync/google-gog"
+      export GOG_KEYRING_BACKEND=keychain
+      export GOG_KEYRING_SERVICE_NAME=people-sync-contacts
+      exec ${signedGog}/bin/gog --client people-sync "$@"
+    '';
+  };
+in
 
 # People Sync on both Macs: the app's own home module installs the CLI wrapped
 # with the facts only this operator knows. Credentials are injected per run
@@ -18,6 +54,8 @@
   };
 
   config = {
+    home.packages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ contactsClient ];
+
     programs.people-sync = {
       enable = true;
       # The mini's shared agent Chrome over the chrome-control ssh forward;
