@@ -56,6 +56,7 @@ in
   programs.people-sync.addressBookHost = "macbook-air-tailscale";
 
   programs.herdr-desktop.defaultSpace = "sp127095d663503df24b4375896791bc98";
+  programs.rex-server.enable = true;
   # Capture dispatch runs on the mini; the laptop displays these remote spaces.
   programs.herdr-desktop.spaces = {
     sp127095d663503df24b4375896791bc98 = "Default";
@@ -101,6 +102,7 @@ in
     ./ai-agent.nix
     ./claude-rc.nix
     ./dev-tools.nix
+    ./rex-server.nix
     ./mobile-traffic-capture.nix
     ./apple-agent.nix
     ./zsh.nix

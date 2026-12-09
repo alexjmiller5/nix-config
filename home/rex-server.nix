@@ -1,0 +1,56 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.programs.rex-server;
+  dataDir = "${config.home.homeDirectory}/Library/Application Support/rex";
+  logsDir = "${config.home.homeDirectory}/Library/Logs";
+  serverConfig = pkgs.writeText "rex-server.lua" ''
+    rex.set("resume.defaults", false)
+  '';
+  start = pkgs.writeShellScript "start-rex-server" ''
+    set -eu
+    umask 077
+    mkdir -p ${lib.escapeShellArg dataDir}
+    exec ${lib.getExe cfg.package} server run \
+      --state-dir ${lib.escapeShellArg dataDir} \
+      --config ${lib.escapeShellArg (toString serverConfig)} \
+      --socket-mode 0600 --no-fs
+  '';
+in
+{
+  options.programs.rex-server = {
+    enable = lib.mkEnableOption "the local Rex terminal server";
+    package = lib.mkPackageOption pkgs "rex-server" {
+      default = null;
+    } // {
+      default = pkgs.callPackage ../pkgs/rex-server.nix { };
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    home.packages = [ cfg.package ];
+
+    launchd.agents.rex-server = {
+      enable = true;
+      config = {
+        Label = "org.nix-community.rex-server";
+        ProgramArguments = [ "${start}" ];
+        RunAtLoad = true;
+        KeepAlive = true;
+        ThrottleInterval = 10;
+        EnvironmentVariables.PATH = lib.concatStringsSep ":" [
+          "${config.home.profileDirectory}/bin"
+          "/run/current-system/sw/bin"
+          "/usr/bin"
+          "/bin"
+        ];
+        StandardOutPath = "${logsDir}/rex-server.log";
+        StandardErrorPath = "${logsDir}/rex-server.log";
+      };
+    };
+  };
+}

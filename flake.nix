@@ -289,6 +289,7 @@
       # body (everything after the header line) has drifted from its render.
       packages.${system} = {
         codex-native = pkgs.callPackage ./pkgs/codex-native.nix { };
+        rex-server = pkgs.callPackage ./pkgs/rex-server.nix { };
         manual-macbook-air = manualOf "macbook-air";
         manual-mac-mini = manualOf "mac-mini";
       };
@@ -338,6 +339,7 @@
         herdr-app = ./home/herdr-app.nix;
         herdr-codex = ./home/herdr-codex.nix;
         herdr-takeover = ./home/herdr-takeover.nix;
+        rex-server = ./home/rex-server.nix;
         agent-config-links = ./home/agent-config-links.nix;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;

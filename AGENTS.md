@@ -20,6 +20,7 @@ routing table and workflow; this file is the in-repo map.
   `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
   `herdr-app.nix` (native app/core, shared keys/themes and opt-in pinned Threads/Pasture examples and a minimal Terminals sidebar grouped by machine and space, including ordinary terminal panes, persistent configured machines, agent logos and native status dots, with always-available local navigation, a collapsible top tab bar, shared range selection, and drag reordering for tabs and spaces in the sidebar),
   `herdr-codex.nix` (exported pane-local TUI Codex registration relay over the shared daemon; native core clients run without the daemon and interactive launches discard inherited NO_COLOR so input shading remains visible; their Herdr marker forwards copies to attached viewers while stale TUI pane/socket identity is cleared),
+  `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; program auto-resume and the file transfer block are disabled),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   `agent-env.nix` (shared credential initialization in `.zshenv` and
   `~/.config/agent-shell/env.sh`; Claude's native SessionStart environment
