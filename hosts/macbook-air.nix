@@ -83,6 +83,7 @@
     "Workspace.terminalFontPointSize" = 17.0;
     "Workspace.showsProgramStatusInTabs" = true;
     "Workspace.showsIdleProgramsInActivity" = true;
+    "Workspace.playsProgramActivitySounds" = true;
   };
 
   system.defaults.CustomSystemPreferences = {
