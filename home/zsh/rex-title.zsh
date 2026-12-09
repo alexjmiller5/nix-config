@@ -24,9 +24,9 @@ _rex_command_precmd() {
 _rex_command_preexec() {
   local -a words
   words=(${(z)1})
-  _rex_last_shell_command=$1
   case ${words[1]:t} in
     codex|cdx)
+      _rex_last_shell_command=${words[1]:t}
       local resume_id=
       if [[ ${words[2]:-} == resume ]]; then
         resume_id=${words[3]:-}
@@ -34,9 +34,11 @@ _rex_command_preexec() {
       rex-tab-title codex "$resume_id"
       ;;
     claude|pi)
+      _rex_last_shell_command=${words[1]:t}
       rex-tab-title agent
       ;;
     *)
+      _rex_last_shell_command=$1
       printf '%s' "$_rex_last_shell_command" | rex-tab-title shell
       ;;
   esac

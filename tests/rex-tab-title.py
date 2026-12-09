@@ -97,7 +97,7 @@ class RexTitles(unittest.TestCase):
             _rex_command_preexec 'git status --short'
             _rex_command_precmd
             _rex_command_preexec 'cdx resume fixture'
-            _rex_command_preexec 'codex'
+            _rex_command_preexec 'cdx "Fixture prompt stays out of the shell title"'
             _rex_command_precmd
         """
         result = subprocess.run(["zsh", "-f", "-c", command, "test", str(hook)],
@@ -105,7 +105,7 @@ class RexTitles(unittest.TestCase):
                                 text=True, check=True)
         self.assertEqual(result.stdout.splitlines(), [
             "shell|", "shell|git status --short", "shell|git status --short",
-            "codex|fixture", "codex|", "shell|codex",
+            "codex|fixture", "codex|", "shell|cdx",
         ])
 
 
