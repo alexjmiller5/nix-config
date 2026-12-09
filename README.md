@@ -30,10 +30,10 @@ between its sessions to choose a position.
 `hdr` opens the native desktop app locally. Over SSH, it uses Core's own terminal
 picker and attach interface. `hdr attach <terminal-id>` attaches directly.
 
-`hdr new` creates a persistent shell in the user's home folder, labels it for
-`programs.herdr-desktop.defaultSpace`, and attaches. The space must exist in
-the native app. `hdr new codex --no-daemon` starts Codex there directly.
-Other arguments pass to `herdr-core`, for example `hdr ls`. Core sessions remain available to native desktop and iOS clients.
+`hdr new` opens a window in the Mac mini's Rex Default session. For example,
+`hdr new codex --no-daemon` starts Codex there. Existing Herdr Core sessions
+remain available to native desktop and iOS clients. Other arguments pass to
+`herdr-core`, for example `hdr ls`.
 
 After a Mac reboots, Herdr Core restores kept terminal shells. The configured
 zsh hook resumes registered Codex, Claude, and Pi conversations in their
