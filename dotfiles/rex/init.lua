@@ -13,4 +13,5 @@ rex.bind("ctrl+b>z", "pane.zoom")
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
 
 rex.bind("cmd+k", "com.superlogical.terminal.clear")
+rex.bind("cmd+\\", "client.sidebar.toggle")
 rex.bind("shift+cmd+k", "session.switch")
