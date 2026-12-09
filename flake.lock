@@ -82,11 +82,11 @@
     },
     "callhistory-backup": {
       "locked": {
-        "lastModified": 1784001751,
-        "narHash": "sha256-Prph2M8vJ1Ur3Ze3cI4y+nUwkSpIyd9Ebmu7j6MJB6Y=",
+        "lastModified": 1796782858,
+        "narHash": "sha256-R2LMH3Z2nqn8KoC4/pz25bQXqh7gydBM9V8JknwIdj0=",
         "owner": "alexjmiller5",
         "repo": "callhistory-backup",
-        "rev": "fd99c65af9938e240207147c2296ff10b2d36675",
+        "rev": "a5376415180bf634a44f7f63a6356ee6db26bbbb",
         "type": "github"
       },
       "original": {
@@ -1191,11 +1191,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791775297,
-        "narHash": "sha256-WcoF2C+28bua8xh6uzwlU1YliuWF7BQnZYxBrvzN5vg=",
+        "lastModified": 1796782752,
+        "narHash": "sha256-IqCgxKOYE5BsQ8jYVQz16mn4mCKcqc8PGWuo+oSdSPc=",
         "owner": "alexjmiller5",
         "repo": "shared-album-reminders",
-        "rev": "5d27bb97951875436f4a66b72572a6dc81c65dc4",
+        "rev": "e123f469f07c675470f2ed0598d0a9b9183d5714",
         "type": "github"
       },
       "original": {

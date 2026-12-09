@@ -306,6 +306,15 @@
   services.callhistory-backup = {
     enable = true;
     user = username;
+    healthcheckUrlCommand = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "callhistory-backup"
+      "-a"
+      "healthchecks"
+      "-w"
+    ];
     # WhatsApp cask + keep-alive come from the module (its runtime dep for
     # third-party call durations). One-time QR link — README §6.
     installWhatsApp = true;

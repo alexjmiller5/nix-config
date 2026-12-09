@@ -139,7 +139,18 @@ in
   };
 
   # Photos discovery runs only on the mini; the app owns its baseline and enrollment.
-  services.shared-album-reminders.enable = true;
+  services.shared-album-reminders = {
+    enable = true;
+    healthcheckUrlCommand = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "shared-album-reminders"
+      "-a"
+      "healthchecks"
+      "-w"
+    ];
+  };
 
   # The private shared IPA page lives on the mini only.
   services.ota-install = {
