@@ -1,10 +1,10 @@
 { lib, stdenvNoCC, fetchurl }:
 stdenvNoCC.mkDerivation rec {
   pname = "codex-native";
-  version = "0.167.0";
+  version = "0.175.0";
   src = fetchurl {
     url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-aarch64-apple-darwin.tar.gz";
-    sha256 = "af45ed45d940d7998809622c1c0296d3098ed7d7fad695284422c228bd454517";
+    hash = "sha256-uUXYiqUTxuqnu4ys+OgWIuh2U+crIFurrNiWI2IACRU=";
   };
   sourceRoot = ".";
   # Keep the complete upstream package and Developer ID signatures intact.
