@@ -216,7 +216,6 @@
             inputs.sticker-sync.darwinModules.default
             inputs.receptor.darwinModules.default
             inputs.iris.darwinModules.default
-            inputs.iris.darwinModules.desktop
             inputs.cochlea.darwinModules.default
             inputs.media-center.darwinModules.default
             inputs.findmy-cli.darwinModules.default
