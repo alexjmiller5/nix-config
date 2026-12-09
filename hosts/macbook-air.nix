@@ -81,6 +81,7 @@
 
   system.defaults.CustomUserPreferences."com.superlogical.rex" = {
     "Workspace.terminalFontPointSize" = 17.0;
+    "Workspace.terminalCopyOnSelect" = true;
     "Workspace.showsProgramStatusInTabs" = true;
     "Workspace.showsIdleProgramsInActivity" = true;
     "Workspace.playsProgramActivitySounds" = true;
