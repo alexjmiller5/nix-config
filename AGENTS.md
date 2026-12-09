@@ -248,7 +248,10 @@ routing table and workflow; this file is the in-repo map.
   laptop runs no second consumer
 * `modules/` — darwin modules: `darwin-base.nix` + `macos-defaults.nix`
   (both injected for every host by mkHost), `chrome-policy.nix` (declared
-  extension set + PWAs, laptop-only import), `notunes.nix` (laptop-only import),
+  extension policy on both Macs and PWAs on the laptop), `chatgpt-chrome.nix`
+  (opt-in Chrome Web Store install and native messaging manifests for the
+  ChatGPT desktop app, enabled on the mini for Computer Use),
+  `notunes.nix` (laptop-only import),
   `xcode-agent.nix` (Xcode build host setup, headless MCP grants and Apple's
   bundled WWDR public intermediates in the System keychain; private signing
   material belongs to disposable build keychains, not Nix activation),

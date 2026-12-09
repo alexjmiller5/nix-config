@@ -200,6 +200,7 @@
             ./modules/manual.nix
             ./modules/macos-defaults.nix
             ./modules/agent-chrome.nix
+            ./modules/chatgpt-chrome.nix
             ./modules/chrome-policy.nix
             ./modules/xcode-agent.nix
             ./modules/wifi-watchdog.nix
@@ -299,6 +300,7 @@
       # Reusable nix-darwin modules, same audience.
       darwinModules = {
         agent-chrome = ./modules/agent-chrome.nix;
+        chatgpt-chrome = ./modules/chatgpt-chrome.nix;
         chrome-policy = ./modules/chrome-policy.nix;
         xcode-agent = ./modules/xcode-agent.nix;
         wifi-watchdog = ./modules/wifi-watchdog.nix;

@@ -327,6 +327,8 @@
     extensions = [ "fcoeoabgfenejglbffodgkkbkcdhcgfn" ];
   };
 
+  services.chatgpt-chrome.enable = true;
+
   # The mini's ONE agenix secret: the mac-mini-machine 1P service-account
   # token (read-only on the "Mac Mini" vault), used only by explicit initial
   # bootstrap commands; see secrets/secrets.nix.
