@@ -412,28 +412,6 @@
         "type": "github"
       }
     },
-    "networth-host": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "dir": "host",
-        "lastModified": 1796514488,
-        "narHash": "sha256-+fr8X7UOV7Fu4adO362N2JAWQjwWJmTZPGE8KmVVIXo=",
-        "owner": "alexjmiller5",
-        "repo": "networth",
-        "rev": "14aaf205c8eabc60c6ec75f39cc17efbc3536855",
-        "type": "github"
-      },
-      "original": {
-        "dir": "host",
-        "owner": "alexjmiller5",
-        "repo": "networth",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -1099,7 +1077,6 @@
         "mcp-nixos": "mcp-nixos",
         "media-center": "media-center",
         "media-center-youtube-offline": "media-center-youtube-offline",
-        "networth-host": "networth-host",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-openclaw-tools": "nix-openclaw-tools",

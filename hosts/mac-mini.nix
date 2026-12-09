@@ -168,16 +168,6 @@
       "-w"
     ];
   };
-  # Networth finance reviews started from the dashboard land here as Herdr
-  # tabs. Outbound long poll only; the host credential is in the login
-  # Keychain (manual step below).
-  services.networth-host = {
-    enable = true;
-    user = username;
-    url = "https://networth.nqipomyrjb.workers.dev";
-    runtime = "core";
-    herdrWorkspace = "sp127095d663503df24b4375896791bc98";
-  };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Herdr tab here. Outbound long poll on the hub subscription over
   # tasks.dispatch; the job's own profile token (agent-dispatch-v2) is in the
@@ -579,27 +569,6 @@
       '';
       verify = "security find-generic-password -s agent-dispatch -a hub-location-v2 >/dev/null";
       redo = "On a replacement Mac (enroll a new token, revoke the old one at <hub>/login/devices).";
-    };
-    networth-host-enroll = {
-      title = "Networth finance host enrollment";
-      owner = "networth";
-      desktop = true;
-      body = ''
-        Enroll from the login session (the Keychain is locked over ssh): either a
-        desktop terminal over Screen Sharing running `networth-host enroll --label
-        "Mac mini"`, or a one-shot job that removes itself (launchd restarts a
-        submitted job, and a second enroll replaces the approved credential):
-        `launchctl submit -l networth-enroll -o <log> -e <log> -- /bin/sh -c
-        '/run/current-system/sw/bin/networth-host enroll --label "Mac mini";
-        launchctl remove networth-enroll'`, then read the approval link from the
-        log. Open the link in a browser
-        signed in to the Networth site, match the code and approve. Then
-        `launchctl kickstart -k gui/$(id -u)/networth-host` and check
-        `~/.local/state/networth-host/networth-host.log` for `polling`.
-        Revoke a replaced host on the site's Hosts page.
-      '';
-      verify = "test -s ~/.local/state/networth-host/enrollment.json";
-      redo = "on a replacement machine (revoke the old host on /hosts)";
     };
     screentime-dashboard-upload = {
       title = "Screentime Dashboard upload device";

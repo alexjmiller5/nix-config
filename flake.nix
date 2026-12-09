@@ -113,10 +113,6 @@
     };
     # Networth finance host (sub-flake, nix-darwin module): long-polls the
     # Networth site for finance review runs and launches an agent in Herdr.
-    networth-host = {
-      url = "github:alexjmiller5/networth?dir=host";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Herdr tab.
     agent-dispatch = {
@@ -212,7 +208,6 @@
             inputs.screentime-backup.darwinModules.default
             inputs.screentime-dashboard.darwinModules.default
             inputs.media-center-youtube-offline.darwinModules.default
-            inputs.networth-host.darwinModules.default
             inputs.agent-dispatch.darwinModules.default
             inputs.receptor.darwinModules.notes-intake
             inputs.flighty-sync.darwinModules.default
