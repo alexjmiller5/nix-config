@@ -335,6 +335,7 @@
         herdr-codex = ./home/herdr-codex.nix;
         herdr-takeover = ./home/herdr-takeover.nix;
         rex-server = ./home/rex-server.nix;
+        rex-launcher = ./home/rex-launcher.nix;
         agent-config-links = ./home/agent-config-links.nix;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;

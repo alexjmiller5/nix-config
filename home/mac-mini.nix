@@ -55,14 +55,8 @@ in
   # resolves message and call participants with the laptop's address book too.
   programs.people-sync.addressBookHost = "macbook-air-tailscale";
 
-  programs.herdr-desktop.defaultSpace = "sp127095d663503df24b4375896791bc98";
   programs.rex-server.enable = true;
-  programs.herdr-desktop.newSessionRex.session = "Default";
-  # Capture dispatch runs on the mini; the laptop displays these remote spaces.
-  programs.herdr-desktop.spaces = {
-    sp127095d663503df24b4375896791bc98 = "Default";
-    spb7e239b82e2e43fdbefae0439f269435 = "Captures";
-  };
+  programs.rex-launcher.enable = true;
 
   # Silence the mini by default; the laptop keeps its own volume settings.
   macos.audioVolume = {
@@ -104,6 +98,7 @@ in
     ./claude-rc.nix
     ./dev-tools.nix
     ./rex-server.nix
+    ./rex-launcher.nix
     ./mobile-traffic-capture.nix
     ./apple-agent.nix
     ./zsh.nix

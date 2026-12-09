@@ -1,36 +1,9 @@
-{ pkgs, ... }:
-
 # Ghostty, via the native HM module (app itself stays the cask; the nixpkgs
 # ghostty package is broken on darwin, hence package = null). Settings land
 # in ~/.config/ghostty/config — on macOS Ghostty reads that alongside its
 # Application Support path. Docs: https://ghostty.org/docs/config —
 # `ghostty +show-config --default --docs` lists every option + default.
 {
-  imports = [ ./herdr.nix ];
-
-  home.packages = [
-    (pkgs.writeShellApplication {
-      name = "herdr-window";
-      # The macOS shortcuts live in Hammerspoon (herdrHotkeys.lua), scoped to
-      # the windows it is told about - a Ghostty key table would work too, but
-      # an active one paints an indicator pill that cannot be turned off.
-      text = ''
-        # Claim the next new Ghostty window for Hammerspoon's hotkeys. A
-        # sentinel file, not an `hs -c` call: opening a terminal must not wait
-        # on (or fail with) Hammerspoon's IPC port.
-        state="''${XDG_STATE_HOME:-$HOME/.local/state}/herdr-window"
-        mkdir -p "$state"
-        : > "$state/pending"
-        # Through a login zsh: Ghostty runs the command with its own bare PATH,
-        # and the first client spawns the Herdr server daemon with that
-        # environment - the server then cannot relaunch `claude` (undo-close's
-        # reopen) or anything else from the nix profile. A login shell carries
-        # the nix PATH and the session variables into the server.
-        exec /usr/bin/osascript ${../scripts/herdr-window.applescript} "$PWD" "exec ${pkgs.herdr}/bin/herdr"
-      '';
-    })
-  ];
-
   programs.ghostty = {
     enable = true;
     package = null;

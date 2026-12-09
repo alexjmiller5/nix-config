@@ -21,18 +21,9 @@ let
   hooksDir = "${config.home.homeDirectory}/.codex/hooks";
 in
 {
-  imports = [ ./herdr-codex.nix ];
-  programs.herdrCodex = {
-    enable = true;
-    executable = "${pkgs.callPackage ../pkgs/codex-native.nix { }}/bin/codex";
-  };
-
   programs.codex = {
     enable = true;
-
-    # herdrCodex owns the wrapper and signed upstream Nix package. The cask
-    # remains available to existing sessions that still use its executable paths.
-    package = null;
+    package = pkgs.callPackage ../pkgs/codex-native.nix { };
 
     # Shared servers come from mcp.nix's native plugin. Direct integration
     # would rewrite the writable config that Codex uses for runtime state.
@@ -133,26 +124,8 @@ in
         hooks = [
           {
             type = "command";
-            command = "herdr-native hook --agent codex";
-            timeout = 10;
-          }
-        ];
-      }
-      {
-        hooks = [
-          {
-            type = "command";
             command = "${hooksDir}/moshi-hook.sh";
             async = true;
-          }
-        ];
-      }
-      {
-        hooks = [
-          {
-            type = "command";
-            command = "${hooksDir}/herdr-tab-name.sh";
-            timeout = 10;
           }
         ];
       }
@@ -184,15 +157,6 @@ in
         hooks = [
           {
             type = "command";
-            command = "herdr-native hook --agent codex";
-            timeout = 3;
-          }
-        ];
-      }
-      {
-        hooks = [
-          {
-            type = "command";
             command = "${hooksDir}/moshi-hook.sh";
           }
         ];
@@ -212,15 +176,6 @@ in
     ];
 
     hooks.UserPromptSubmit = [
-      {
-        hooks = [
-          {
-            type = "command";
-            command = "herdr-native hook --agent codex";
-            timeout = 10;
-          }
-        ];
-      }
       {
         hooks = [
           {

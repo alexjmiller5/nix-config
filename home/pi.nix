@@ -46,9 +46,8 @@ in
           "${pi-calm}/home/.pi/agent/themes/rose-pine-moon.json";
       };
 
-      # Use the applications' own idempotent adapters. Neither changes titles.
+      # Use Moshi's idempotent adapter.
       home.activation.piIntegrations = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        ${lib.optionalString config.programs.herdr.enable "run ${lib.getExe config.programs.herdr.package} integration install pi"}
         ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
           export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
         ''}
@@ -62,7 +61,7 @@ in
         owner = "pi";
         desktop = false;
         body = ''
-          Start `pi` in Herdr and run `/login`, then choose the provider and
+          Start `pi` in Rex and run `/login`, then choose the provider and
           complete its browser authorization. Pi owns its credential store under
           `~/.pi/agent`; do not copy another agent's OAuth session. Repeat on each
           replacement machine. `/model` chooses the model after enrollment.
@@ -70,7 +69,7 @@ in
           `/calm` toggles tool-output visibility and persists the choice locally.
           `/codex-fast on` enables the optional priority tier for supported Codex models;
           it can consume quota faster. The theme is Rosé Pine Moon. Shared skills,
-          MCP servers, Superpowers, Ponytail, Herdr and Moshi load automatically.
+          MCP servers, Superpowers, Ponytail and Moshi load automatically.
         '';
         verify = "pi auth check --provider openai-codex --json >/dev/null";
         redo = "on a replacement machine or after revoking the provider session";

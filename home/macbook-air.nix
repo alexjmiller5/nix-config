@@ -28,8 +28,8 @@ in
 
   # The personal browser lives on the laptop; the mini only runs agent Chrome.
   programs.bookmark-mirror.enable = true;
-  programs.herdr-desktop.newSessionRex = {
-    session = "Default";
+  programs.rex-launcher = {
+    enable = true;
     server = rexMiniEndpoint;
   };
   xdg.configFile."rex/init.lua".text = ''
@@ -45,6 +45,7 @@ in
 
   imports = [
     ./common.nix
+    ./rex-launcher.nix
     ./agent-machine.nix
     ./ai-agent.nix
     ./claude-rc.nix
