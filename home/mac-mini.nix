@@ -55,7 +55,11 @@ in
   # resolves message and call participants with the laptop's address book too.
   programs.people-sync.addressBookHost = "macbook-air-tailscale";
 
-  programs.rex-server.enable = true;
+  programs.rex-server = {
+    enable = true;
+    resumeExactCodex = true;
+    tailscaleHostname = "mac-mini-rex";
+  };
   programs.rex-launcher.enable = true;
 
   # Silence the mini by default; the laptop keeps its own volume settings.

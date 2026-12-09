@@ -20,13 +20,18 @@ let
     exec ${lib.getExe cfg.package} server run \
       --state-dir ${lib.escapeShellArg dataDir} \
       --config ${lib.escapeShellArg (toString serverConfig)} \
-      --socket-mode 0600 --no-fs
+      --socket-mode 0600 --no-fs${lib.optionalString (cfg.tailscaleHostname != null) " --tailscale --tailscale-hostname ${lib.escapeShellArg cfg.tailscaleHostname}"}
   '';
 in
 {
   options.programs.rex-server = {
     enable = lib.mkEnableOption "the local Rex terminal server";
     resumeExactCodex = lib.mkEnableOption "resuming Codex terminals launched with an exact conversation ID";
+    tailscaleHostname = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "The hostname of the enrolled owner-only Rex Tailscale node.";
+    };
     package = lib.mkPackageOption pkgs "rex-server" {
       default = null;
     } // {
