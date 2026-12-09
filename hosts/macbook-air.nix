@@ -79,8 +79,11 @@
   system.defaults.CustomUserPreferences."com.apple.TV".automaticallyDeleteVideoAssetsAfterWatching =
     true;
 
-  system.defaults.CustomUserPreferences."com.superlogical.rex"."Workspace.terminalFontPointSize" =
-    17.0;
+  system.defaults.CustomUserPreferences."com.superlogical.rex" = {
+    "Workspace.terminalFontPointSize" = 17.0;
+    "Workspace.showsProgramStatusInTabs" = true;
+    "Workspace.showsIdleProgramsInActivity" = true;
+  };
 
   system.defaults.CustomSystemPreferences = {
     "/Library/Preferences/com.apple.iokit.AmbientLightSensor" = {
