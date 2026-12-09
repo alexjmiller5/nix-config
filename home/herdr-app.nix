@@ -17,6 +17,12 @@ let
         cfg.defaultSpace != null
       ) "export HERDR_SPACE_ID=${lib.escapeShellArg cfg.defaultSpace}"}
       ${lib.optionalString cfg.app.enable "export HERDR_APP_BUNDLE=${app}/Applications/Herdr.app"}
+      ${lib.optionalString (
+        cfg.newSessionRex.session != null
+      ) "export HDR_REX_SESSION=${lib.escapeShellArg cfg.newSessionRex.session}"}
+      ${lib.optionalString (
+        cfg.newSessionRex.server != null
+      ) "export HDR_REX_SERVER=${lib.escapeShellArg cfg.newSessionRex.server}"}
       exec ${pkgs.bash}/bin/bash ${../scripts/herdr-launch.sh} "$@"
     '';
   };
@@ -82,6 +88,18 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = "Existing native desktop space ID for hdr new terminals.";
+    };
+    newSessionRex = {
+      session = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Existing Rex session receiving hdr new windows when set.";
+      };
+      server = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Optional explicit Rex host for hdr new.";
+      };
     };
     spaces = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;

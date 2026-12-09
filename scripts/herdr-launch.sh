@@ -13,9 +13,19 @@ if [[ $# -eq 0 && -t 0 ]]; then
     esac
   done
 fi
-# New terminals share the native desktop space and persist after detaching.
 if [[ ${1:-} == new ]]; then
   shift
+  if [[ -n ${HDR_REX_SESSION:-} ]]; then
+    unset REX_SERVER REX_BLOCK
+    rex=("${HDR_REX_BIN:-rex}" --autostart=false)
+    if [[ -n ${HDR_REX_SERVER:-} ]]; then
+      rex+=(--server "$HDR_REX_SERVER")
+    fi
+    if (( $# )); then
+      exec "${rex[@]}" run -s "$HDR_REX_SESSION" -- "$@"
+    fi
+    exec "${rex[@]}" window new -s "$HDR_REX_SESSION" Terminal
+  fi
   if [[ -z ${HERDR_SPACE_ID:-} ]]; then
     echo 'hdr new needs a configured native desktop space id.' >&2
     exit 2

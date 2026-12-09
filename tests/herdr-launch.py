@@ -111,6 +111,23 @@ class LaunchTests(unittest.TestCase):
                     proc.wait()
                     os.close(master)
 
+    def test_new_routes_to_rex_when_enabled(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            rex = Path(scratch) / "rex"
+            rex.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            rex.chmod(0o755)
+            env = dict(os.environ, HDR_REX_SESSION="Default", HDR_REX_BIN=str(rex),
+                       HDR_REX_SERVER="Mac mini")
+            result = subprocess.run(
+                ["/bin/bash", str(SCRIPT), "new", "codex", "--no-daemon"],
+                env=env, capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "--autostart=false", "--server", "Mac mini", "run", "-s", "Default",
+                "--", "codex", "--no-daemon",
+            ])
+
     def test_new_requires_explicit_space(self):
         result = subprocess.run(["/bin/bash", str(SCRIPT), "new"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)

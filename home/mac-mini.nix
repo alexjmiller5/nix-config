@@ -57,6 +57,7 @@ in
 
   programs.herdr-desktop.defaultSpace = "sp127095d663503df24b4375896791bc98";
   programs.rex-server.enable = true;
+  programs.herdr-desktop.newSessionRex.session = "Default";
   # Capture dispatch runs on the mini; the laptop displays these remote spaces.
   programs.herdr-desktop.spaces = {
     sp127095d663503df24b4375896791bc98 = "Default";

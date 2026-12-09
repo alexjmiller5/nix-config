@@ -28,6 +28,10 @@ in
   # The personal browser lives on the laptop; the mini only runs agent Chrome.
   programs.bookmark-mirror.enable = true;
   programs.herdr-desktop.app.enable = true;
+  programs.herdr-desktop.newSessionRex = {
+    session = "Default";
+    server = "ssh://mac-mini-tailscale";
+  };
   programs.herdr-desktop.agentSidebar.enable = true;
   programs.herdr-desktop.agentSidebar.localLabel = "laptop";
   programs.herdr-desktop.exampleLayouts = [
