@@ -25,13 +25,13 @@ def task_title(value):
 
 
 def codex_resume_title(session_id, index, saved_titles):
-    fallback = ("New Session", "agent")
+    fallback = ("cdx", "agent")
     try:
         if str(UUID(session_id)) != session_id:
             return fallback
         saved_title = saved_titles / session_id
         if saved_title.is_file():
-            return task_title(saved_title.read_text()), "task"
+            return task_title(saved_title.read_text()), "resume"
         name = ""
         with index.open(encoding="utf-8") as entries:
             for line in entries:
@@ -41,7 +41,9 @@ def codex_resume_title(session_id, index, saved_titles):
                     continue
                 if isinstance(entry, dict) and entry.get("id") == session_id:
                     name = entry.get("thread_name")
-        return (task_title(name), "task") if isinstance(name, str) else fallback
+        if isinstance(name, str) and name.isprintable() and 0 < len(name.strip()) <= 120:
+            return name.strip(), "resume"
+        return fallback
     except (OSError, ValueError):
         return fallback
 
@@ -84,9 +86,11 @@ def rename(block_id, label, kind, state_dir, resume_id=""):
             current != previous_label and (previous_label or not default)
         ):
             return False
-        if (kind in {"agent", "resume"} and previous_kind == "task") or (
-            current == label and not resume_id and kind != "task"
+        if kind in {"agent", "resume"} and previous_kind == "task" and (
+            not resume_id or resume_id == previous_id
         ):
+            return False
+        if current == label and not resume_id and kind != "task":
             return False
         if current != label:
             rex("api", "call", "session.set_window_label", json.dumps(
@@ -100,14 +104,14 @@ def rename(block_id, label, kind, state_dir, resume_id=""):
                 (saved_titles / resume_id).write_text(label)
         receipt.seek(0)
         receipt.truncate()
-        receipt.write(label + "\n" + ("task" if kind == "resume" else kind) + "\n" + resume_id)
+        receipt.write(label + "\n" + kind + "\n" + resume_id)
         return current != label
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--block", default=os.environ.get("REX_BLOCK"))
-    parser.add_argument("kind", choices=("task", "agent", "shell"))
+    parser.add_argument("kind", choices=("task", "agent", "codex", "shell"))
     parser.add_argument("value", nargs="?", default="")
     parser.add_argument("--resume-id", default="")
     args = parser.parse_args()
@@ -118,12 +122,13 @@ def main():
         resume_id = ""
         state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
         titles = state / "rex" / "tab-titles"
-        if kind == "agent":
+        if kind == "codex" or (kind == "agent" and args.value):
             codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-            label, resolved_kind = codex_resume_title(args.value, codex_home / "session_index.jsonl", titles / "codex")
+            label, kind = codex_resume_title(args.value, codex_home / "session_index.jsonl", titles / "codex")
             if args.value and re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", args.value):
                 resume_id = args.value
-            kind = "resume" if resolved_kind == "task" else resolved_kind
+        elif kind == "agent":
+            label = "New Session"
         elif kind == "task":
             label = task_title(args.value)
             if args.resume_id:

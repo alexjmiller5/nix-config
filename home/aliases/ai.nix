@@ -4,7 +4,7 @@
 
 {
   programs.zsh.shellAliases = {
-    cdx = "codex";
+    cdx = "_agent_codex";
     # hdr is the terminal launcher installed by rex-launcher.nix.
     # Claude's default model lives in agent-config's claude/settings.json.
     cc = "claude";

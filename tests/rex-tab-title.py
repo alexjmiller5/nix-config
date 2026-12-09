@@ -49,6 +49,12 @@ class RexTitles(unittest.TestCase):
             self.assertTrue(titles.rename(BLOCK, "Calendar Sync", "task", path))
             self.assertFalse(titles.rename(BLOCK, "New Session", "agent", path))
             self.assertEqual(window["label"], "Calendar Sync")
+            first = "00000000-0000-4000-8000-000000000004"
+            resumed = "00000000-0000-4000-8000-000000000005"
+            titles.rename(BLOCK, "Calendar Sync", "task", path, first)
+            self.assertFalse(titles.rename(BLOCK, "Generic Codex Title", "resume", path, first))
+            self.assertTrue(titles.rename(BLOCK, "Research sibling Christmas gifts", "resume", path, resumed))
+            self.assertTrue(titles.rename(BLOCK, "Gift Research", "task", path, resumed))
             window["label"] = "My custom tab"
             self.assertFalse(titles.rename(BLOCK, "git log", "shell", path))
             window["label"] = "Terminal"
@@ -63,18 +69,18 @@ class RexTitles(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             index = Path(directory) / "session_index.jsonl"
             index.write_text(
-                json.dumps({"id": session_id, "thread_name": "Calendar Sync"}) + "\n"
+                json.dumps({"id": session_id, "thread_name": "Sync shared family calendars"}) + "\n"
                 + json.dumps({"id": other_id, "thread_name": "Other Task"}) + "\n"
                 + 'incomplete\n'
             )
             saved = Path(directory) / "codex"
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Calendar Sync", "task"))
-            self.assertEqual(titles.codex_resume_title("", index, saved), ("New Session", "agent"))
-            index.write_text(json.dumps({"id": session_id, "thread_name": "Reuse the first user message"}))
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("New Session", "agent"))
+            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Sync shared family calendars", "resume"))
+            self.assertEqual(titles.codex_resume_title("", index, saved), ("cdx", "agent"))
+            index.write_text(json.dumps({"id": other_id, "thread_name": "Other Task"}))
+            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("cdx", "agent"))
             saved.mkdir()
             (saved / session_id).write_text("Budget Review")
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Budget Review", "task"))
+            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Budget Review", "resume"))
 
     def test_shell_keeps_last_command_and_initializes_agents(self):
         hook = SCRIPT.parents[1] / "home" / "zsh" / "rex-title.zsh"
@@ -99,7 +105,7 @@ class RexTitles(unittest.TestCase):
                                 text=True, check=True)
         self.assertEqual(result.stdout.splitlines(), [
             "shell|", "shell|git status --short", "shell|git status --short",
-            "agent|fixture", "agent|", "shell|git status --short",
+            "codex|fixture", "codex|", "shell|codex",
         ])
 
 

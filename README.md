@@ -35,6 +35,11 @@ picker and attach interface. `hdr attach <terminal-id>` attaches directly.
 remain available to native desktop and iOS clients. Other arguments pass to
 `herdr-core`, for example `hdr ls`.
 
+In a Rex shell, `cdx` launches Codex directly so its session hook can name
+that tab. The tab starts with the shell login name, shows `cdx` while Codex
+starts, then takes the conversation's title. Resuming restores the saved task
+title or the conversation's Codex title. Manually named tabs keep their labels.
+
 After a Mac reboots, Herdr Core restores kept terminal shells. The configured
 zsh hook resumes registered Codex, Claude, and Pi conversations in their
 original panes from the local transcript. Regular shells return to their prompt.
