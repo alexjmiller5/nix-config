@@ -45,7 +45,7 @@ in
   };
   xdg.configFile."rex/init.lua".text = ''
     rex.host {
-      id = "host:01a25860-ffa8-7a6f-b92d-69e075a6d8e7",
+      id = "host:e9574ef9-b7c5-46ed-a7ff-b08cd81402ea",
       label = "Mac mini",
       endpoint = ${builtins.toJSON rexMiniEndpoint},
     }
