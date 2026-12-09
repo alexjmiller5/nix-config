@@ -144,6 +144,13 @@
   system.defaults.dock.persistent-apps = import ../modules/dock-apps.nix {
     inherit lib pkgs username;
     laptop = true;
+    iris = config.programs.iris-desktop.enable;
+  };
+
+  programs.iris-desktop = {
+    enable = true;
+    workspaceUrl = "https://iris.nqipomyrjb.workers.dev/workspace";
+    accessUrl = "https://calm-hat-7d40.cloudflareaccess.com";
   };
 
   # Signed release bytes and the guarded app-only cask transition are app-owned.

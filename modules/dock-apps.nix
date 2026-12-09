@@ -3,6 +3,7 @@
   pkgs,
   username,
   laptop ? false,
+  iris ? false,
 }:
 
 # The common apps keep the same relative order on both Macs.
@@ -20,6 +21,7 @@ map (app: { inherit app; }) (
   ]
   ++ [ "/Applications/Google Chrome.app" ]
   ++ lib.optional laptop "/Applications/Notion Calendar.app"
+  ++ lib.optional iris "/Applications/Nix Apps/Iris.app"
   ++ [
     "/System/Applications/Notes.app"
     "/Applications/1Password.app"
