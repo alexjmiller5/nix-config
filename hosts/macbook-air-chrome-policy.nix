@@ -88,7 +88,6 @@ in
           # "iepgempfdndmbciedjdladndpoeodepl" = normal; # Lovable Project Downloader (off — uncomment to install)
           "nkbihfbeogaeaoehlefnkodbefgpgknn" = removed; # MetaMask
           "pobhoodpcipjmedfenaigbeloiidbflp" = normal; # Minimal Theme for Twitter / X
-          "knheggckgoiihginacbkhaalnibhilkk" = normal; # Notion Web Clipper
           "bkhaagjahfmjljalopjnoealnfndnagc" = normal; # Octotree
           # "jlgojbammkhdbbohlihccohgbaccgpbm" = normal; # Open Links in Tabs (off — uncomment to install)
           # "chhjbpecpncaggjpdakmflnfcopglcmi" = normal; # Rakuten (off — uncomment to install)

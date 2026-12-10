@@ -20,7 +20,6 @@ map (app: { inherit app; }) (
     "/Applications/Rex.app"
   ]
   ++ [ "/Applications/Google Chrome.app" ]
-  ++ lib.optional laptop "/Applications/Notion Calendar.app"
   ++ lib.optional iris "/Applications/Nix Apps/Iris.app"
   ++ [
     "/System/Applications/Notes.app"

@@ -403,12 +403,6 @@ in
       content_visibility = 0;
       grouping = 0;
     };
-    "notion.id" = {
-      enable = false;
-      flags = 276832270;
-      content_visibility = 0;
-      grouping = 0;
-    };
     "org.hammerspoon.Hammerspoon" = {
       enable = false;
       flags = 8396822;
@@ -548,8 +542,7 @@ in
         that app's own defaults domain, reread only at app launch - and apps that
         skip `autosaveName` (e.g. CodexBar) get no position persistence from macOS
         at all. If arrangement drift ever gets annoying, the Thaw cask
-        (Accessibility-based layout profiles) is the tool-shaped answer. Full
-        research: Notion note "Menu bar / dock in nix - findings" (2026-08-02).
+        (Accessibility-based layout profiles) can save the arrangement.
 
         Reference layout, right → left (snapshotted 2026-08-04): clock,
         Control Center, Sound, WiFi, BetterDisplay, Tailscale, Battery, Bluetooth,

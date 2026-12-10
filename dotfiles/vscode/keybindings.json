@@ -150,7 +150,6 @@
 		"command": "workbench.action.openEditorAtIndex9",
 		"when": "!terminalFocus && !terminalTabsFocus"
 	},
-	// Use Notion's sidebar toggle (my fav)
 	{
 		"key": "cmd+\\",
 		"command": "workbench.action.toggleSidebarVisibility"

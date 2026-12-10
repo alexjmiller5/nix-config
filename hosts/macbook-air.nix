@@ -213,8 +213,6 @@
       "hammerspoon"
       "libreoffice"
       "mactex-no-gui"
-      "notion"
-      "notion-calendar"
       "notion-cli"
       # notunes comes from modules/notunes.nix
       "pearcleaner"
@@ -282,14 +280,6 @@
         with the desktop app when 1Password → Settings → Browser → "Connect with
         1Password in the browser" is on (then Touch ID unlocks it), otherwise
         sign in with the account password. Per profile, GUI-only.
-      '';
-    };
-    notion-login = {
-      title = "Sign into Notion";
-      owner = "notion";
-      desktop = true;
-      body = ''
-        Sign into the desktop app.
       '';
     };
     vscode-login = {
@@ -608,7 +598,7 @@
 
         | Alias | Opens | Alias | Opens |
         |---|---|---|---|
-        | `find` | FindMy | `nc` | Notion Calendar |
+        | `find` | FindMy | | |
         | `gem` | Gemini | `passwords` | 1Password |
         | `gmaps` | Google Maps | `sptfy` | Spotify |
         | `gpt` | ChatGPT | `ss` | Screenshot |
@@ -628,7 +618,6 @@
         | `down` | `~/Downloads` |
         | `resume` | `~/Desktop/career/resume/alexander-miller-resume.pdf` (open with Preview) |
         | `sg` | `https://google.com/search?q={Query}` (Search Google) |
-        | `tasks` | Notion Tasks DB (notion:// deep link) |
 
         **Apple Shortcuts:** `qn` and `task` (run shortcuts by UUID - set from the
         Apple Shortcuts extension's command list).

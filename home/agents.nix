@@ -198,7 +198,6 @@ in
         "Google Chrome"
         "Hammerspoon"
         "Iris"
-        "Notion Calendar"
         "Raycast"
         "Receptor"
         "Spotify"
