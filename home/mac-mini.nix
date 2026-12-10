@@ -329,10 +329,9 @@ in
         Chrome owns saved social sessions. Sign in through the
         site's normal interface on a replacement machine or after session expiry.
         `people-sync-mini` supplies the local browser endpoint and state directory;
-        it does not fetch credentials. For an operator run needing file capture or
-        Notion, inject `~/.config/people-sync/operator.env` through desktop-auth
+        it does not fetch credentials. For file capture, inject `~/.config/people-sync/operator.env` through desktop-auth
         `op run`, using `op-unlock` for direct mini operator access. From the laptop,
-        forward only those three app values over SSH stdin, never an operator or
+        forward only the required app values over SSH stdin, never an operator or
         CI service-account token. Soma's background runner syncs local table rows
         separately using its own enrolled credential. Do not run `soma sync` inside
         People Sync's file-token environment.

@@ -603,11 +603,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796845816,
-        "narHash": "sha256-Z9y4+DFGLDTxA9bm90puXGQvRaIOPjmO+y2FlEvO3qc=",
+        "lastModified": 1796872668,
+        "narHash": "sha256-eEjb1IJJARHbuq/PHRx/AtqjOaUJWa5oCANaafeO0I4=",
         "owner": "alexjmiller5",
         "repo": "people-sync",
-        "rev": "f9aea336f1bc4cf132430aee3daff90d9c86ea4d",
+        "rev": "cb7d0ae03f9358e38dde40c774ca2ff8464271fb",
         "type": "github"
       },
       "original": {

@@ -16,14 +16,6 @@ in
       '';
     })
 
-    # Notion data-source schema (2026-03-11 API; the old /v1/databases/ query
-    # endpoint is dead). Auth comes from the ntn wrapper (op-wrappers.nix).
-    (script "notiondbprops" {
-      text = ''
-        [ $# -eq 1 ] || { echo "Usage: notiondbprops <data-source-id>"; exit 1; }
-        exec ntn api "v1/data_sources/$1"
-      '';
-    })
 
     # Copy an absolute path (or cwd) to the clipboard.
     (script "crpath" {
