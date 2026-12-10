@@ -213,6 +213,7 @@
       "hammerspoon"
       "libreoffice"
       "mactex-no-gui"
+      "notion-calendar"
       "notion-cli"
       # notunes comes from modules/notunes.nix
       "pearcleaner"
@@ -598,7 +599,7 @@
 
         | Alias | Opens | Alias | Opens |
         |---|---|---|---|
-        | `find` | FindMy | | |
+        | `find` | FindMy | `nc` | Notion Calendar |
         | `gem` | Gemini | `passwords` | 1Password |
         | `gmaps` | Google Maps | `sptfy` | Spotify |
         | `gpt` | ChatGPT | `ss` | Screenshot |
