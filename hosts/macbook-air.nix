@@ -223,6 +223,8 @@
       "slack"
       "spotify"
       "tailscale-app"
+      "tor-browser"
+      "transmission"
       "visual-studio-code"
       "whatsapp"
       "wireshark-app"
