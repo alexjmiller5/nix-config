@@ -365,6 +365,7 @@
         macos-window-management = ./home/macos/window-management.nix;
         macos-menu-bar = ./home/macos/menu-bar.nix;
         macos-spotlight-raycast = ./home/macos/spotlight-raycast.nix;
+        macos-tor-browser-safest = ./home/macos/tor-browser-safest.nix;
         macos-nightlight = ./home/macos/nightlight.nix;
         macos-chrome-remote-debugging = ./home/macos/chrome-remote-debugging.nix;
         macos-audio-volume = ./home/macos/audio-volume.nix;

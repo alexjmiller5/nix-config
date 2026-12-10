@@ -13,6 +13,9 @@ routing table and workflow; this file is the in-repo map.
 * `hosts/*.nix` — system layer DIFFS from `modules/darwin-base.nix`: brew
   taps/brews/casks/masApps (zap cleanup: the lists ARE the machine), power,
   per-host defaults
+* `home/macos/tor-browser-safest.nix` sets Tor Browser's built-in Safest level
+  at browser launch using a managed `user.js` in its default profile. The
+  MacBook enables it. Activation preserves an independently managed `user.js`.
 * `home/people-sync-operator.nix` renders the operator credential seam from stable field IDs;
   each host sets `peopleSyncOperator.commTokenReference` to its independent exact-stream credential.
 * `home/` — home-manager modules by concern: `common` (base identity; pulls

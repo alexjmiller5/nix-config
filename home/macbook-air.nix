@@ -63,6 +63,7 @@ in
     ./macos/notification-prefs.nix
     ./macos/window-management.nix
     ./macos/hyper-key.nix
+    ./macos/tor-browser-safest.nix
     ./ghostty.nix
     ./spotify-player.nix
     ./vscode.nix
@@ -73,6 +74,7 @@ in
 
   # The interactive laptop uses Caps as Hyper; the headless mini does not.
   macos.hyperKey.enable = true;
+  programs.tor-browser-safest.enable = true;
 
   # Dedicated ssh-agent for agent shells, loaded at login from the AI Agent
   # vault via the agent SA token file - lets unattended agent sessions ssh to
