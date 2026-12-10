@@ -15,8 +15,6 @@ routing table and workflow; this file is the in-repo map.
   per-host defaults
 * `home/people-sync-operator.nix` renders the operator credential seam from stable field IDs;
   each host sets `peopleSyncOperator.commTokenReference` to its independent exact-stream credential.
-  The module also installs `people-sync-google`, which uses the signed gog
-  release and its own native Contacts enrollment and Keychain service.
 * `home/` — home-manager modules by concern: `common` (base identity; pulls
   `git.nix`, `git-signing.nix`, `git-hooks.nix`, `scripts.nix`, `cli-tools.nix`, `op-wrappers.nix`,
   `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
