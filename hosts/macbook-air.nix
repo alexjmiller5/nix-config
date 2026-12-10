@@ -93,46 +93,8 @@
     };
   };
 
-  system.activationScripts.preActivation.text = ''
-    # Package removal needs root; Homebrew's user activation cannot prompt for
-    # sudo. Stop the remaining registered helpers before package cleanup.
-    keyboardUser=$(/usr/bin/id -u ${lib.escapeShellArg username})
-    for service in \
-      system/org.pqrs.service.daemon.Karabiner-Core-Service \
-      system/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon \
-      "gui/$keyboardUser/org.pqrs.service.agent.Karabiner-Core-Service-rev2" \
-      "gui/$keyboardUser/org.pqrs.service.agent.Karabiner-Console-User-Server"; do
-      if /bin/launchctl print "$service" >/dev/null 2>&1; then
-        /bin/launchctl bootout "$service"
-      fi
-    done
-    if [ -x '/Library/Application Support/org.pqrs/Karabiner-Elements/uninstall.sh' ]; then
-      /bin/bash '/Library/Application Support/org.pqrs/Karabiner-Elements/uninstall.sh'
-    fi
-    for receipt in org.pqrs.Karabiner-Elements org.pqrs.Karabiner-DriverKit-VirtualHIDDevice; do
-      if /usr/sbin/pkgutil --pkg-info "$receipt" >/dev/null 2>&1; then
-        /usr/sbin/pkgutil --forget "$receipt"
-      fi
-    done
-    # Retain leftover runtime state in a private temporary backup; leaving it
-    # under Application Support would make Homebrew request sudo again.
-    if [ -d '/Library/Application Support/org.pqrs/tmp' ]; then
-      keyboardBackup=$(/usr/bin/mktemp -d /private/tmp/karabiner-uninstall.XXXXXX)
-      /bin/mv '/Library/Application Support/org.pqrs/tmp' "$keyboardBackup/"
-      /bin/rmdir '/Library/Application Support/org.pqrs' 2>/dev/null || true
-    fi
-  '';
-
   # Laptop-only root activation steps. Other modules append their own entries.
   system.activationScripts.postActivation.text = ''
-    # Window controls use Hammerspoon; remove the separately installed binary
-    # and its dedicated signing identity along with the undeclared service.
-    /bin/rm -f '/Library/Application Support/yabai/yabai'
-    /bin/rmdir '/Library/Application Support/yabai' 2>/dev/null || true
-    if /usr/bin/security find-certificate -c yabai-signing /Library/Keychains/System.keychain >/dev/null 2>&1; then
-      /usr/bin/security delete-identity -c yabai-signing /Library/Keychains/System.keychain
-    fi
-
     # Rosetta 2, declared (needed by EGGNOGG+ in home/macbook-air.nix —
     # x86_64-only). No nix-darwin option exists; activation runs as root,
     # so install here, guarded by the oahd check to stay idempotent.
