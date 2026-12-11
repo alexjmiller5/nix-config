@@ -121,11 +121,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796866533,
-        "narHash": "sha256-klDAlQQ1D8lPvLAnEpTA1r8NTZSn7qPisQdCAsBdD7I=",
+        "lastModified": 1797015935,
+        "narHash": "sha256-HqhzUGDkJS1Eod7RhwUkf6BWBpOVHEdS5azHj5b80Og=",
         "owner": "alexjmiller5",
         "repo": "circle",
-        "rev": "c0fe355a4dce448b29632f89bf666858a071d869",
+        "rev": "833769f2b03c60a7a8158ba22a6c51b704118599",
         "type": "github"
       },
       "original": {
