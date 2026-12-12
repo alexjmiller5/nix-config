@@ -347,13 +347,6 @@ not enable it.
 
 ## Conventions
 
-Synapse's exported `darwinModules.notes-intake` owns the mini-only
-`services.synapse-notes-intake` job (`org.synapse.notes-intake`, every five
-minutes). The installed `notes-intake` CLI owns inbox/exclusion preferences,
-private revision journal and native Keychain enrollment; Nix carries only
-enable/user settings. The laptop is disabled to prevent duplicate iCloud
-capture journals.
-
 Both Macs run the managed Verdict CLI against hosted HTTPS. In
 `home/common.nix`, keep `programs.verdict.url` and the installed
 `macos-credentials read` argv together. Each Mac enrolls its own login

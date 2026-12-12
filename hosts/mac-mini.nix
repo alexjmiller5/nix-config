@@ -215,22 +215,6 @@
     # Claude while at least 5% of its quota is left, then Codex.
     minQuotaPercent = 5;
   };
-  # One collector for the shared iCloud Notes inbox; keep the laptop disabled
-  # to avoid separate journals dispatching duplicate captures. Inbox/exclusions
-  # and native enrollment are user state configured through notes-intake.
-  services.receptor-notes-intake = {
-    enable = true;
-    user = username;
-    healthcheckUrlCommand = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "synapse-notes-intake"
-      "-a"
-      "healthchecks"
-      "-w"
-    ];
-  };
   # Find My friends -> soma stream friend_city_checks, one city-grade check per
   # resolved friend every 10 minutes. Reads the console's Find My window, so it
   # needs the unlocked session (screen-lock-off) and its own Accessibility

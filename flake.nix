@@ -210,7 +210,6 @@
             inputs.screentime-dashboard.darwinModules.default
             inputs.media-center-youtube-offline.darwinModules.default
             inputs.agent-dispatch.darwinModules.default
-            inputs.receptor.darwinModules.notes-intake
             inputs.flighty-sync.darwinModules.default
             inputs.callhistory-backup.darwinModules.default
             inputs.verdict.darwinModules.default
