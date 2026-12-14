@@ -25,7 +25,6 @@
     ./mcp.nix
     ./op-wrappers.nix
     ./agent-config-links.nix
-    ./agent-wake.nix
     ./claude-plugins.nix
     ./codex.nix
     ./pi.nix
@@ -55,7 +54,21 @@
 
   services.agent-wake = {
     enable = true;
+    launchdLabel = "org.agent-config.agent-wake";
     environment = {
+      AGENT_WAKE_LAPTOP_HOST = "macbook-air-tailscale";
+      AGENT_WAKE_TRIGGER_ALIASES = builtins.toJSON { op-unlock = "unlock"; };
+      AGENT_WAKE_UNLOCK_CHECK = ''
+        case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
+      '';
+      AGENT_WAKE_HERDR_SESSION_COMMAND = builtins.toJSON [
+        (lib.getExe pkgs.python3)
+        "${config.xdg.configHome}/agent-config/scripts/herdr-session.py"
+      ];
+      AGENT_WAKE_REX_OWNER_COMMAND = builtins.toJSON [
+        (lib.getExe pkgs.python3)
+        "${config.xdg.configHome}/agent-config/skills/close-if-done/scripts/rex-close.py"
+      ];
       VERDICT_URL = config.programs.verdict.url;
       VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
     };

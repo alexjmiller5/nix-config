@@ -25,6 +25,10 @@
       url = "github:alexjmiller5/verdict/0e33d854845cdae71d1c85929e164125230a2a74";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    agent-wake = {
+      url = "github:alexjmiller5/agent-wake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Screentime Dashboard's ingest job: rebuilds the dashboard's series from
     # the mini's snapshots on request (nix-darwin module + screentime-ingest).
     screentime-dashboard = {
@@ -239,6 +243,7 @@
                 inputs.page-archiver.homeModules.default
                 inputs.ota-install.homeModules.default
                 inputs.verdict.homeModules.default
+                inputs.agent-wake.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each
@@ -338,7 +343,7 @@
         rex-server = ./home/rex-server.nix;
         rex-launcher = ./home/rex-launcher.nix;
         agent-config-links = ./home/agent-config-links.nix;
-        agent-wake = ./home/agent-wake.nix;
+        agent-wake = inputs.agent-wake.homeManagerModules.default;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;
         # needs mcp-nixos in extraSpecialArgs

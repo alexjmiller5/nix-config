@@ -168,6 +168,15 @@ in
         hooks = [
           {
             type = "command";
+            command = "agent-wake rex-hook codex stop";
+            timeout = 15;
+          }
+        ];
+      }
+      {
+        hooks = [
+          {
+            type = "command";
             command = "${hooksDir}/moshi-hook.sh";
             async = true;
           }
@@ -176,6 +185,15 @@ in
     ];
 
     hooks.UserPromptSubmit = [
+      {
+        hooks = [
+          {
+            type = "command";
+            command = "agent-wake rex-hook codex start";
+            timeout = 15;
+          }
+        ];
+      }
       {
         hooks = [
           {
