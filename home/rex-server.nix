@@ -42,6 +42,10 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
+    # The launch agent owns the default socket and the saved sessions.
+    # An SSH client arriving before login startup must wait for that server.
+    home.sessionVariables.REX_AUTOSTART = "0";
+
     launchd.agents.rex-server = {
       enable = true;
       config = {
