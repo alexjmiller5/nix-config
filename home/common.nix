@@ -25,6 +25,7 @@
     ./mcp.nix
     ./op-wrappers.nix
     ./agent-config-links.nix
+    ./agent-wake.nix
     ./claude-plugins.nix
     ./codex.nix
     ./pi.nix
@@ -50,6 +51,14 @@
   # configured through `soma background enable` on each device.
   services.soma.enable = true;
 
+  services.agent-wake = {
+    enable = true;
+    environment = {
+      VERDICT_URL = config.programs.verdict.url;
+      VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
+    };
+  };
+
   # Both Macs use their own login Keychain with the hosted HTTPS origin.
   # Keep the origin and the command paired when changing the route.
   programs.verdict = {
@@ -60,7 +69,7 @@
       "macos-credentials"
       "read"
     ];
-    publishHook = ''"$HOME/.config/agent-config/skills/agent-wake/scripts/agent-wake" verdict "$VERDICT_REVIEW_ID"'';
+    publishHook = "agent-wake publish-hook";
   };
 
   # The generated configuration manual serializes option defaults after dropping

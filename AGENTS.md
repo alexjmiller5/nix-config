@@ -73,6 +73,7 @@ routing table and workflow; this file is the in-repo map.
   ingestion token does not. `pkgs/posthog-cli.nix` pins the official binary,
   Node API bundle, and upstream skills exposed at
   `$XDG_DATA_HOME/posthog/skills` with the usual `~/.local/share` default),
+  `agent-wake.nix` (exported CLI and supervised login worker on both Macs, with local wake records and exact native session delivery),
   `agent-config-links.nix` (the agent-config fan-out symlinks, one list for
   both machines),
   `claude-plugins.nix` (Claude Code plugins as pinned flake inputs, linked
