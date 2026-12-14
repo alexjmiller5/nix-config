@@ -1145,11 +1145,11 @@
         "uv2nix": "uv2nix_5"
       },
       "locked": {
-        "lastModified": 1796784489,
-        "narHash": "sha256-Qq27d5+cJOI+Y5M71CG2va9nYzRRMZsJacQgyeOBt64=",
+        "lastModified": 1797277651,
+        "narHash": "sha256-gmoDwN3HsneSmAa0YltCFpHbZKnvNsXt9/+o8gKOOiw=",
         "owner": "alexjmiller5",
         "repo": "session-recovery",
-        "rev": "11b246d6bdcb962323b31ef59118873092c0e31f",
+        "rev": "025339a6a1f0c0a97c425d626394605f82c11562",
         "type": "github"
       },
       "original": {
@@ -1168,11 +1168,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796782752,
-        "narHash": "sha256-IqCgxKOYE5BsQ8jYVQz16mn4mCKcqc8PGWuo+oSdSPc=",
+        "lastModified": 1797277696,
+        "narHash": "sha256-Hp2Q5y5YuG/QF1BqwWzaNtcyRv7qMVVZgbp7uQ/4bvQ=",
         "owner": "alexjmiller5",
         "repo": "shared-album-reminders",
-        "rev": "e123f469f07c675470f2ed0598d0a9b9183d5714",
+        "rev": "91bdb65ffe309f4edd174c7750604ba3a9bbdfea",
         "type": "github"
       },
       "original": {
