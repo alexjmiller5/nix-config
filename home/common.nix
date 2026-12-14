@@ -38,6 +38,8 @@
   # Both Macs use the full Finder profile, including desktop preferences.
   macos.finder.desktop.enable = true;
 
+  home.file.".hushlogin".text = "";
+
   programs.user-clipboard.enable = true;
 
   services.session-recovery.enable = true;

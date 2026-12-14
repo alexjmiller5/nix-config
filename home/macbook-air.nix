@@ -506,8 +506,6 @@ in
     })
   ];
 
-  home.file.".hushlogin".text = "";
-
   # --- static dotfiles (read-only; edit in dotfiles/ + rebuild) ---
   # Finder quick action (right-click → Open in VS Code). pbs auto-registers
   # anything in ~/Library/Services; no further wiring needed.
