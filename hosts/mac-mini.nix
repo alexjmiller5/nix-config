@@ -204,6 +204,16 @@
       "healthchecks"
       "-w"
     ];
+    triggers.disk-cleanup = {
+      enable = false; # Requires a task-creation grant on the dispatcher credential.
+      taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
+      source = {
+        type = "disk";
+        path = "/System/Volumes/Data";
+        below_bytes = 2000000000;
+        rearm_bytes = 3000000000;
+      };
+    };
     # The explicit-request task day follows the producer calendars.
     timeZone = "America/New_York";
     dayStartMinutes = 180;
