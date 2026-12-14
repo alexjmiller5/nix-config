@@ -1,6 +1,7 @@
 """Apply a title to an exact Rex sidebar tab while preserving custom labels."""
 
 import argparse
+from contextlib import ExitStack
 import fcntl
 import getpass
 import json
@@ -24,30 +25,6 @@ def task_title(value):
     return title
 
 
-def codex_resume_title(session_id, index, saved_titles):
-    fallback = ("cdx", "agent")
-    try:
-        if str(UUID(session_id)) != session_id:
-            return fallback
-        saved_title = saved_titles / session_id
-        if saved_title.is_file():
-            return task_title(saved_title.read_text()), "resume"
-        name = ""
-        with index.open(encoding="utf-8") as entries:
-            for line in entries:
-                try:
-                    entry = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if isinstance(entry, dict) and entry.get("id") == session_id:
-                    name = entry.get("thread_name")
-        if isinstance(name, str) and name.isprintable() and 0 < len(name.strip()) <= 120:
-            return name.strip(), "resume"
-        return fallback
-    except (OSError, ValueError):
-        return fallback
-
-
 def shell_title(command, username):
     title = " ".join("".join(char if char.isprintable() else " " for char in command).split())
     if re.search(r"(?i)\b(?:[\w-]*[_-])?(?:password|passphrase|secret|key|token|bearer)\b|://\S+@", title):
@@ -61,7 +38,7 @@ def rex(*args):
     return json.loads(subprocess.check_output(command, text=True, stderr=subprocess.PIPE, timeout=3))
 
 
-def rename(block_id, label, kind, state_dir, resume_id=""):
+def rename(block_id, label, kind, state_dir, resume_id="", *, report_unnamed=False):
     prefix, _, identifier = block_id.partition(":")
     if prefix != "block" or str(UUID(identifier)) != identifier:
         raise ValueError("An exact Rex block ID is required")
@@ -73,7 +50,8 @@ def rename(block_id, label, kind, state_dir, resume_id=""):
         return False
 
     state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with (state_dir / UUID(window_id.removeprefix("window:")).hex).open("a+") as receipt:
+    with ExitStack() as stack:
+        receipt = stack.enter_context((state_dir / UUID(window_id.removeprefix("window:")).hex).open("a+"))
         fcntl.flock(receipt, fcntl.LOCK_EX)
         receipt.seek(0)
         previous_label = receipt.readline().rstrip("\n")
@@ -86,26 +64,34 @@ def rename(block_id, label, kind, state_dir, resume_id=""):
             current != previous_label and (previous_label or not default)
         ):
             return False
-        if kind in {"agent", "resume"} and previous_kind == "task" and (
-            not resume_id or resume_id == previous_id
-        ):
-            return False
-        if current == label and not resume_id and kind != "task":
-            return False
+        saved = None
+        if kind in {"agent", "task"}:
+            if previous_kind == "task" and (not resume_id or resume_id == previous_id):
+                return False
+            resume_id = resume_id or (previous_id if kind == "task" else "")
+            if resume_id and str(UUID(resume_id)) == resume_id:
+                # Keep the existing title files so older Codex sessions retain their names.
+                saved_titles = state_dir / "codex"
+                saved_titles.mkdir(exist_ok=True, mode=0o700)
+                saved = stack.enter_context((saved_titles / resume_id).open("a+"))
+                fcntl.flock(saved, fcntl.LOCK_EX)
+                saved.seek(0)
+                first_title = saved.read()
+                if first_title:
+                    label = task_title(first_title)
+                    kind = "task"
+                    saved = None
         if current != label:
             rex("api", "call", "session.set_window_label", json.dumps(
                 {"session_id": session, "window_id": window_id, "label": label}
             ))
-        if kind == "task":
-            resume_id = resume_id or previous_id
-            if resume_id and str(UUID(resume_id)) == resume_id:
-                saved_titles = state_dir / "codex"
-                saved_titles.mkdir(exist_ok=True, mode=0o700)
-                (saved_titles / resume_id).write_text(label)
+        if kind == "task" and saved is not None:
+            saved.write(label)
+            saved.flush()
         receipt.seek(0)
         receipt.truncate()
         receipt.write(label + "\n" + kind + "\n" + resume_id)
-        return current != label
+        return kind == "agent" if report_unnamed else current != label
 
 
 def main():
@@ -114,31 +100,30 @@ def main():
     parser.add_argument("kind", choices=("task", "agent", "codex", "shell"))
     parser.add_argument("value", nargs="?", default="")
     parser.add_argument("--resume-id", default="")
+    parser.add_argument("--report-unnamed", action="store_true")
     args = parser.parse_args()
     if not args.block:
         parser.error("An exact Rex block ID is required")
     try:
         kind = args.kind
-        resume_id = ""
+        resume_id = str(UUID(args.resume_id)) if args.resume_id else ""
         state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
         titles = state / "rex" / "tab-titles"
-        if kind == "codex" or (kind == "agent" and args.value):
-            codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-            label, kind = codex_resume_title(args.value, codex_home / "session_index.jsonl", titles / "codex")
+        if kind == "codex":
+            label, kind = "cdx", "agent"
             if args.value and re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", args.value):
                 resume_id = args.value
         elif kind == "agent":
             label = "New Session"
         elif kind == "task":
             label = task_title(args.value)
-            if args.resume_id:
-                resume_id = str(UUID(args.resume_id))
         else:
             label = shell_title(sys.stdin.read(), getpass.getuser())
         os.umask(0o077)
-        rename(args.block, label, kind, titles, resume_id)
+        if rename(args.block, label, kind, titles, resume_id, report_unnamed=args.report_unnamed) and args.report_unnamed:
+            print("unnamed")
     except (KeyError, OSError, ValueError, subprocess.SubprocessError) as error:
-        if args.kind == "task":
+        if args.kind == "task" or args.report_unnamed:
             parser.exit(1, f"Rex tab title: {error}\n")
     return 0
 

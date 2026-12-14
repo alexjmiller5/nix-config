@@ -46,15 +46,20 @@ class RexTitles(unittest.TestCase):
             self.assertTrue(titles.rename(BLOCK, "loginname", "shell", path))
             self.assertTrue(titles.rename(BLOCK, "git status", "shell", path))
             self.assertTrue(titles.rename(BLOCK, "New Session", "agent", path))
-            self.assertTrue(titles.rename(BLOCK, "Calendar Sync", "task", path))
-            self.assertFalse(titles.rename(BLOCK, "New Session", "agent", path))
-            self.assertEqual(window["label"], "Calendar Sync")
             first = "00000000-0000-4000-8000-000000000004"
             resumed = "00000000-0000-4000-8000-000000000005"
-            titles.rename(BLOCK, "Calendar Sync", "task", path, first)
-            self.assertFalse(titles.rename(BLOCK, "Generic Codex Title", "resume", path, first))
-            self.assertTrue(titles.rename(BLOCK, "Research sibling Christmas gifts", "resume", path, resumed))
+            self.assertTrue(titles.rename(BLOCK, "Calendar Sync", "task", path, first))
+            self.assertFalse(titles.rename(BLOCK, "New Session", "agent", path))
+            self.assertEqual(window["label"], "Calendar Sync")
+            self.assertFalse(titles.rename(BLOCK, "Second Title", "task", path))
+            self.assertFalse(titles.rename(BLOCK, "Second Title", "task", path, first))
+            self.assertEqual(window["label"], "Calendar Sync")
+            self.assertTrue(titles.rename(BLOCK, "cdx", "agent", path, resumed))
             self.assertTrue(titles.rename(BLOCK, "Gift Research", "task", path, resumed))
+            self.assertTrue(titles.rename(BLOCK, "git log", "shell", path))
+            self.assertTrue(titles.rename(BLOCK, "cdx", "agent", path, first))
+            self.assertEqual(window["label"], "Calendar Sync")
+            self.assertFalse(titles.rename(BLOCK, "Third Title", "task", path, first))
             window["label"] = "My custom tab"
             self.assertFalse(titles.rename(BLOCK, "git log", "shell", path))
             window["label"] = "Terminal"
@@ -63,24 +68,29 @@ class RexTitles(unittest.TestCase):
             window["focused_block_id"] = "other"
             self.assertFalse(titles.rename(BLOCK, "loginname", "shell", path))
 
-    def test_resume_uses_exact_native_name(self):
+    def test_unnamed_guidance_stops_after_naming_or_manual_override(self):
         session_id = "00000000-0000-4000-8000-000000000004"
-        other_id = "00000000-0000-4000-8000-000000000005"
-        with tempfile.TemporaryDirectory() as directory:
-            index = Path(directory) / "session_index.jsonl"
-            index.write_text(
-                json.dumps({"id": session_id, "thread_name": "Sync shared family calendars"}) + "\n"
-                + json.dumps({"id": other_id, "thread_name": "Other Task"}) + "\n"
-                + 'incomplete\n'
-            )
-            saved = Path(directory) / "codex"
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Sync shared family calendars", "resume"))
-            self.assertEqual(titles.codex_resume_title("", index, saved), ("cdx", "agent"))
-            index.write_text(json.dumps({"id": other_id, "thread_name": "Other Task"}))
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("cdx", "agent"))
-            saved.mkdir()
-            (saved / session_id).write_text("Budget Review")
-            self.assertEqual(titles.codex_resume_title(session_id, index, saved), ("Budget Review", "resume"))
+        window = {"label": "Terminal", "focused_block_id": BLOCK}
+
+        def rex(*args):
+            if args[0] == "block":
+                return {"session_id": SESSION, "block": {"block_id": BLOCK, "window_id": WINDOW}}
+            if args[0] == "window":
+                return window.copy()
+            window["label"] = json.loads(args[-1])["label"]
+            return {}
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(titles, "rex", side_effect=rex):
+            path = Path(directory)
+            self.assertEqual(titles.rename(BLOCK, "New Session", "agent", path, session_id, report_unnamed=True), True)
+            self.assertEqual(titles.rename(BLOCK, "New Session", "agent", path, session_id, report_unnamed=True), True)
+            titles.rename(BLOCK, "Budget Review", "task", path, session_id)
+            titles.rename(BLOCK, "claude", "shell", path)
+            self.assertFalse(titles.rename(BLOCK, "New Session", "agent", path, session_id, report_unnamed=True))
+            self.assertEqual(window["label"], "Budget Review")
+            window["label"] = "My custom tab"
+            self.assertFalse(titles.rename(BLOCK, "New Session", "agent", path, session_id, report_unnamed=True))
+            self.assertEqual(window["label"], "My custom tab")
 
     def test_shell_keeps_last_command_and_initializes_agents(self):
         hook = SCRIPT.parents[1] / "home" / "zsh" / "rex-title.zsh"
