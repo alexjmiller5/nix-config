@@ -65,10 +65,6 @@
         (lib.getExe pkgs.python3)
         "${config.xdg.configHome}/agent-config/scripts/herdr-session.py"
       ];
-      AGENT_WAKE_REX_OWNER_COMMAND = builtins.toJSON [
-        (lib.getExe pkgs.python3)
-        "${config.xdg.configHome}/agent-config/skills/close-if-done/scripts/rex-close.py"
-      ];
       VERDICT_URL = config.programs.verdict.url;
       VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
     };
