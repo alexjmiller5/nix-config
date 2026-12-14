@@ -184,7 +184,7 @@
       "-s"
       "agent-dispatch"
       "-a"
-      "hub-location-v2"
+      "hub-location-v3"
       "-w"
     ];
     runtime = "rex";
@@ -205,7 +205,7 @@
       "-w"
     ];
     triggers.disk-cleanup = {
-      enable = false; # Enable after its creation credential is readable by launchd.
+      enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
       source = {
         type = "disk";
