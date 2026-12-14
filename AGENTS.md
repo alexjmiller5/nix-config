@@ -10,6 +10,9 @@ routing table and workflow; this file is the in-repo map.
 * `flake.nix` — `mkHost { host, home }`; exports `homeModules.*` for external
   flakes (planned work-laptop config pins this repo); `formatter` = nixfmt-tree
   (`just fmt`)
+* `common.nix` enables the Agent Wake flake module on both Macs and supplies
+  local integration settings. The Agent Wake repository ships the CLI, login
+  worker and Rex hooks. `codex.nix` registers the hooks for Codex.
 * `hosts/*.nix` — system layer DIFFS from `modules/darwin-base.nix`: brew
   taps/brews/casks/masApps (zap cleanup: the lists ARE the machine), power,
   per-host defaults
@@ -73,7 +76,6 @@ routing table and workflow; this file is the in-repo map.
   ingestion token does not. `pkgs/posthog-cli.nix` pins the official binary,
   Node API bundle, and upstream skills exposed at
   `$XDG_DATA_HOME/posthog/skills` with the usual `~/.local/share` default),
-  `agent-wake.nix` (exported CLI and supervised login worker on both Macs, with local wake records and exact native session delivery),
   `agent-config-links.nix` (the agent-config fan-out symlinks, one list for
   both machines),
   `claude-plugins.nix` (Claude Code plugins as pinned flake inputs, linked
