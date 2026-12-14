@@ -170,7 +170,7 @@
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
-  # tasks.dispatch; the job's own profile token (agent-dispatch-v2) is in the
+  # tasks.dispatch; the job's own profile token (agent-dispatch-v3) is in the
   # login Keychain (manual step below). The prompt template is user state at
   # ~/.config/agent-dispatch/prompt.md (absent = the built-in default).
   services.agent-dispatch = {
@@ -184,7 +184,7 @@
       "-s"
       "agent-dispatch"
       "-a"
-      "hub-location-v2"
+      "hub-location-v3"
       "-w"
     ];
     runtime = "rex";
@@ -205,7 +205,7 @@
       "-w"
     ];
     triggers.disk-cleanup = {
-      enable = false; # Requires a task-creation grant on the dispatcher credential.
+      enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
       source = {
         type = "disk";
@@ -547,7 +547,8 @@
         into `security -i` on stdin. Then
         `launchctl kickstart -k gui/$(id -u)/com.alexmiller.media-center.youtube-offline`
         and check `~/.local/state/media-center/youtube-offline/youtube-offline.log`
-        for a `watching` line without `hub` warnings.
+        for a `watching` line without `hub` warnings. The profile must advertise the
+        Agent Dispatch task-creation policy before enabling persistent triggers.
       '';
       verify = "security find-generic-password -s media-center.youtube-offline -a hub >/dev/null";
       redo = "On a replacement Mac (mint a new token, revoke the old one) or after rotating the token.";
@@ -557,20 +558,21 @@
       owner = "agent-dispatch";
       desktop = true;
       body = ''
-        The job's own Soma token (profile `agent-dispatch-v2`, enrolled headless:
-        `soma login --profile agent-dispatch-v2 --name "Agent Dispatch Mac mini"
+        The job's own Soma token (profile `agent-dispatch-v3`, enrolled headless:
+        `soma login --profile agent-dispatch-v3 --name "Agent Dispatch Mac mini"
         --start <state>`, approve the printed link, then `soma login --claim
         <state> --wait`) must be in the login Keychain as service
-        `agent-dispatch`, account `hub-location-v2`. SSH sessions cannot write the Keychain:
+        `agent-dispatch`, account `hub-location-v3`. SSH sessions cannot write the Keychain:
         from the desktop session (a terminal over Screen Sharing, or a one-shot
         `launchctl submit` job that removes itself) pipe
-        `add-generic-password -A -U -s agent-dispatch -a hub-location-v2 -w <token>` into
+        `add-generic-password -U -T /usr/bin/security -s agent-dispatch -a hub-location-v3 -w <token>` into
         `security -i` on stdin. Then
         `launchctl kickstart -k gui/$(id -u)/com.alexmiller.agent-dispatch` and
         check `~/.local/state/agent-dispatch/agent-dispatch.log` for a
-        `watching` line without `hub` warnings.
+        `watching` line without `hub` warnings. The profile must advertise the
+        Agent Dispatch task-creation policy before enabling persistent triggers.
       '';
-      verify = "security find-generic-password -s agent-dispatch -a hub-location-v2 >/dev/null";
+      verify = "security find-generic-password -s agent-dispatch -a hub-location-v3 >/dev/null";
       redo = "On a replacement Mac (enroll a new token, revoke the old one at <hub>/login/devices).";
     };
     screentime-dashboard-upload = {
