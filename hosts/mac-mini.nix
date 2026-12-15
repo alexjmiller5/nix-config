@@ -211,6 +211,7 @@
         type = "disk";
         path = "/System/Volumes/Data";
         below_bytes = 5000000000;
+        step_bytes = 1000000000;
         rearm_bytes = 6000000000;
       };
     };
