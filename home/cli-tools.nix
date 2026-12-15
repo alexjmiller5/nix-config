@@ -25,6 +25,7 @@
     # Agent-provider quota windows (Claude, Codex, ...) - see the `quota` skill
     (callPackage ../pkgs/quota-axi.nix { })
     (callPackage ../pkgs/imsg.nix { })
+    (python3Packages.callPackage ../pkgs/publicdotcom-cli.nix { })
   ];
 
   # Editor everywhere: nvim, with a real `vim` shim and $EDITOR set
