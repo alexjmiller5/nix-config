@@ -56,6 +56,7 @@
     enable = true;
     launchdLabel = "org.agent-config.agent-wake";
     environment = {
+      AGENT_WAKE_REX_FOLLOW_HOST = lib.mkDefault "local";
       AGENT_WAKE_LAPTOP_HOST = "macbook-air-tailscale";
       AGENT_WAKE_TRIGGER_ALIASES = builtins.toJSON { op-unlock = "unlock"; };
       AGENT_WAKE_UNLOCK_CHECK = ''

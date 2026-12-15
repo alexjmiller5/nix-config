@@ -55,6 +55,9 @@ in
   # resolves message and call participants with the laptop's address book too.
   programs.people-sync.addressBookHost = "macbook-air-tailscale";
 
+  services.agent-wake.environment.AGENT_WAKE_REX_FOLLOW_HOST =
+    "macbook-air-tailscale";
+
   programs.rex-server = {
     enable = true;
     resumeExactCodex = true;
