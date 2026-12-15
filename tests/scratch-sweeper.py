@@ -99,6 +99,15 @@ elif name=="lsof":
         records = [json.loads(line) for line in r.stdout.splitlines()]
         return next(v for v in records if v.get("event") == "summary")
 
+    def test_twelve_hour_chrome_window(self):
+        age(self.old, 12.1 / 24)
+        age(self.fresh, 11.9 / 24)
+        age(self.open, 13 / 24)
+        r = self.run_sweeper("--chrome-only", "--chrome-hours", "12")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(self.old.exists())
+        self.assertTrue(self.fresh.exists() and self.open.exists())
+
     def test_existing_scopes_age_in_use_symlinks_and_pending(self):
         r = self.run_sweeper()
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)

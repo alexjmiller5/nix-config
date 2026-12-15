@@ -94,6 +94,7 @@ in
   };
 
   # This host is the storage-maintenance target; the laptop keeps pruning opt-in.
+  services.scratch-sweeper.chromeIdleHours = 12;
   services.scratch-sweeper.pruneUvCache = true;
 
   imports = [

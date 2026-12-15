@@ -1,6 +1,6 @@
 """Sweep stale Chrome clones and Xcode DerivedData, with conservative open-file checks.
 
-Chrome clones retain their 24-hour minimum age; DerivedData defaults to 14
+Chrome clones default to 12 idle hours; DerivedData defaults to 14
 idle days. A single bounded lsof inventory protects both roots. Unknown
 inventory state never authorizes removal. Candidate-root .keep/.pending
 markers and explicit --protect-path paths retain artifacts. The working free
@@ -102,6 +102,7 @@ def positive(value):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--chrome-hours", type=positive, default=12)
     ap.add_argument("--derived-data-days", type=positive, default=14)
     ap.add_argument("--command-timeout", type=positive, default=30, help="seconds per external command")
     ap.add_argument("--working-target-gib", type=positive, default=25, help="reporting target, never a cleanup trigger")
@@ -126,7 +127,7 @@ def main():
         temp = command(["getconf", "DARWIN_USER_TEMP_DIR"], args.command_timeout)
         if temp.returncode != 0 or temp.stderr.strip() or not Path(temp.stdout.strip()).is_absolute():
             raise RuntimeError(f"getconf failed (exit {temp.returncode}): {temp.stderr.strip()[:2000]}")
-        roots.append(("chrome", Path(temp.stdout.strip()).parent / "X/com.google.Chrome.code_sign_clone", DAY))
+        roots.append(("chrome", Path(temp.stdout.strip()).parent / "X/com.google.Chrome.code_sign_clone", args.chrome_hours * 3600))
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         error("getconf", exc)
     if not args.chrome_only:

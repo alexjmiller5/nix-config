@@ -215,7 +215,8 @@ routing table and workflow; this file is the in-repo map.
   nix-secrets `heartbeat/mac-mini`),
   `scratch-sweeper.nix` (`services.scratch-sweeper`, both hosts: daily
   launchd sweep of Chrome's per-launch bundle clones that killed Chromes
-  leave in the user temp dir's sibling `X` dir, and Xcode DerivedData
+  leave in the user temp dir's sibling `X` dir after `chromeIdleHours`
+  (12 on the mini, 24 on the laptop), and Xcode DerivedData
   entries idle for `derivedDataMaxAgeDays`; log
   `~/Library/Logs/scratch-sweeper.log`; script `scratch-sweeper.py`
   (`--dry-run`, `--chrome-only`, `--protect-path`); bounded single open-file

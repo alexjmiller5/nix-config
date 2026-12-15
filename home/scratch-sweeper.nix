@@ -15,6 +15,11 @@ in
 {
   options.services.scratch-sweeper = {
     enable = lib.mkEnableOption "a daily sweep of Chrome bundle clones and stale Xcode DerivedData";
+    chromeIdleHours = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 24;
+      description = "Minimum idle hours before removing a Chrome signing clone.";
+    };
     derivedDataMaxAgeDays = lib.mkOption {
       type = lib.types.ints.positive;
       default = 14;
@@ -41,6 +46,8 @@ in
         ProgramArguments = [
           (lib.getExe pkgs.python3)
           "${./scratch-sweeper.py}"
+          "--chrome-hours"
+          (toString cfg.chromeIdleHours)
           "--derived-data-days"
           (toString cfg.derivedDataMaxAgeDays)
           "--command-timeout"
