@@ -46,6 +46,19 @@ in
     # An SSH client arriving before login startup must wait for that server.
     home.sessionVariables.REX_AUTOSTART = "0";
 
+    # Unloading a running multiplexer would terminate the user's shells.
+    # Stage its next-login definition before Home Manager compares agents.
+    home.activation.preserveRexSessions =
+      lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ] ''
+        rexPlist=org.nix-community.rex-server.plist
+        rexDest="$HOME/Library/LaunchAgents/$rexPlist"
+        if [ -f "$rexDest" ] && /bin/launchctl print "gui/$(id -u)/org.nix-community.rex-server" | grep 'state = running' >/dev/null; then
+          if ! cmp -s "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"; then
+            run install -Dm444 -T "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"
+          fi
+        fi
+      '';
+
     launchd.agents.rex-server = {
       enable = true;
       config = {
