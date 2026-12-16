@@ -98,7 +98,6 @@ in
     shared-album-reminders.homeModules.default
     ./common.nix
     ./agent-machine.nix
-    ./agent-ssh-agent.nix
     ./ai-agent.nix
     ./claude-rc.nix
     ./dev-tools.nix
@@ -175,13 +174,6 @@ in
   # Capability sheet this machine's agent sessions load (home/agent-machine.nix).
   agentMachine.profile = lib.mkDefault "mini";
 
-  # Agent shells ssh to the laptop with a dedicated key held only in this
-  # agent's memory (home/agent-ssh-agent.nix). Item: "AI Agent MacBook Air SSH Key".
-  agentSshAgent = {
-    keyOpRefs = [ "op://4eeyrkqibibn7k4j6rz2fbzvxm/2tq2nia4zgchatdagar24eyg2e/private key" ];
-    tokenFile = "${config.home.homeDirectory}/.local/state/op/agent-sa-token";
-  };
-
   # Local Connect for this machine's agent reads (home/op-connect.nix), its own
   # server and token: routine reads never touch the account SA quota.
   opConnect = {
@@ -198,23 +190,6 @@ in
   home.sessionVariables.CHROME_CONTROL_HOST = "local";
   # Same reach as AGENT_MACHINE: Herdr panes here are non-login shells.
   programs.zsh.envExtra = lib.mkAfter "export CHROME_CONTROL_HOST=local\n";
-
-  # Inbound ssh from the laptop: public halves of "Mac Mini SSH Key" (Alex's
-  # terminals, private half in the 1Password Personal vault) and "AI Agent
-  # Mac Mini SSH Key" (laptop agent shells, private half in the AI Agent
-  # vault, served by home/agent-ssh-agent.nix).
-  # Written as a real file, not home.file - macOS sshd
-  # rejects an authorized_keys symlinked into /nix/store.
-  home.activation.installAuthorizedKeys = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    mkdir -p "$HOME/.ssh"
-    chmod 700 "$HOME/.ssh"
-    rm -f "$HOME/.ssh/authorized_keys"
-    {
-      echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGVySz6jbVH+sW9q4+ru4CjHZjqmlMJ3p//0sLH1j8vH mac-mini'
-      echo 'environment="AGENT_SHELL=ssh" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKVhSzQV7atZiw0i4o51bUPL3BzzZB2DLreuQoS+/Nz0 ai-agent-mac-mini'
-    } > "$HOME/.ssh/authorized_keys"
-    chmod 600 "$HOME/.ssh/authorized_keys"
-  '';
 
   # Explicit initial cloning only (home/machine-vault-git.nix): the mini's
   # machine PAT is read-only on these repos. nix-config (public) +

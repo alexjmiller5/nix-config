@@ -30,7 +30,8 @@ FileVault volume. Keep FileVault on.
 
 On the mini, keep the enrollment tag and add `tag:mini-ssh`. Grant the owner
 access to the normal login on both tags and allow the mini tag to reach
-the laptop tag for that login. Avoid grants to root or the bootstrap tag.
+the laptop tag for that login. Allow only `AGENT_SHELL` in the SSH
+rule’s `acceptEnv` for the optional agent marker. Avoid grants to root or the bootstrap tag.
 Test each direction with `ssh -o BatchMode=yes -o IdentityAgent=none -o PubkeyAuthentication=no HOST whoami`.
 The laptop GUI address and its SSH address are different devices.
 

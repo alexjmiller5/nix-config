@@ -69,33 +69,11 @@ in
     ./vscode.nix
     ./agents.nix
     ./ssh.nix
-    ./agent-ssh-agent.nix
   ];
 
   # The interactive laptop uses Caps as Hyper; the headless mini does not.
   macos.hyperKey.enable = true;
   programs.tor-browser-safest.enable = true;
-
-  # Dedicated ssh-agent for agent shells, loaded at login from the AI Agent
-  # vault via the agent SA token file - lets unattended agent sessions ssh to
-  # the mini with no 1Password approval dialog (see home/agent-ssh-agent.nix).
-  # Item: "AI Agent Mac Mini SSH Key".
-  agentSshAgent = {
-    keyOpRefs = [ "op://4eeyrkqibibn7k4j6rz2fbzvxm/im7srzb2x7sy2d3kj3mpy7svai/private key" ];
-    tokenFile = "${config.home.homeDirectory}/.local/state/op/agent-sa-token";
-  };
-
-  # Inbound ssh from the mini's agent shells: public half of
-  # "AI Agent MacBook Air SSH Key" (private half in the AI Agent vault, served
-  # on the mini by home/agent-ssh-agent.nix). A real file, not home.file -
-  # macOS sshd rejects an authorized_keys symlinked into /nix/store.
-  home.activation.installAuthorizedKeys = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    mkdir -p "$HOME/.ssh"
-    chmod 700 "$HOME/.ssh"
-    rm -f "$HOME/.ssh/authorized_keys"
-    echo 'environment="AGENT_SHELL=ssh" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEJiXPWpPMs7jNtXA0yrD9DP5/zmc3GQ0WZq4o5ZYWgY ai-agent-macbook-air' > "$HOME/.ssh/authorized_keys"
-    chmod 600 "$HOME/.ssh/authorized_keys"
-  '';
 
   # Local Connect on a colima VM (home/op-connect.nix); the mini enables the
   # same module with its own server.

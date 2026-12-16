@@ -45,9 +45,7 @@
   # adopt it on first activation instead of erroring.
   nix-homebrew.autoMigrate = true;
 
-  # Remote Login: the mini's agent shells reach this laptop (one-off commands,
-  # Herdr agents on this machine) while it is awake. Apple's signed sshd is
-  # accepted by the firewall's built-in-software rule (modules/macos-defaults.nix).
+  # Local recovery. Tailnet clients use the separate SSH endpoint below.
   services.openssh.enable = true;
 
   # The GUI handles outgoing traffic, including exit nodes.
