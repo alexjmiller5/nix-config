@@ -8,13 +8,14 @@ import json
 import os
 from pathlib import Path
 import re
+from string import capwords
 import subprocess
 import sys
 from uuid import UUID
 
 
 def task_title(value):
-    title = " ".join(value.split()).title()
+    title = capwords(value)
     generic = {"Continue Task", "New Session", "Start Approved", "Work Independently"}
     if (
         title in generic

@@ -20,6 +20,7 @@ class RexTitles(unittest.TestCase):
     def test_title_rules(self):
         self.assertEqual(titles.task_title("calendar sync"), "Calendar Sync")
         self.assertEqual(titles.task_title("Payment Retry"), "Payment Retry")
+        self.assertEqual(titles.task_title("women's clothes"), "Women's Clothes")
         for title in ("loginname", "Work Independently", "Start Approved", "Calendar Sync Job", "Extremelylongword Longword"):
             with self.assertRaises(ValueError, msg=title):
                 titles.task_title(title)
