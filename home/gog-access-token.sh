@@ -1,6 +1,6 @@
 # The gog wrapper's token step (op-wrappers.nix runs it by store path; it is not a
 # command on PATH): print a Google OAuth access token for gog's client on stdout. The
-# "AI Agent Gog Token Export" item holds the refresh token (credential field, `gog auth
+# selected Gog API Credential holds the refresh token (credential field, `gog auth
 # tokens export` JSON) plus a cached access_token/expires_at pair written back after each
 # refresh; "AI Agent Gog OAuth Client" holds the client JSON. Fast path (cached token
 # still valid for a minute) = ONE op call, no Google round-trip; slow path (~hourly) =
@@ -8,13 +8,13 @@
 # argv. Interpolated after agent-detect.sh and agent-op-env.sh (op_has_auth).
 profile="${GOG_PROFILE:-personal}"
 case "$profile" in
-  personal) token_item=jjc6xu22cew46e6zpyfdsdjv3e ;;
-  bu) token_item=hq4fen64b5i4kbi7sivahgn6cm ;;
+  personal) export_item_id=jjc6xu22cew46e6zpyfdsdjv3e ;;
+  bu) export_item_id=yw7xqkajftvkhtodswblptrcea ;;
   *) echo "gog wrapper: unknown GOG_PROFILE (choose personal or bu)" >&2; exit 1 ;;
 esac
 item=""
 if op_has_auth; then
-  item="$(op item get "$token_item" --vault 4eeyrkqibibn7k4j6rz2fbzvxm --format json || true)"
+  item="$(op item get "$export_item_id" --vault 4eeyrkqibibn7k4j6rz2fbzvxm --format json || true)"
 fi
 if [ -z "$item" ]; then
   echo "gog wrapper: no 1Password auth to read the gog token item" >&2
@@ -57,5 +57,5 @@ AT="$at" EXP="$((now + expin))" jq '
     then (.fields[] | select(.label == $label)).value = $value
     else .fields += [{label: $label, type: $type, value: $value}] end;
   put("access_token"; "CONCEALED"; env.AT) | put("expires_at"; "STRING"; env.EXP)' <<<"$item" \
-  | op item edit "$token_item" --vault 4eeyrkqibibn7k4j6rz2fbzvxm >/dev/null 2>&1 || true
+  | op item edit "$export_item_id" --vault 4eeyrkqibibn7k4j6rz2fbzvxm >/dev/null 2>&1 || true
 printf '%s\n' "$at"
