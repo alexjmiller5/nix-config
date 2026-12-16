@@ -13,6 +13,12 @@
 # and op-wrappers are zero-config (op-wrappers needs nix-openclaw-tools in
 # extraSpecialArgs).
 {
+  programs.pi-kimi = {
+    enable = lib.mkDefault true;
+    package = lib.mkDefault config.programs.pi-coding-agent.package;
+    roleFile = lib.mkDefault "${config.xdg.configHome}/agent-config/pi/kimi/AGENTS.md";
+  };
+
   imports = [
     ../modules/manual-steps.nix
     ./macos/finder.nix
@@ -28,6 +34,7 @@
     ./claude-plugins.nix
     ./codex.nix
     ./pi.nix
+    ./pi-kimi.nix
     ./machine-vault-git.nix
     ./people-sync-operator.nix
     ./scratch-sweeper.nix
