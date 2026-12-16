@@ -209,11 +209,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796332852,
-        "narHash": "sha256-X0VaDRxvxYKTaMtq3pgDNZYTUvmS4VZNwoNI/hK4OGs=",
+        "lastModified": 1797448130,
+        "narHash": "sha256-eVEUr+wOvEBSkwrfZoF8InPJoencxzeR7yubEQUTX2Y=",
         "owner": "alexjmiller5",
         "repo": "cochlea",
-        "rev": "e8ee8ab669b8123f6814fba65cb6d79689a091a8",
+        "rev": "94173a8ce184d176214e0b5bc215c575193f8a85",
         "type": "github"
       },
       "original": {
