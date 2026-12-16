@@ -48,7 +48,7 @@ Tailscale SSH handles port 22 on the tailnet. Before enrollment, grant the
 intended client network access to port 22 and SSH access to the specific
 non-root login on the tagged mini. Use Screen Sharing for LAN recovery. On reenrollment, verify the device tag,
 client restrictions and the new SSH host key against Tailscale before
-updating known_hosts. Test with `ssh -o BatchMode=yes -o IdentityAgent=none
+updating `nix-secrets/ssh/tailscale_known_hosts`. Test with `ssh -o BatchMode=yes -o IdentityAgent=none
 -o PubkeyAuthentication=no mac-mini-tailscale whoami` from the laptop.
 
 The script also advertises the machine as an **exit node** (a runtime

@@ -398,23 +398,26 @@
       verify = "ls \"$(getconf DARWIN_USER_DIR)com.apple.ScreenTimeAgent/Store/Library/com.apple.DeviceActivity/Cloud\" >/dev/null";
     };
     remote-login-agents = {
-      title = "Screen and hands for ssh-spawned agents";
-      owner = "openssh";
+      title = "Remote access and screen control";
+      owner = "mac-control";
       desktop = true;
       body = ''
-        Every process the mini's agents spawn here over ssh is attributed by TCC
-        to `/usr/libexec/sshd-keygen-wrapper`. Grant that one binary: System
-        Settings → Privacy & Security → **Screen & System Audio Recording** →
-        \[+] → ⌘⇧G → `/usr/libexec/sshd-keygen-wrapper`, toggle on; same under
-        **Accessibility**. Then from the mini run
-        `ssh macbook-air-tailscale osascript -e 'tell application "System Events" to get name of every process'`
-        once and click **Allow** on the "sshd-keygen-wrapper wants to control
-        System Events" dialog on this screen. Refresh the TCC snapshot afterwards
-        (`just snapshot tcc`).
+        Sign in to the Tailscale app for outbound access. Enroll the separate
+        incoming node with `tailscale-ssh-node` as described in
+        [Tailscale SSH and Rex](README.md#tailscale-ssh-and-rex).
+        Enroll Rex separately and check `rex server status`. From the other Mac,
+        run `ssh -o BatchMode=yes -o IdentityAgent=none -o PubkeyAuthentication=no macbook-air-tailscale whoami`.
+        Verify replacement host keys against the authenticated tailnet map
+        before updating `nix-secrets/ssh/tailscale_known_hosts`.
+
+        Test screen access from the session that will use it. Tailscale SSH,
+        Apple Remote Login and the persistent Rex server can have different
+        macOS permissions. Run `osascript -e 'tell application "System Events" to get UI elements enabled'`
+        there. Check the requesting process in System Settings > Privacy & Security
+        for Automation (System Events), Accessibility and Screen Recording.
+        Grant Full Disk Access only for work that needs protected files.
+        Repeat the check from Rex if you also use Rex for screen control.
       '';
-      # Through the mini: only the mini's agent key is authorized here, so the
-      # laptop cannot ssh to itself; Alex's terminal reaches the mini with his
-      # own key and the mini's agent shell comes back with the agent key.
       verify = "ssh -o ConnectTimeout=5 mac-mini-tailscale \"AGENT_SHELL=manual-check ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'screencapture -x -t jpg /tmp/tcc-probe.jpg && sips -g pixelWidth /tmp/tcc-probe.jpg | grep -q pixelWidth'\"";
     };
     tcc-grants = {

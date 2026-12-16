@@ -165,10 +165,8 @@ in
     urlFile = "${config.home.homeDirectory}/.config/nix-secrets/heartbeat/mac-mini";
   };
 
-  # No 1P desktop app here — outbound ssh uses the default agent socket
-  # (SSH_AUTH_SOCK), so a laptop agent forwarded over `ssh -A` serves the
-  # keys the nix-secrets host blocks select. ssh.nix's 1P IdentityAgent
-  # default would otherwise point at a socket that never exists.
+  # Only keyed hosts use this fallback. The private Tailscale SSH host
+  # blocks disable the agent. The mini has no 1Password desktop socket.
   programs.ssh.settings."*".IdentityAgent = lib.mkForce "SSH_AUTH_SOCK";
 
   # Capability sheet this machine's agent sessions load (home/agent-machine.nix).

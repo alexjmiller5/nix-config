@@ -605,26 +605,24 @@
       redo = "on a replacement machine (revoke the old uploader)";
     };
     ssh-screen-control = {
-      title = "See + click the screen from ssh (agents)";
+      title = "Remote access and screen control";
       owner = "mac-control";
       desktop = true;
       body = ''
-        Every ssh-spawned process is
-        attributed by TCC to `/usr/libexec/sshd-keygen-wrapper`, so grant that ONE
-        binary, via Screen Sharing: System Settings → Privacy & Security →
-        **Screen Recording** → \[+] → ⌘⇧G → `/usr/libexec/sshd-keygen-wrapper`,
-        toggle on; same under **Accessibility** and **Full Disk Access** (imsg,
-        the WhatsApp database, the people-sync Apple ingest and
-        `capture-snapshot tcc` read protected files through it). Then from an ssh shell run
-        `osascript -e 'tell application "System Events" to get name of every process'`
-        once and click **Allow** on the "sshd-keygen-wrapper wants to control
-        System Events" dialog that appears on the mini's display. Verify:
-        `screencapture -x /tmp/s.png && file /tmp/s.png` (a real PNG, not black)
-        and `osascript -e 'tell application "System Events" to click at {10, 10}'`
-        (no -1719/-1743 error). After this, agents screenshot with
-        `screencapture`, click/type with System Events, and can dismiss later
-        dialogs themselves; only these grants and anything asking for the admin
-        password stay human.
+        Confirm the system Tailscale daemon serves SSH as described in
+        [Tailscale SSH and Rex](README.md#tailscale-ssh-and-rex).
+        Enroll Rex separately and check `rex server status`. From the other Mac,
+        run `ssh -o BatchMode=yes -o IdentityAgent=none -o PubkeyAuthentication=no mac-mini-tailscale whoami`.
+        Verify replacement host keys against the authenticated tailnet map
+        before updating `nix-secrets/ssh/tailscale_known_hosts`.
+
+        Test screen access from the session that will use it. Tailscale SSH,
+        Apple Remote Login and the persistent Rex server can have different
+        macOS permissions. Run `osascript -e 'tell application "System Events" to get UI elements enabled'`
+        there. Check the requesting process in System Settings > Privacy & Security
+        for Automation (System Events), Accessibility and Screen Recording.
+        Grant Full Disk Access only for work that needs protected files.
+        Repeat the check from Rex if you also use Rex for screen control.
       '';
       verify = ''
         screencapture -x /tmp/manual-check.png && file /tmp/manual-check.png | grep -q PNG &&
