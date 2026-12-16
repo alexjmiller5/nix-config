@@ -35,10 +35,13 @@ rule’s `acceptEnv` for the optional agent marker. Avoid grants to root or the 
 Test each direction with `ssh -o BatchMode=yes -o IdentityAgent=none -o PubkeyAuthentication=no HOST whoami`.
 The laptop GUI address and its SSH address are different devices.
 
-Use the system Tailscale app on iOS. In Rex add each Mac as an SSH host
-using the SSH endpoint's full MagicDNS name and the macOS login. Compare
-the server fingerprint to the authenticated network map. Confirm the existing
-Default session opens before signing out of Rex's built-in Tailscale.
+Rex also serves each Mac through its own owner-only Tailscale node. The
+mini starts it through Home Manager. On the MacBook, enable built-in
+Tailscale in Rex. On each Mac, use `rex server tailscale login` when
+reenrollment is needed, then verify `rex server status`. On iOS, sign in
+to the same account in Rex under Settings > Tailscale. Reuse the saved
+hosts or scan each Mac's `rex server tailscale pair` code. The MacBook's
+SSH shortcut to the mini remains available independently.
 
 ## Native Herdr and phone access
 
