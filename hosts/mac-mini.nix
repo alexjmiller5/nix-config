@@ -62,6 +62,14 @@
   #   sudo tailscale up --auth-key=<oauth-minted key, tag:oauth-generated> --hostname=mac-mini
   services.tailscale.enable = true;
 
+  # Only tailnet port 22 changes hands. Screen Sharing remains available on the LAN.
+  # Initial enrollment runs after activation in scripts/bootstrap.sh.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if ${config.services.tailscale.package}/bin/tailscale status >/dev/null 2>&1; then
+      ${config.services.tailscale.package}/bin/tailscale set --ssh --accept-risk=lose-ssh
+    fi
+  '';
+
   # Wi-Fi is this box's only uplink and sometimes degrades to near-total
   # packet loss while staying associated; the watchdog power-cycles it
   # (modules/wifi-watchdog.nix). Mini only: on the laptop, captive portals

@@ -5,6 +5,13 @@ Hosts: `macbook-air` (daily driver, full profile) and `mac-mini` (headless
 server). The `nix` skill (wrapper → nix-mechanics + dev-env) carries the full
 routing table and workflow; this file is the in-repo map.
 
+## Remote access
+
+The laptop GUI owns ordinary Tailscale networking. The exported
+`darwinModules.tailscale-ssh` serves incoming SSH on an isolated userspace
+node with its own socket and state. Use `tailscale-ssh-node` for that node.
+The mini uses the system daemon. See README for enrollment and Rex.
+
 ## Layout
 
 * `flake.nix` — `mkHost { host, home }`; exports `homeModules.*` for external

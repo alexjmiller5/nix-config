@@ -21,7 +21,7 @@ The display, mouse, and accessibility keyboard are no longer needed - everything
 
 Finder → Go → **Connect to Server** (⌘K) → `vnc://Alexanders-Mac-mini.local` → log in. Full GUI control with the laptop's keyboard.
 
-No `ssh-copy-id` needed: the bootstrap (step 5) authenticates with the account password once, and the flake itself installs the SSH key - `home.nix` owns `authorized_keys`, key lives in 1Password ("Mac Mini SSH Key", Personal vault).
+Use the local account password for initial LAN access. Tailscale handles routine remote login.
 
 ### 4. GUI-only configuration (via Screen Sharing)
 
@@ -32,36 +32,24 @@ No `ssh-copy-id` needed: the bootstrap (step 5) authenticates with the account p
 ### 5. Bootstrap - one SSH command
 
 One idempotent script installs Determinate Nix, applies the flake (Homebrew
-itself via nix-homebrew, packages, dotfiles, `authorized_keys`, tailscaled,
+itself via nix-homebrew, packages, dotfiles, tailscaled,
 system settings), and joins the tailnet.
 
-Joining needs an auth key - the one irreducibly imperative bit, since Tailscale
-keys cap at 90 days. Mint it from the laptop using the OAuth client in
-1Password (items "Tailscale OAuth Client ID" / "Tailscale OAuth Client Secret",
-Personal vault); keys minted this way **must** carry `tag:oauth-generated`:
-
-```Shell
-TOKEN=$(curl -s https://api.tailscale.com/api/v2/oauth/token \
-  -d "client_id=$(op item get 'Tailscale OAuth Client ID' --fields credential --reveal)" \
-  -d "client_secret=$(op item get 'Tailscale OAuth Client Secret' --fields credential --reveal)" \
-  | jq -r .access_token)
-
-AUTHKEY=$(curl -s -X POST https://api.tailscale.com/api/v2/tailnet/-/keys \
-  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"capabilities":{"devices":{"create":{"reusable":false,"ephemeral":false,"preauthorized":true,"tags":["tag:oauth-generated"]}}},"expirySeconds":604800,"description":"mac-mini bootstrap"}' \
-  | jq -r .key)
-```
-
-Then the one command (first time it authenticates with the account password;
-afterwards the flake-installed key takes over). `-t` because the script sudo-prompts:
-
-```Shell
-ssh -t mac-mini-local "bash <(curl -fsSL https://raw.githubusercontent.com/alexjmiller5/nix-config/main/scripts/bootstrap.sh) $AUTHKEY"
-```
+Create a short-lived, single-use, preauthorized auth key for this mini
+in the tailnet admin console with `tag:oauth-generated` and `tag:mini-ssh`.
+Run the bootstrap over the LAN with an interactive password prompt.
+Read the key without shell history on the mini and pass it to the script.
 
 The tailnet hostname is pinned to `mac-mini` in the script, matching the
 `mac-mini-tailscale` entry in the laptop's `~/.ssh/config`. Joining survives
 reboots and rebuilds; it only recurs on a full machine rebuild.
+
+Tailscale SSH handles port 22 on the tailnet. Before enrollment, grant the
+intended client network access to port 22 and SSH access to the specific
+non-root login on the tagged mini. Use Screen Sharing for LAN recovery. On reenrollment, verify the device tag,
+client restrictions and the new SSH host key against Tailscale before
+updating known_hosts. Test with `ssh -o BatchMode=yes -o IdentityAgent=none
+-o PubkeyAuthentication=no mac-mini-tailscale whoami` from the laptop.
 
 The script also advertises the machine as an **exit node** (a runtime
 tailscaled preference, persisted across reboots - nix-darwin has no module

@@ -10,11 +10,12 @@
 # level (see home/dev-tools.nix + home/mac-mini.nix); this host adds the GUI
 # layer (casks, dock, Chrome policy) and the Apple build chain, and
 # lacks the mini's headless-server bits (never-sleep power, headless
-# tailscaled, callhistory backup). Home profile: home/macbook-air.nix.
+# system networking, callhistory backup). Home profile: home/macbook-air.nix.
 # Shared base (stateVersion, unfree predicate, /etc/nix-darwin, brew zap, …)
 # comes from modules/darwin-base.nix via mkHost.
 {
   imports = [
+    ../modules/tailscale-ssh.nix
     ../modules/notunes.nix
     ./macbook-air-chrome-policy.nix
   ];
@@ -49,8 +50,11 @@
   # accepted by the firewall's built-in-software rule (modules/macos-defaults.nix).
   services.openssh.enable = true;
 
-  # Tailscale runs via the GUI app (tailscale-app cask below), unlike the
-  # mini's headless tailscaled.
+  # The GUI handles outgoing traffic, including exit nodes.
+  services.tailscale-ssh = {
+    enable = true;
+    operator = username;
+  };
 
   # Screen Time backup ALSO on the laptop (mini keeps running its own): only a
   # macOS ≤26.2 machine can read the ScreenTimeAgent store, and its

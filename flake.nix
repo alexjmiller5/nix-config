@@ -303,6 +303,7 @@
 
       # Reusable nix-darwin modules, same audience.
       darwinModules = {
+        tailscale-ssh = ./modules/tailscale-ssh.nix;
         agent-chrome = ./modules/agent-chrome.nix;
         chatgpt-chrome = ./modules/chatgpt-chrome.nix;
         chrome-policy = ./modules/chrome-policy.nix;

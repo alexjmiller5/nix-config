@@ -16,6 +16,29 @@ flags are optional; `just switch-laptop` keeps its usual behavior.
 The flake also exports `homeModules.*` (zsh, git, alias categories) for
 consumption by other flakes — e.g. a work-machine config pinning this repo.
 
+## Tailscale SSH and Rex
+
+The laptop GUI owns system traffic, DNS and exit nodes. The independent
+`tailscale-ssh-node` command controls the incoming userspace daemon only.
+After a fresh switch, enroll it from the laptop account with
+`tailscale-ssh-node up --operator="$USER" --hostname=macbook-air-ssh --advertise-tags=tag:laptop-ssh --ssh --accept-dns=false --accept-routes=false`.
+Open the sign-in URL and confirm the correct tailnet and tag. For a replacement
+machine, revoke the old device, enroll again and verify the host key from the
+authenticated network map before trusting it. No device state belongs in Git.
+The daemon stores its node state under root-only /var/db/tailscale-ssh on the
+FileVault volume. Keep FileVault on.
+
+On the mini, keep the enrollment tag and add `tag:mini-ssh`. Grant the owner
+access to the normal login on both tags and allow the mini tag to reach
+the laptop tag for that login. Avoid grants to root or the bootstrap tag.
+Test each direction with `ssh -o BatchMode=yes -o IdentityAgent=none -o PubkeyAuthentication=no HOST whoami`.
+The laptop GUI address and its SSH address are different devices.
+
+Use the system Tailscale app on iOS. In Rex add each Mac as an SSH host
+using the SSH endpoint's full MagicDNS name and the macOS login. Compare
+the server fingerprint to the authenticated network map. Confirm the existing
+Default session opens before signing out of Rex's built-in Tailscale.
+
 ## Native Herdr and phone access
 
 The native Herdr iOS app connects directly to Herdr Core and shares its sessions
