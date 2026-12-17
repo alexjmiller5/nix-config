@@ -33,7 +33,7 @@ _rex_command_preexec() {
       fi
       rex-tab-title codex "$resume_id"
       ;;
-    claude|pi)
+    claude|pi|cc|cc-[0-9]*)
       _rex_last_shell_command=${words[1]:t}
       rex-tab-title agent
       ;;

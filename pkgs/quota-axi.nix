@@ -29,6 +29,11 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     substituteInPlace src/providers/codex.ts \
       --replace-fail '"-a", "untrusted"' '"-a", "never"'
+    # Pi's ChatGPT login answers before the Codex CLI's. A caller naming a
+    # CODEX_HOME asks about that login only, so Pi is skipped for it.
+    substituteInPlace src/providers/codex.ts \
+      --replace-fail 'piResolution = await dependencies.piCodexBroker.resolve();' \
+        'piResolution = process.env.CODEX_HOME ? { status: "missing" } : await dependencies.piCodexBroker.resolve();'
   '';
   nativeBuildInputs = [
     nodejs

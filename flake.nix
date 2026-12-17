@@ -253,6 +253,7 @@
                 inputs.agent-wake.homeManagerModules.default
                 inputs.hogs.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
+                inputs.agent-dispatch.homeModules.agent-accounts
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each
               # exported homeModule documents exactly what a consumer must pass.
@@ -352,6 +353,8 @@
         rex-server = ./home/rex-server.nix;
         rex-launcher = ./home/rex-launcher.nix;
         agent-config-links = ./home/agent-config-links.nix;
+        # needs agent-dispatch's homeModules.agent-accounts
+        agent-accounts = ./home/agent-accounts.nix;
         agent-wake = inputs.agent-wake.homeManagerModules.default;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;

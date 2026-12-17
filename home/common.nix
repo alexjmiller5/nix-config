@@ -31,6 +31,7 @@
     ./mcp.nix
     ./op-wrappers.nix
     ./agent-config-links.nix
+    ./agent-accounts.nix
     ./claude-plugins.nix
     ./codex.nix
     ./pi.nix

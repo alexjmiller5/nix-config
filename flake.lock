@@ -30,11 +30,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797446489,
-        "narHash": "sha256-5RkViyT3JChyBT5OebohdqUlNUb8CANOHf91HiFBATM=",
+        "lastModified": 1797550339,
+        "narHash": "sha256-gfelmvXzFbV1/Ip4t/vopnVV7Xh8J3/SNiSbLnLunvk=",
         "owner": "alexjmiller5",
         "repo": "agent-dispatch",
-        "rev": "69cb6c8ecb8ba5ee8a1b7a3d6976ea3cea6c8ef3",
+        "rev": "4e8d98ed300055a40d1c0655cfaca9f5608c924b",
         "type": "github"
       },
       "original": {
