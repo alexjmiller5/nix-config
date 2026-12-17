@@ -42,7 +42,10 @@
     # Weekly iMessage sticker sync into Documents (nix-darwin module).
     sticker-sync.url = "github:alexjmiller5/sticker-sync";
     # Daily social-profile scraping into Soma on the mini (nix-darwin module).
-    people-sync.url = "github:alexjmiller5/people-sync";
+    people-sync = {
+      url = "github:alexjmiller5/people-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # age-encrypted secrets, decrypted at activation via the host SSH key.
     # darwin + home-manager follows: without them agenix pins its own copies
     # (they showed up in flake.lock as darwin / home-manager_2).

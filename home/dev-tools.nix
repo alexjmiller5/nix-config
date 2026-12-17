@@ -24,7 +24,6 @@
     pkgs.xcbeautify
     pkgs.exiftool
     pkgs.ffmpeg
-    pkgs.oci-cli
     pkgs.pnpm
     pkgs.yt-dlp
     # Cherri compiler for the ios-shortcuts project (flake input; not in nixpkgs).
