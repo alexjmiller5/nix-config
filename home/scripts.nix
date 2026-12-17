@@ -16,6 +16,12 @@ in
       '';
     })
 
+    # What fills the disk, with a removable/keep verdict per item. Read-only.
+    (script "hogs" {
+      text = ''
+        exec ${pkgs.python3}/bin/python3 ${../scripts/hogs.py} "$@"
+      '';
+    })
 
     # Copy an absolute path (or cwd) to the clipboard.
     (script "crpath" {
