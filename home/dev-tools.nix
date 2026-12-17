@@ -26,7 +26,6 @@
     pkgs.ffmpeg
     pkgs.oci-cli
     pkgs.pnpm
-    pkgs.terraform # unfree (BSL) — allowed in each host's predicate
     pkgs.yt-dlp
     # Cherri compiler for the ios-shortcuts project (flake input; not in nixpkgs).
     cherri.packages.${pkgs.stdenv.hostPlatform.system}.default

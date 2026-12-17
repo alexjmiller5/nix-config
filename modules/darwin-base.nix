@@ -12,15 +12,14 @@
   system.primaryUser = username;
   nixpkgs.hostPlatform = "aarch64-darwin";
 
-  # 1password-cli: op (home/ai-agent.nix). terraform: BSL, shared dev
-  # toolbox. vscode-extension- prefix: licensed/platform-specific extensions
+  # 1password-cli: op (home/ai-agent.nix).
+  # vscode-extension- prefix: licensed/platform-specific extensions
   # from pkgs.vscode-extensions (laptop's home/vscode.nix; a no-op on hosts
   # that don't import it).
   nixpkgs.config.allowUnfreePredicate =
     pkg:
     builtins.elem (lib.getName pkg) [
       "1password-cli"
-      "terraform"
     ]
     || lib.hasPrefix "vscode-extension-" (lib.getName pkg);
 
