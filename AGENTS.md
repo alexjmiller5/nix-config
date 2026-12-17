@@ -253,7 +253,8 @@ The mini uses the system daemon. See README for enrollment and Rex.
   SSH failures propagate without local fallback; test: `tests/user-copy.py`),
   `scripts.nix` (standalone commands as writeShellApplication — shell-state
   functions and command shadows stay in `zsh/functions.zsh`; `hogs` is the
-  read-only disk report, its path rules live in `scripts/hogs.py`, test
+  disk report and `hogs clean [safe|ask|--pick]` deletes a section after one
+  question; path rules live in `scripts/hogs.py`, test
   `tests/hogs.py`),
   per-host `macbook-air.nix` / `mac-mini.nix`. The mini alone imports
   Shared Album Reminders; it stays disabled until its Soma task integration

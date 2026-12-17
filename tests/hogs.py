@@ -1,6 +1,10 @@
 import importlib.util
+import os
 from pathlib import Path
+import plistlib
+import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "hogs.py"
 spec = importlib.util.spec_from_file_location("hogs", SCRIPT)
@@ -48,6 +52,117 @@ class Hogs(unittest.TestCase):
         self.assertEqual(hogs.busy("/nix/store/x/bin/nix-store --gc\n/bin/nix store gc\nvim restic-notes\n"
                                    "npm exec server\nbun run watch\n/x/uv sync\n"),
                          ["nix", "nix-store", "uv"])
+
+    def test_every_command_and_idle_rule_exists(self):
+        known = {pattern for _, pattern, _ in hogs.RULES}
+        self.assertLessEqual(set(hogs.COMMANDS) | set(hogs.NEEDS_IDLE), known)
+
+
+class Clean(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = os.path.realpath(tmp.name)
+        self.rules = hogs.compile_rules(self.home, self.home + "/user")
+
+    def put(self, name):
+        path = Path(self.home, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x")
+        return path
+
+    def item(self, name, verdict="ASK"):
+        path = f"{self.home}/{name}"
+        return {"path": path, "bytes": 10**9, "verdict": verdict, "note": "", "rule": hogs.classify(path, self.rules)[2]}
+
+    def clean(self, items, verdict="ASK", pick=False, yes=False, answer="", ps="", opened=("/x",), jobs=()):
+        # Every path handed to clean() must be in the fixture, never in the real home.
+        for item in items:
+            self.assertTrue(item["path"].startswith(self.home + "/"))
+        with patch.object(hogs, "compile_rules", return_value=self.rules), \
+                patch.object(hogs, "processes", return_value=ps), \
+                patch.object(hogs, "open_paths", return_value=set(opened)), \
+                patch.object(hogs, "job_paths", return_value=set(jobs)), \
+                patch.object(hogs.sys.stdin, "isatty", return_value=True, create=True), \
+                patch("builtins.input", return_value=answer), patch("builtins.print"):
+            return hogs.clean({"items": items}, verdict, pick, yes)
+
+    def test_ask_deletes_all_ask_items_and_nothing_else(self):
+        a, b, safe = self.put(".cache/a/f"), self.put(".local/state/b/f"), self.put(".cargo/registry/f")
+        items = [self.item(".cache/a"), self.item(".local/state/b"), self.item(".cargo/registry", "SAFE")]
+        self.assertEqual(self.clean(items, answer="y"), 0)
+        self.assertFalse(a.parent.exists() or b.parent.exists())
+        self.assertTrue(safe.exists())
+
+    def test_anything_but_yes_deletes_nothing(self):
+        a = self.put(".cache/a/f")
+        for answer in ("", "n", "1"):
+            self.clean([self.item(".cache/a")], answer=answer)
+            self.assertTrue(a.exists())
+
+    def test_nested_keep_and_job_paths_survive(self):
+        keep = self.put(".local/state/people-sync/comm/comm.sqlite")
+        old = self.put(".local/state/people-sync/review/f")
+        job = self.put(".local/state/people-sync/job/log")
+        self.clean([self.item(".local/state/people-sync")], yes=True, jobs=[str(job.parent)])
+        self.assertTrue(keep.exists() and job.exists())
+        self.assertFalse(old.parent.exists())
+
+    def test_pick_leaves_unchosen_children_of_a_chosen_folder(self):
+        big, small = self.put(".local/state/agent-scratch/big/f"), self.put(".local/state/agent-scratch/small/f")
+        items = [self.item(".local/state/agent-scratch/big"), self.item(".local/state/agent-scratch")]
+        self.clean(items, pick=True, answer="2")
+        self.assertTrue(big.exists())
+        self.assertFalse(small.exists())
+        self.clean(items, pick=True, answer="1 9")
+        self.assertTrue(big.exists())
+
+    def test_in_use_items_are_skipped(self):
+        sid = "01a27360-30cc-7803-8b50-da82dd9e0b5a"
+        opened, live = self.put(".cache/a/f"), self.put(f".local/state/agent-scratch/{sid}/f")
+        self.clean([self.item(".cache/a"), self.item(f".local/state/agent-scratch/{sid}")],
+                   yes=True, opened=[str(opened)], ps=f"codex resume {sid}")
+        self.assertTrue(opened.exists() and live.exists())
+
+    def test_shared_folder_loses_only_idle_children(self):
+        sid = "01a27360-30cc-7803-8b50-da82dd9e0b5a"
+        opened, live, idle = (self.put(f".local/state/agent-scratch/{n}/f") for n in ("open", sid, "idle"))
+        self.clean([self.item(".local/state/agent-scratch")], yes=True, opened=[str(opened)], ps=f"codex resume {sid}")
+        self.assertTrue(opened.exists() and live.exists())
+        self.assertFalse(idle.exists())
+
+    def test_broad_job_path_does_not_block_and_exact_one_does(self):
+        a = self.put(".cache/a/f")
+        self.clean([self.item(".cache/a")], yes=True, jobs=[self.item(".cache/a")["path"]])
+        self.assertTrue(a.exists())
+        self.clean([self.item(".cache/a")], yes=True, jobs=[self.home + "/.cache"])
+        self.assertFalse(a.exists())
+
+    def test_backup_cache_waits_for_the_backup(self):
+        cache = self.put(".local/state/session-recovery/restic-cache/f")
+        item = self.item(".local/state/session-recovery/restic-cache", "SAFE")
+        self.clean([item], "SAFE", yes=True, ps="/nix/store/x/bin/restic backup")
+        self.assertTrue(cache.exists())
+        self.clean([item], "SAFE", yes=True)
+        self.assertFalse(cache.exists())
+        self.assertTrue(cache.parent.exists())
+
+    def test_symlinks_are_removed_not_followed(self):
+        outside = self.put("precious/f")
+        self.put(".cache/a/f")
+        os.symlink(outside.parent, f"{self.home}/.cache/a/link")
+        # A protected neighbor forces the item-by-item path, which must not follow links either.
+        self.clean([self.item(".cache/a")], yes=True, jobs=[f"{self.home}/.cache/a/f", f"{outside.parent}x"])
+        self.assertTrue(outside.exists())
+        self.assertFalse(os.path.lexists(f"{self.home}/.cache/a/link"))
+        os.symlink(outside.parent, f"{self.home}/.cache/a/link")
+        self.clean([self.item(".cache/a")], yes=True)
+        self.assertTrue(outside.exists())
+
+    def test_job_paths_include_shell_commands(self):
+        with open(f"{self.home}/j.plist", "wb") as handle:
+            plistlib.dump({"ProgramArguments": ["/bin/sh", "-c", "cd /a/b && run"], "StandardOutPath": "/c d/log"}, handle)
+        self.assertLessEqual({"/a/b", "/c d/log"}, hogs.job_paths(self.home))
 
 
 if __name__ == "__main__":
