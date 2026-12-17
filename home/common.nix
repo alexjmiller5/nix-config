@@ -38,6 +38,7 @@
     ./machine-vault-git.nix
     ./people-sync-operator.nix
     ./scratch-sweeper.nix
+    ./hogs.nix
     ./automatic-updates.nix
   ];
 

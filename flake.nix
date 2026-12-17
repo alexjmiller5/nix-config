@@ -25,6 +25,10 @@
       url = "github:alexjmiller5/verdict/0e33d854845cdae71d1c85929e164125230a2a74";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hogs = {
+      url = "github:alexjmiller5/hogs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     agent-wake = {
       url = "github:alexjmiller5/agent-wake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -244,6 +248,7 @@
                 inputs.ota-install.homeModules.default
                 inputs.verdict.homeModules.default
                 inputs.agent-wake.homeManagerModules.default
+                inputs.hogs.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each

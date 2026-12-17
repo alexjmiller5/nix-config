@@ -324,6 +324,26 @@
         "type": "github"
       }
     },
+    "hogs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797537738,
+        "narHash": "sha256-KtP2Xlkzn6Ad6/f/M9F3UIomsHQxyVxwcwo9eQD1lWY=",
+        "owner": "alexjmiller5",
+        "repo": "hogs",
+        "rev": "7cc8f725bd2391b49169063379570cbb8512c26f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "hogs",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -1093,6 +1113,7 @@
         "cochlea": "cochlea",
         "findmy-cli": "findmy-cli",
         "flighty-sync": "flighty-sync",
+        "hogs": "hogs",
         "home-manager": "home-manager",
         "iris": "iris",
         "mcp-nixos": "mcp-nixos",

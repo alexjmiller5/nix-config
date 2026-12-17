@@ -251,11 +251,10 @@ The mini uses the system daemon. See README for enrollment and Rex.
   and writes to the configured local or SSH clipboard; both hosts enable it,
   with the mini targeting the laptop and the laptop using its own clipboard;
   SSH failures propagate without local fallback; test: `tests/user-copy.py`),
+  `hogs.nix` (folder rules for the `hogs` disk CLI; the tool itself is the
+  `hogs` flake input),
   `scripts.nix` (standalone commands as writeShellApplication — shell-state
-  functions and command shadows stay in `zsh/functions.zsh`; `hogs` is the
-  disk report and `hogs clean [safe|ask|--pick]` deletes a section after one
-  question; path rules live in `scripts/hogs.py`, test
-  `tests/hogs.py`),
+  functions and command shadows stay in `zsh/functions.zsh`),
   per-host `macbook-air.nix` / `mac-mini.nix`. The mini alone imports
   Shared Album Reminders; it stays disabled until its Soma task integration
   and launch-context access are ready. Page Archiver is enabled only on the
