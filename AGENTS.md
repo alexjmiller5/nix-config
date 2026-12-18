@@ -14,8 +14,8 @@ The mini uses the system daemon. See README for enrollment and Rex.
 
 ## Layout
 
-* `flake.nix` — `mkHost { host, home }`; exports `homeModules.*` for external
-  flakes (planned work-laptop config pins this repo); `formatter` = nixfmt-tree
+* `flake.nix` — `mkHost { host, home }`; exports `homeModules.*` and
+  `darwinModules.*` for external flakes; `formatter` = nixfmt-tree
   (`just fmt`)
 * `common.nix` enables the Agent Wake flake module on both Macs and supplies
   local integration settings. The Agent Wake repository ships the CLI, login
@@ -93,7 +93,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   `claude-plugins.nix` (Claude Code plugins as pinned flake inputs, linked
   into the agent-config skills dir and loaded in place via `@skills-dir`:
   `claude plugin install` is imperative and `enabledPlugins` never fetches
-  anything, so a restored machine got none; git-ignored on the agent-config
+  anything, so a restored machine would get none; git-ignored on the agent-config
   side),
   `pi.nix` (Pi CLI via its upstream flake, Calm, web access, Codex fast mode
   and Rosé Pine Moon; writable settings and the hook adapter come from
@@ -123,14 +123,15 @@ The mini uses the system daemon. See README for enrollment and Rex.
   Nix-provided uv to launch its own locked mitmproxy runtime on demand),
   `dev-tools.nix` (portable dev toolbox + memo wrapper, shared by BOTH
   hosts — laptop-only tooling stays in `macbook-air.nix`),
-  `agents.nix` (launchd: companion-repo sync (agent-config + agent-config-public), weekly updates, login items;
-  both hosts' repo-sync jobs set `AGENT_SHELL=repo-sync` so the gh wrapper
-  uses the independently enrolled AI Agent token without shell startup; the
-  sync repairs mangled SKILL.md frontmatter before staging, since that damage
-  silently disables a skill and has twice ridden a snapshot into history),
+  `agents.nix` (laptop launchd: companion-repo sync (agent-config +
+  agent-config-public), monthly simulator prune, login items; the laptop sync
+  and the mini's pull-only `agent-config-pull` job in `mac-mini.nix` set
+  `AGENT_SHELL=repo-sync` so the gh wrapper uses the independently enrolled
+  AI Agent token without shell startup; the sync repairs mangled SKILL.md
+  frontmatter before staging, since that damage silently disables a skill),
   `ai-agent.nix` (node for hooks, `op` on PATH and `agent-env.nix` for
   independently enrolled operator credentials. The existing 0600
-  `~/.local/state/op/agent-sa-token` interface serves agent shells, agent SSH
+  `~/.local/state/op/agent-sa-token` interface serves agent shells
   and Connect without a login Keychain. Enrollment/rotation belongs to the
   AI Agent credential owner, using native user authentication and its
   authoritative record, separate from Nix bootstrap; see both host manuals.
@@ -142,7 +143,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   the complete signed upstream package from `pkgs/codex-native.nix` in the Nix
   store; the cask remains available for existing sessions that use its paths.
   Update the pinned native package when upgrading the installed Codex version),
-  `macos/{finder,menu-bar,duti,nightlight,spotlight-raycast,chrome-extension-storage,chrome-remote-debugging,audio-volume,notification-prefs,screensaver}.nix`
+  `macos/{finder,menu-bar,duti,nightlight,spotlight-raycast,chrome-remote-debugging,audio-volume,notification-prefs,screensaver}.nix`
   (activation-script defaults by concern, each exported via `homeModules`;
   the mini disables Messages, FaceTime and Phone notifications;
   its `call-relay-off` manual step disables nearby-iPhone cellular calls in
@@ -174,7 +175,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   `macos-window-management` module declares native Control-arrow navigation
   on the laptop. The headless mini does not import desktop interaction settings.
   `macos.finder.desktop.enable` adds desktop-specific preferences and large
-  list icons; enabled on both Macs. Defaults
+  list icons; `home/common.nix` enables it on both Macs. Defaults
   use `mkDefault` so other flakes can override individual values. Sidebar
   selections and iCloud enrollment remain native user state. Activation does
   not restart Finder or change per-folder `.DS_Store` settings,
@@ -200,6 +201,8 @@ The mini uses the system daemon. See README for enrollment and Rex.
   (opt-in Chrome Web Store install and native messaging manifests for the
   ChatGPT desktop app, enabled on the mini for Computer Use),
   `notunes.nix` (laptop-only import),
+  `dock-apps.nix` (the Dock list both hosts import; common apps keep the same
+  order, and the laptop adds Rex among its own pins),
   `xcode-agent.nix` (Xcode build host setup, headless MCP grants and Apple's
   bundled WWDR public intermediates in the System keychain; private signing
   material belongs to disposable build keychains, not Nix activation),
@@ -304,8 +307,7 @@ listener in this configuration. Test both profiles with
   both (→ a shared module: `dev-tools`, `cli-tools`, `ai-agent`, ...), or on
   one only, and why? State the answer when making the change, and when it
   isn't obvious, ASK Alex before committing. Never let a capability land on
-  one machine just because that's where it was developed — that's how the
-  configs drifted apart before.
+  one machine just because that's where it was developed.
 
 * **File-management modes, chosen per file**: native HM module
   (`programs.*` — check it exists via mcp-nixos before falling back; zsh,

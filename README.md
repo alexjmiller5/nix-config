@@ -2,10 +2,10 @@
 
 Declarative macOS machine configs via [nix-darwin](https://github.com/nix-darwin/nix-darwin) + [home-manager](https://github.com/nix-community/home-manager).
 
-| Host          | Config                                                                                | Status                      |
-| ------------- | ------------------------------------------------------------------------------------- | --------------------------- |
-| `mac-mini`    | `hosts/mac-mini.nix` (system) + `home/mac-mini.nix` (user)                            | active                      |
-| `macbook-air` | `hosts/macbook-air.nix` + `home/macbook-air.nix` (full shell/dotfiles/agents profile) | **active since 2026-07-28** |
+| Host          | Config                                                                         |
+| ------------- | ------------------------------------------------------------------------------ |
+| `mac-mini`    | `hosts/mac-mini.nix` (system) + `home/mac-mini.nix` (user); headless server    |
+| `macbook-air` | `hosts/macbook-air.nix` (system) + `home/macbook-air.nix` (user); daily driver |
 
 Day-to-day: edit config, then `just switch-laptop` (on the laptop), `just deploy` (mini, from the laptop), or `just switch` (on the mini). `just check` validates the flake.
 
@@ -58,8 +58,8 @@ machine, `manual-check` reports which verifiable steps are still owed.
 ### Finder preferences
 
 `homeModules.macos-finder` exports the Finder defaults as a standalone
-home-manager module. Both hosts use its baseline; the laptop enables
-`macos.finder.desktop.enable = true` for its desktop preferences and 32px
+home-manager module. Both hosts use its baseline and enable
+`macos.finder.desktop.enable = true` for desktop preferences and 32px
 list icons. Values use `mkDefault` and can be overridden by consuming flakes.
 Sidebar selections and iCloud setup are documented in the laptop manual.
 
@@ -77,21 +77,6 @@ returns to the normal tier. No terminal-title extension is installed.
 Provider sign-in is native user state; see the generated machine manual.
 App-bundled Codex/Claude tools and plugins are specific to those hosts;
 portable skills and their installed CLI/browser tools remain available.
-
-## Automatic updates
-
-Both Macs start Homebrew updates at 10:15, restarting only running services
-whose package version changed. Nix updates check at 10:30 on the laptop and
-12:30 on the mini and run when the last success is at least a week old. They use
-an isolated clone, build the target system, commit and push the lockfile,
-then activate. Failed builds or pushes stop activation. Each job can retry
-four and eight hours after its first attempt. A network outage only alerts
-after a day, with at most one notification per job per day. Work in progress
-in the normal checkout is preserved.
-
-Inspect `~/Library/Logs/package-updates.log` and `system-updates.log`, or
-`launchctl print gui/$(id -u)/local.system-updates`. Package versions pinned
-inside custom `.nix` derivations still require explicit version changes.
 
 ### Optional Kimi (NanoGPT) Pi agent on macOS
 
@@ -114,3 +99,18 @@ sensitive actions. Use the provider's own spending limits. The ordinary `pi`
 command keeps its existing behavior.
 
 Run `python3 -B tests/nanogpt.py` for offline tests.
+
+## Automatic updates
+
+Both Macs start Homebrew updates at 10:15, restarting only running services
+whose package version changed. Nix updates check at 10:30 on the laptop and
+12:30 on the mini and run when the last success is at least a week old. They use
+an isolated clone, build the target system, commit and push the lockfile,
+then activate. Failed builds or pushes stop activation. Each job can retry
+four and eight hours after its first attempt. A network outage only alerts
+after a day, with at most one notification per job per day. Work in progress
+in the normal checkout is preserved.
+
+Inspect `~/Library/Logs/package-updates.log` and `system-updates.log`, or
+`launchctl print gui/$(id -u)/local.system-updates`. Package versions pinned
+inside custom `.nix` derivations still require explicit version changes.
