@@ -356,11 +356,11 @@
         "tooling": "tooling"
       },
       "locked": {
-        "lastModified": 1797553757,
-        "narHash": "sha256-nrTjWiC16W2pS1gRzbeHD21zrYVmbd7Nqyn+Mw/+Oa4=",
+        "lastModified": 1797565221,
+        "narHash": "sha256-PsYrA0h6JbQ6Mqk7ms9c6fgNaOz+c5Sro2JmR76UK7s=",
         "owner": "alexjmiller5",
         "repo": "iris",
-        "rev": "ea32345bb8f0a0736e8fc73d004e04510cc31578",
+        "rev": "d258e28fc02846c408b079af374817656a8a7aa4",
         "type": "github"
       },
       "original": {
