@@ -113,7 +113,7 @@ in
         hooks = [
           {
             type = "command";
-            command = "${hooksDir}/rex-session-start.sh codex";
+            command = "agent-wake-rex-session-start codex";
             timeout = 5;
           }
         ];

@@ -41,6 +41,8 @@ in
               source = config.xdg.configFile."mcp/mcp.json".source;
             };
         "${cfg.configDir}/extensions/agent-config.ts".source = link "${agentConfig}/pi/agent-config.ts";
+        "${cfg.configDir}/extensions/agent-wake.ts".source =
+          "${config.services.agent-wake.package}/share/agent-wake/pi/agent-wake.ts";
         "${cfg.configDir}/extensions/calm".source = "${pi-calm}/home/.pi/agent/extensions/calm";
         "${cfg.configDir}/extensions/web-access".source = web;
         "${cfg.configDir}/extensions/codex-fast-mode.ts".source =

@@ -66,7 +66,6 @@ check:
     bash tests/wait-for-remote.sh
     bash tests/agent-config-sync.sh
     bash tests/log-rotate.sh
-    python3 tests/rex-tab-title.py
     python3 tests/rex-startup.py
     bash tests/wifi-watchdog.sh
     python3 tests/nix-gc.py

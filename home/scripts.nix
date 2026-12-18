@@ -10,12 +10,6 @@ let
 in
 {
   home.packages = [
-    (script "rex-tab-title" {
-      text = ''
-        exec ${pkgs.python3}/bin/python3 ${../scripts/rex-tab-title.py} "$@"
-      '';
-    })
-
     # Copy an absolute path (or cwd) to the clipboard.
     (script "crpath" {
       text = ''
