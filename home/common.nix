@@ -50,7 +50,14 @@
   services.scratch-sweeper.enable = true;
   services.automatic-updates.enable = true;
 
-  opAuth.vaultId = "4eeyrkqibibn7k4j6rz2fbzvxm";
+  # The operator vault and the items its CLI wrappers read, by stable ID.
+  opAuth = {
+    vaultId = "4eeyrkqibibn7k4j6rz2fbzvxm";
+    items = {
+      spotify-player = "et2pkys6ffiobdbjshnz3xenpy";
+      spotify-oauth-client = "2gtd2wehp4iqhzhcswyvjiwlvu";
+    };
+  };
 
   # Soma supplies the installed background runner and its CLI toggle.
   # Interactive agent auth remains separate; background credentials are

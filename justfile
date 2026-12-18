@@ -60,6 +60,7 @@ check:
     bash tests/op-connect-startup.sh
     bash tests/posthog-auth.sh
     bash tests/gog-access-token.sh
+    bash tests/spotify-player.sh
     bash tests/claude-memory.sh
     bash tests/wait-for-remote.sh
     python3 tests/rex-tab-title.py

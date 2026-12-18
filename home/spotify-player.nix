@@ -7,7 +7,7 @@
 # Option docs: https://github.com/aome510/spotify-player/blob/master/docs/config.md
 #
 # Built from upstream master (nixpkgs' release lacks the custom-client
-# fallback): the Web API uses Alex's own dev app ("AI Agent Spotify OAuth
+# fallback): the Web API uses the owner's own dev app ("AI Agent Spotify OAuth
 # Client" item, redirect URI http://127.0.0.1:8989/login registered in the
 # Spotify developer dashboard), passed as `-o client_id=`; requests that app
 # can't serve (4xx, or the ncspot_only_get_endpoints list) fall back to the
@@ -27,16 +27,16 @@
 # hands them to the binary via a per-invocation mktemp cache folder (-C)
 # removed on exit - nothing credential-shaped persists, every machine is
 # authed the moment the item is - and writes back whatever the run changed
-# (a token refresh, a login), so `spotify_player authenticate` / a TUI login
-# through the wrapper IS the bootstrap. The persistent cache dir bought
-# nothing here (cover_img_length = 0, audio_cache = false). Caller-set
-# -C/--cache-folder bypasses the round-trip.
+# (a token refresh, a login) as an item template on stdin, never argv, so
+# `spotify_player authenticate` / a TUI login through the wrapper IS the
+# bootstrap. Body in spotify-player.sh, test in tests/spotify-player.sh; the
+# item ids come from opAuth.items.spotify-player (field `credential`, field
+# `token`) and opAuth.items.spotify-oauth-client (field `client_id`). The
+# persistent cache dir bought nothing here (cover_img_length = 0,
+# audio_cache = false). Caller-set -C/--cache-folder bypasses the round-trip.
 # ponytail: -d (daemon) forks and would lose the tmp cache when the parent
 # exits; no daemon is declared today - give it a persistent -C if one ever is.
 let
-  vault = "4eeyrkqibibn7k4j6rz2fbzvxm"; # AI Agent
-  item = "et2pkys6ffiobdbjshnz3xenpy"; # AI Agent Spotify Player Credentials
-  clientItem = "2gtd2wehp4iqhzhcswyvjiwlvu"; # AI Agent Spotify OAuth Client
   spotify-player = pkgs.spotify-player.overrideAttrs (
     old:
     let
@@ -59,7 +59,7 @@ let
   wrapped = pkgs.writeShellApplication {
     name = "spotify_player";
     runtimeInputs = [
-      config.opConnect.cliPackage
+      config.opAuth.package
       pkgs.jq
       pkgs.coreutils
     ];
@@ -71,50 +71,11 @@ let
       done
       ${builtins.readFile ./agent-detect.sh}
       ${builtins.readFile ./agent-op-env.sh}
-      cache="$(mktemp -d "''${TMPDIR:-/tmp}/spotify-player-XXXXXX")"
-      trap 'rm -rf "$cache"' EXIT
-      creds="$cache/credentials.json"
-      cid=""
-      if op_has_auth; then
-        item="$(op item get ${item} --vault ${vault} --format json)"
-        cid="$(op read 'op://${vault}/${clientItem}/client_id')"
-        jq -r '[.fields[] | select(.label == "credential")][0].value // empty' <<<"$item" > "$creds"
-        tokens="$(jq -r '[.fields[] | select(.label == "token")][0].value // empty' <<<"$item")"
-        if jq -e 'type == "object" and (to_entries | all(.value | type == "string"))' <<<"$tokens" >/dev/null 2>&1; then
-          for f in $(jq -r 'keys[]' <<<"$tokens"); do
-            case "$f" in *_token.json) jq -r --arg k "$f" '.[$k]' <<<"$tokens" > "$cache/$f" ;; esac
-          done
-        fi
-      fi
-      # Placeholder (CHANGEME) or unreadable → start without that file; the
-      # binary then errors (CLI) or logs in interactively (TUI/authenticate)
-      # and we write back whatever it minted.
-      grep -q auth_data "$creds" 2>/dev/null || rm -f "$creds"
-      state() {
-        (cd "$cache" && for f in credentials.json *_token.json; do
-          if [ -f "$f" ]; then printf '%s\n' "$f"; cat "$f"; fi
-        done 2>/dev/null) | sha256sum | cut -d' ' -f1
-      }
-      before="$(state)"
-      opts=()
-      if [ -n "$cid" ]; then opts+=(-o "client_id=$cid"); fi
-      set +e
-      ${spotify-player}/bin/spotify_player -C "$cache" "''${opts[@]}" "$@"
-      rc=$?
-      set -e
-      if [ "$(state)" != "$before" ]; then
-        edits=()
-        if [ -s "$creds" ]; then edits+=("credential[concealed]=$(cat "$creds")"); fi
-        map='{}'
-        for f in "$cache"/*_token.json; do
-          if [ -s "$f" ]; then map="$(jq --arg k "$(basename "$f")" --rawfile v "$f" '.[$k] = $v' <<<"$map")"; fi
-        done
-        if [ "$map" != '{}' ]; then edits+=("token[concealed]=$map"); fi
-        if [ "''${#edits[@]}" -gt 0 ] && ! op item edit ${item} --vault ${vault} "''${edits[@]}" >/dev/null 2>&1; then
-          echo "spotify_player wrapper: WARNING - credentials changed but could not be written back to 1Password (op unauthenticated or rate-limited?); the change is lost with this run's cache" >&2
-        fi
-      fi
-      exit "$rc"
+      spotify_player_bin=${spotify-player}/bin/spotify_player
+      op_vault_id=${config.opAuth.vaultId}
+      spotify_item_id=${config.opAuth.items.spotify-player}
+      spotify_client_item_id=${config.opAuth.items.spotify-oauth-client}
+      ${builtins.readFile ./spotify-player.sh}
     '';
   };
 in

@@ -26,6 +26,14 @@ in
       default = "";
       description = "Operator SA vault ID; explicit requests for other vaults use user authentication.";
     };
+    items = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        github = "<item-id>";
+      };
+      description = "Item IDs in the operator vault, keyed by the consumer that reads them. Each wrapper module names the keys it needs; the owner's config supplies the values.";
+    };
     serviceAccountTokenFile = lib.mkOption {
       type = lib.types.str;
       default = "${config.xdg.stateHome}/op/agent-sa-token";
