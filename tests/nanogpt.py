@@ -1,4 +1,5 @@
 """Offline tests. Use only ephemeral credentials; no real network or key."""
+
 import importlib.util
 import io
 import json
@@ -7,7 +8,9 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location("nanogpt", Path(__file__).resolve().parents[1] / "scripts/nanogpt.py")
+spec = importlib.util.spec_from_file_location(
+    "nanogpt", Path(__file__).resolve().parents[1] / "scripts/nanogpt.py"
+)
 k = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(k)
 
@@ -27,32 +30,56 @@ class FakeResp:
 
 
 def http_error(code, obj):
-    return urllib.error.HTTPError("https://nano-gpt.com", code, "err", {}, io.BytesIO(json.dumps(obj).encode()))
+    return urllib.error.HTTPError(
+        "https://nano-gpt.com", code, "err", {}, io.BytesIO(json.dumps(obj).encode())
+    )
 
 
 class Tests(unittest.TestCase):
     def test_device_poll_approved(self):
         key = "sk-nano-" + "x" * 32
-        seq = [FakeResp({"status": "authorization_pending"}), FakeResp({"status": "approved", "key": key})]
-        with patch.object(k.time, "sleep"), patch.object(k.urllib.request, "urlopen", side_effect=seq):
+        seq = [
+            FakeResp({"status": "authorization_pending"}),
+            FakeResp({"status": "approved", "key": key}),
+        ]
+        with (
+            patch.object(k.time, "sleep"),
+            patch.object(k.urllib.request, "urlopen", side_effect=seq),
+        ):
             self.assertEqual(k.device_poll("dev", 1, 600), key)
 
     def test_device_poll_expired(self):
-        with patch.object(k.time, "sleep"), patch.object(k.urllib.request, "urlopen", side_effect=http_error(410, {"status": "expired"})):
+        with (
+            patch.object(k.time, "sleep"),
+            patch.object(
+                k.urllib.request, "urlopen", side_effect=http_error(410, {"status": "expired"})
+            ),
+        ):
             with self.assertRaises(RuntimeError):
                 k.device_poll("dev", 1, 600)
 
     def test_device_poll_timeout(self):
-        with patch.object(k.time, "sleep"), patch.object(k.time, "monotonic", side_effect=[0, 10 ** 6]), \
-             patch.object(k.urllib.request, "urlopen", return_value=FakeResp({"status": "authorization_pending"})):
+        with (
+            patch.object(k.time, "sleep"),
+            patch.object(k.time, "monotonic", side_effect=[0, 10**6]),
+            patch.object(
+                k.urllib.request,
+                "urlopen",
+                return_value=FakeResp({"status": "authorization_pending"}),
+            ),
+        ):
             with self.assertRaises(RuntimeError):
                 k.device_poll("dev", 1, 600)
 
     def test_login_saves_and_verifies(self):
         saved = {}
-        info = {"device_code": "dev", "user_code": "ABCD",
-                "verification_uri_complete": "https://nano-gpt.com/cli-login/verify?code=ABCD",
-                "interval": 1, "expires_in": 600}
+        info = {
+            "device_code": "dev",
+            "user_code": "ABCD",
+            "verification_uri_complete": "https://nano-gpt.com/cli-login/verify?code=ABCD",
+            "interval": 1,
+            "expires_in": 600,
+        }
         key = "sk-nano-" + "y" * 32
 
         def fake_keychain(action, value=None):
@@ -61,14 +88,19 @@ class Tests(unittest.TestCase):
                 return True
             return saved.get("v")
 
-        with patch.object(k, "device_start", return_value=info), \
-             patch.object(k, "device_poll", return_value=key), \
-             patch.object(k, "keychain", side_effect=fake_keychain):
+        with (
+            patch.object(k, "device_start", return_value=info),
+            patch.object(k, "device_poll", return_value=key),
+            patch.object(k, "keychain", side_effect=fake_keychain),
+        ):
             k.login()
         self.assertEqual(saved["v"], key)
 
     def test_print_key_missing_exits(self):
-        with patch.object(k, "keychain", return_value=None), patch.object(k.sys, "argv", ["nanogpt", "print-key"]):
+        with (
+            patch.object(k, "keychain", return_value=None),
+            patch.object(k.sys, "argv", ["nanogpt", "print-key"]),
+        ):
             with self.assertRaises(SystemExit) as cm:
                 k.main()
         self.assertIn("nanogpt login", str(cm.exception))
@@ -76,8 +108,11 @@ class Tests(unittest.TestCase):
     def test_print_key_present(self):
         key = "sk-nano-" + "p" * 32
         out = io.StringIO()
-        with patch.object(k, "keychain", return_value=key), patch.object(k.sys, "argv", ["nanogpt", "print-key"]), \
-             patch("sys.stdout", out):
+        with (
+            patch.object(k, "keychain", return_value=key),
+            patch.object(k.sys, "argv", ["nanogpt", "print-key"]),
+            patch("sys.stdout", out),
+        ):
             k.main()
         self.assertEqual(out.getvalue().strip(), key)
 
@@ -95,8 +130,10 @@ class Tests(unittest.TestCase):
             captured["argv"] = argv
             captured["key"] = env.get("NANOGPT_API_KEY")
 
-        with patch.object(k, "keychain", return_value="sk-nano-" + "z" * 32), \
-             patch.object(k.os, "execvpe", side_effect=fake_execvpe):
+        with (
+            patch.object(k, "keychain", return_value="sk-nano-" + "z" * 32),
+            patch.object(k.os, "execvpe", side_effect=fake_execvpe),
+        ):
             k.run_exec(["pi", "--provider", "nano", "--model", "moonshotai/kimi-k3.1-pro"])
         self.assertEqual(captured["file"], "pi")
         self.assertEqual(captured["argv"][0], "pi")

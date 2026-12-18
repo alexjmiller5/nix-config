@@ -1,0 +1,21 @@
+# Stdlib-only scripts and tests. Rules are pinned (pyflakes plus the
+# pycodestyle error subset) so the nixpkgs ruff and CI's agree.
+target-version = "py39"
+line-length = 100
+# lint.sh passes files explicitly; honour the excludes below anyway.
+force-exclude = true
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[format]
+# Not formatted yet: their owners' pending edits come first.
+exclude = [
+  "scripts/op-*.py",
+  "tests/op-*.py",
+  "scripts/package-updates.py",
+  "scripts/system-updates.py",
+  "scripts/update_schedule.py",
+  "tests/package-updates.py",
+  "tests/system-updates.py",
+]

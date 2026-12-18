@@ -43,7 +43,7 @@ probe() { # env assignments for the stubs, then the wrapper's arguments after --
 }
 
 fail() { echo "FAIL: $*"; exit 1; }
-left() { ls -A "$store" | grep -v '^wacli\.db$' | tr '\n' ' '; }
+left() { find "$store" -mindepth 1 -maxdepth 1 ! -name wacli.db -exec basename {} \; | sort | tr '\n' ' '; }
 
 # Unchanged: the stored session reaches wacli, nothing is written, nothing stays on disk.
 rc=0; probe RC=4 -- chats list || rc=$?

@@ -1,3 +1,6 @@
+# ruff and shellcheck at this flake's nixpkgs pin, for check and fmt.
+lint_tools := "nix shell --inputs-from . nixpkgs#ruff nixpkgs#shellcheck -c"
+
 # Deploy a host's config to it from the OTHER machine (the switch-* aliases
 # pick this or a local switch by where they run). Copies this flake + its inputs
 # into the target's nix store (via ssh://, so it uses ~/.ssh/config), then runs
@@ -32,44 +35,29 @@ switch-laptop *nix_flags:
     [ -x "$dr" ] || dr=./result/sw/bin/darwin-rebuild
     sudo "$dr" switch --flake .#macbook-air "$@"
 
-# Validate the flake
+# Run every test under tests/ (picked by extension, so a new file is never
+# missed). A test names its needs on a "# requires: nix macos" line;
+# TEST_SKIP="nix macos" skips those. Pass paths to run a subset.
+test *tests:
+    scripts/run-tests.sh {{tests}}
+
+# Read-only static analysis: flake evaluation, ruff, shellcheck, manual freshness
 check:
-    python3 tests/tor-browser-safest.py
-    python3 tests/user-copy.py
-    python3 tests/op-broker.py
-    python3 tests/package-updates.py
-    python3 tests/system-updates.py
-    python3 tests/switch-laptop.py
-    python3 tests/verdict-routing.py
-    nix flake check
-    python3 tests/people-sync-operator.py
-    python3 tests/manual-render.py
-    /usr/bin/ruby tests/flighty-install.rb
-    python3 tests/finder-defaults.py
-    python3 tests/macos-audio-volume.py
-    python3 tests/hyper-key.py
-    bash tests/agent-detect.sh
-    bash tests/capture-snapshot-tcc.sh
-    bash tests/agent-machine.sh
-    bash tests/claude-json-seed.sh
-    bash tests/op-auth-guard.sh
-    bash tests/git-hooks.sh
-    python3 tests/machine-vault-git.py
-    python3 tests/op-auth.py
-    python3 tests/op-connect.py
-    bash tests/op-connect-startup.sh
-    bash tests/posthog-auth.sh
-    bash tests/gog-access-token.sh
-    bash tests/spotify-player.sh
-    bash tests/wacli.sh
-    bash tests/claude-memory.sh
-    bash tests/wait-for-remote.sh
-    bash tests/agent-config-sync.sh
-    bash tests/log-rotate.sh
-    python3 tests/rex-startup.py
-    bash tests/wifi-watchdog.sh
-    python3 tests/nix-gc.py
-    bash tests/op-unlock.sh
+    nix flake check --no-build
+    {{lint_tools}} scripts/lint.sh
+    just manual-fresh
+
+# Fail when a committed MANUAL-<host>.md body differs from its render (the
+# header line names the source commit, so it is skipped). Evaluation only.
+manual-fresh:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for h in macbook-air mac-mini; do
+      nix eval --raw ".#darwinConfigurations.$h.config.system.build.manual.text" \
+        | tail -n +2 | cmp -s - <(tail -n +2 "MANUAL-$h.md") \
+        || { echo "MANUAL-$h.md is stale: run just manual" >&2; exit 1; }
+    done
+    echo "manuals fresh"
 
 # Render MANUAL-<host>.md from the declared manual.steps; rewrites only when the body changed
 manual:
@@ -100,6 +88,7 @@ snapshot name host="macbook-air":
 update:
     nix flake update
 
-# Format all nix files (RFC 166 style via the flake's formatter)
+# Auto-fix: nix files (RFC 166 style via the flake's formatter), ruff fixes and formatting
 fmt:
     nix fmt .
+    {{lint_tools}} scripts/lint.sh --fix

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# requires: nix
 # Behavioral test for the shared agent-shell detection seam.
 set -euo pipefail
 cd "$(dirname "$0")/.."

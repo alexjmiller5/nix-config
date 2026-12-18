@@ -23,7 +23,8 @@ import sys
 
 DOMAIN = os.path.expanduser(
     "~/Library/Group Containers/group.com.apple.usernoted"
-    "/Library/Preferences/group.com.apple.usernoted")
+    "/Library/Preferences/group.com.apple.usernoted"
+)
 
 KEYS = ("flags", "content_visibility", "grouping")
 
@@ -49,9 +50,11 @@ def allowed(flags: int) -> bool:
 
 def main() -> int:
     keep_all = "--all" in sys.argv[1:]
-    prefs = plistlib.loads(subprocess.run(
-        ["/usr/bin/defaults", "export", DOMAIN, "-"],
-        capture_output=True, check=True).stdout)
+    prefs = plistlib.loads(
+        subprocess.run(
+            ["/usr/bin/defaults", "export", DOMAIN, "-"], capture_output=True, check=True
+        ).stdout
+    )
 
     print("  macos.notificationPrefs.apps = {")
     for app in sorted(prefs.get("apps", []), key=lambda a: a.get("bundle-id", "")):

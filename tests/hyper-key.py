@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# requires: nix
 """Check the native Hyper key module's evaluated config; never remap input."""
 
 import json
@@ -6,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-expression = r'''
+expression = r"""
 let
   flake = builtins.getFlake ROOT;
   make = extra: (flake.inputs.home-manager.lib.homeManagerConfiguration {
@@ -31,8 +32,10 @@ in {
   activation = active.home.activation.nativeHyperKey.data;
   custom = (make { macos.hyperKey = { enable = true; keyboardKey = "1234-5678-0"; labelPrefix = "com.example"; }; }).launchd.agents.native-hyper-key.config;
 }
-'''.replace("ROOT", json.dumps(str(ROOT)))
-result = subprocess.run(["nix", "eval", "--impure", "--json", "--expr", expression], text=True, capture_output=True)
+""".replace("ROOT", json.dumps(str(ROOT)))
+result = subprocess.run(
+    ["nix", "eval", "--impure", "--json", "--expr", expression], text=True, capture_output=True
+)
 assert result.returncode == 0, result.stderr
 config = json.loads(result.stdout)
 assert config["inactive"] == {"hasActivation": False, "agents": {}, "hasMarker": False}

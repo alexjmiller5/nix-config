@@ -38,17 +38,21 @@ class SwitchLaptop(unittest.TestCase):
                 result = subprocess.run(
                     [JUST, "--justfile", str(root / "justfile"), "--", "switch-laptop", *flags],
                     cwd=root,
-                    env=os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "COMMAND_LOG": str(log)},
+                    env=os.environ
+                    | {"PATH": f"{root}:{os.environ['PATH']}", "COMMAND_LOG": str(log)},
                     capture_output=True,
                     text=True,
                     timeout=15,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 calls = [json.loads(line) for line in log.read_text().splitlines()]
-                self.assertEqual(calls[:2], [
-                    ["just", "manual"],
-                    ["nix", "build", ".#darwinConfigurations.macbook-air.system", *flags],
-                ])
+                self.assertEqual(
+                    calls[:2],
+                    [
+                        ["just", "manual"],
+                        ["nix", "build", ".#darwinConfigurations.macbook-air.system", *flags],
+                    ],
+                )
                 self.assertEqual(len(calls), 3)
                 self.assertEqual(calls[2][0], "sudo")
                 self.assertEqual(Path(calls[2][1]).name, "darwin-rebuild")

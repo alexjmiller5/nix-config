@@ -1,0 +1,5 @@
+# Fragments without a shebang are bash; follow sourced files.
+shell=bash
+external-sources=true
+# home/*.sh fragments get their variables from the nix wrapper that embeds them.
+disable=SC2154

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# requires: nix
 """Check the macOS audio volume policy without changing the test host's volume."""
 
 import json
@@ -8,7 +9,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-expression = r'''
+expression = r"""
 let
   flake = builtins.getFlake ROOT;
   make = volume: (flake.inputs.home-manager.lib.homeManagerConfiguration {
@@ -31,12 +32,14 @@ in {
   alertOnly = capture { alert = 45; };
   prefixed = capture { alert = 45; labelPrefix = "com.example"; };
 }
-'''.replace("ROOT", json.dumps(str(root)))
+""".replace("ROOT", json.dumps(str(root)))
 
-values = json.loads(subprocess.check_output(
-    ["nix", "eval", "--impure", "--json", "--expr", expression],
-    text=True,
-))
+values = json.loads(
+    subprocess.check_output(
+        ["nix", "eval", "--impure", "--json", "--expr", expression],
+        text=True,
+    )
+)
 
 assert values["inactive"] == {"activation": None, "job": None}
 expected = {
@@ -61,4 +64,6 @@ with tempfile.TemporaryDirectory() as directory:
 
 assert values["prefixed"]["job"]["Label"] == "com.example.macos-audio-volume"
 
-print("macOS audio volume: optional defaults, zero, independent levels, and AppleScript syntax passed")
+print(
+    "macOS audio volume: optional defaults, zero, independent levels, and AppleScript syntax passed"
+)

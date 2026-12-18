@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# requires: nix
 # Each host links exactly its own capability sheet and exports AGENT_MACHINE.
 set -euo pipefail
 cd "$(dirname "$0")/.."

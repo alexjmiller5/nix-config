@@ -7,7 +7,7 @@ Declarative macOS machine configs via [nix-darwin](https://github.com/nix-darwin
 | `mac-mini`    | `hosts/mac-mini.nix` (system) + `home/mac-mini.nix` (user); headless server    |
 | `macbook-air` | `hosts/macbook-air.nix` (system) + `home/macbook-air.nix` (user); daily driver |
 
-Day-to-day: edit config, then `just switch-laptop` (on the laptop), `just deploy` (mini, from the laptop), or `just switch` (on the mini). `just check` validates the flake.
+Day-to-day: edit config, then `just switch-laptop` (on the laptop), `just deploy` (mini, from the laptop), or `just switch` (on the mini). `just check` runs the static analysis (flake evaluation, ruff, shellcheck, manual freshness) and `just test` runs every test under `tests/`.
 
 On the laptop, `just -- switch-laptop --max-jobs 1 --cores 1` passes the
 resource limits to both the proof build and the root rebuild. Standard Nix

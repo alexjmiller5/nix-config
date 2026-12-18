@@ -6,6 +6,7 @@ Mac's login Keychain. The key is never printed by login. `nanogpt exec <cmd>`
 runs a command with NANOGPT_API_KEY set from the Keychain, so Pi (or any
 OpenAI-compatible client) can reach NanoGPT without the key touching argv.
 """
+
 import argparse
 import ctypes as c
 import hmac
@@ -53,9 +54,11 @@ def keychain(action, value=None):
 
 
 def device_start():
-    req = urllib.request.Request("https://nano-gpt.com/api/cli-login/start",
+    req = urllib.request.Request(
+        "https://nano-gpt.com/api/cli-login/start",
         data=json.dumps({"client_name": "nanogpt-cli"}).encode(),
-        headers={"Content-Type": "application/json"})
+        headers={"Content-Type": "application/json"},
+    )
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 
@@ -65,9 +68,11 @@ def device_poll(device_code, interval, expires_in):
     wait = max(int(interval or 2), 2)
     while time.monotonic() < deadline:
         time.sleep(wait)
-        req = urllib.request.Request("https://nano-gpt.com/api/cli-login/poll",
+        req = urllib.request.Request(
+            "https://nano-gpt.com/api/cli-login/poll",
             data=json.dumps({"device_code": device_code}).encode(),
-            headers={"Content-Type": "application/json"})
+            headers={"Content-Type": "application/json"},
+        )
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 obj = json.load(resp)
@@ -78,7 +83,9 @@ def device_poll(device_code, interval, expires_in):
                 body = {}
             detail = body.get("status") or body.get("error") or ""
             if err.code in (409, 410) or detail in ("expired", "consumed"):
-                raise RuntimeError("Sign-in code expired or was already used. Run nanogpt login again.")
+                raise RuntimeError(
+                    "Sign-in code expired or was already used. Run nanogpt login again."
+                )
             if err.code == 404 or detail == "invalid_code":
                 raise RuntimeError("Sign-in code was rejected. Run nanogpt login again.")
             raise
@@ -99,7 +106,12 @@ def login():
         print(f"Confirm the page shows this code: {info['user_code']}\n", flush=True)
     print("Approve there, then leave this running - it finishes on its own.", flush=True)
     key = device_poll(info["device_code"], info.get("interval", 2), info.get("expires_in", 600))
-    if not isinstance(key, str) or not key.isascii() or len(key) < 16 or any(x.isspace() for x in key):
+    if (
+        not isinstance(key, str)
+        or not key.isascii()
+        or len(key) < 16
+        or any(x.isspace() for x in key)
+    ):
         raise RuntimeError("NanoGPT returned no usable credential.")
     keychain("save", key)
     if not hmac.compare_digest(keychain("read") or "", key):
@@ -125,8 +137,12 @@ def ask(message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["login", "status", "logout", "print-key", "exec"],
-                        default="status", nargs="?")
+    parser.add_argument(
+        "action",
+        choices=["login", "status", "logout", "print-key", "exec"],
+        default="status",
+        nargs="?",
+    )
     if len(sys.argv) >= 2 and sys.argv[1] == "exec":
         return run_exec(sys.argv[2:])
     action = parser.parse_args().action
@@ -153,4 +169,6 @@ if __name__ == "__main__":
     except (RuntimeError, ValueError) as err:
         sys.exit(str(err))
     except (OSError, urllib.error.URLError):
-        sys.exit("Could not complete the request. Check Keychain, connectivity and terminal access.")
+        sys.exit(
+            "Could not complete the request. Check Keychain, connectivity and terminal access."
+        )

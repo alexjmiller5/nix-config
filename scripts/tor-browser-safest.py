@@ -10,7 +10,8 @@ if not profiles.read(browser / "profiles.ini"):
     sys.exit(0)
 
 defaults = [
-    profiles[name] for name in profiles
+    profiles[name]
+    for name in profiles
     if name.startswith("Profile") and profiles[name].get("Default") == "1"
 ]
 if len(defaults) != 1 or defaults[0].get("IsRelative") != "1":

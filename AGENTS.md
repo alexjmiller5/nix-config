@@ -349,7 +349,8 @@ listener in this configuration. Test both profiles with
 ## Verify + apply
 
 ```Shell
-just check                                            # nix flake check
+just check                                            # static analysis: flake eval, ruff, shellcheck, manual freshness
+just test                                             # every test under tests/ (CI runs both on push)
 nix build .#darwinConfigurations.macbook-air.system   # proof-build (laptop)
 nix build .#darwinConfigurations.mac-mini.system      # proof-build (mini)
 ```

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # requires: nix
 """Render a fixture host's manual and assert shape, ordering and host scoping."""
+
 import json
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-expression = r'''
+expression = r"""
 let
   flake = builtins.getFlake ROOT;
   pkgs = flake.inputs.nixpkgs.legacyPackages.aarch64-darwin;
@@ -22,8 +23,10 @@ let
   };
   args = { host = "fixture"; bootstrap = "## Boot\nfirst\n"; docs = [ "docs/x.md" ]; inherit steps; };
 in render (args // { source = "https://example.com/repo/commit/abc123"; }) + "\n@@\n" + render args
-'''.replace("ROOT", json.dumps(str(ROOT)))
-r = subprocess.run(["nix", "eval", "--impure", "--raw", "--expr", expression], text=True, capture_output=True)
+""".replace("ROOT", json.dumps(str(ROOT)))
+r = subprocess.run(
+    ["nix", "eval", "--impure", "--raw", "--expr", expression], text=True, capture_output=True
+)
 assert r.returncode == 0, r.stderr
 out, unlinked = r.stdout.split("\n@@\n")
 lines = out.splitlines()
@@ -39,7 +42,9 @@ assert unlinked.splitlines()[0] == (
 assert unlinked.splitlines()[1:] == lines[1:]
 assert "# MANUAL-fixture.md" in out
 assert out.index("## Boot") < out.index("## After the first switch") < out.index("## Snapshots")
-assert out.index("### Alpha") < out.index("### Zeta") < out.index("### Snap"), "phase, owner, id ordering"
+assert out.index("### Alpha") < out.index("### Zeta") < out.index("### Snap"), (
+    "phase, owner, id ordering"
+)
 assert "### Zeta (b-owner · desktop)" in out and "### Alpha (a-owner · shell)" in out
 assert "Verify: `true`" in out and "Redo: after z" in out
 assert out.count("Verify:") == 1 and out.count("Redo:") == 1

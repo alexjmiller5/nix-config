@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# requires: nix
 # Fixture test for home/log-rotate.sh, plus the launchd job both hosts get.
 set -euo pipefail
 cd "$(dirname "$0")/.."

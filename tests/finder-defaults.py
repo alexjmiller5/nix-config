@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real cleanup through the native bridge in disposable domains."""
+
 import json
 from pathlib import Path
 import subprocess
@@ -33,8 +34,10 @@ try {{
 }}
 """
     return subprocess.run(
-        ["/usr/bin/osascript", "-l", "JavaScript"], input=program,
-        text=True, capture_output=True,
+        ["/usr/bin/osascript", "-l", "JavaScript"],
+        input=program,
+        text=True,
+        capture_output=True,
     )
 
 
@@ -47,7 +50,9 @@ for value, expected in [
     result = check(value, expected)
     assert result.returncode == 0, result.stderr
 
-broken = check({"calculateAllSizes": True}, None, cleanup.replace("prefs.synchronize;", "prefs.synchronize();"))
+broken = check(
+    {"calculateAllSizes": True}, None, cleanup.replace("prefs.synchronize;", "prefs.synchronize();")
+)
 assert broken.returncode != 0, "native bridge regression was not detected"
 print("finder-defaults: native cleanup, absence, data preservation, and bridge regression passed")
 
@@ -83,9 +88,17 @@ try {
   fixture.synchronize;
 }
 """
-for script, succeeds in [(cleanup, True), (cleanup.replace('visible = false', 'visible = true'), False)]:
-    result = subprocess.run(['/usr/bin/osascript', '-l', 'JavaScript'],
-        input=program.replace('SCRIPT', script.replace('com.apple.finder', 'com.example.finder-columns-test')),
-        text=True, capture_output=True)
+for script, succeeds in [
+    (cleanup, True),
+    (cleanup.replace("visible = false", "visible = true"), False),
+]:
+    result = subprocess.run(
+        ["/usr/bin/osascript", "-l", "JavaScript"],
+        input=program.replace(
+            "SCRIPT", script.replace("com.apple.finder", "com.example.finder-columns-test")
+        ),
+        text=True,
+        capture_output=True,
+    )
     assert (result.returncode == 0) == succeeds, result.stderr
-print('finder-defaults: Tags hidden in both column formats; other columns preserved')
+print("finder-defaults: Tags hidden in both column formats; other columns preserved")
