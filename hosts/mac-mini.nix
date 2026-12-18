@@ -75,6 +75,15 @@
   # and travel networks would trip it.
   services.wifi-watchdog.enable = true;
 
+  # Agents switch this host many times a day, so generations pile up fast on
+  # a small disk: prune and collect daily (the laptop keeps the weekly default).
+  services.nix-gc.interval = [
+    {
+      Hour = 3;
+      Minute = 15;
+    }
+  ];
+
   # trusted = true feeds Homebrew's tap-trust store at activation.
   homebrew.taps = [
     {

@@ -234,10 +234,15 @@ The mini uses the system daemon. See README for enrollment and Rex.
   answers <15/20 pings over it; enabled on the mini only; logs to
   `/var/log/wifi-watchdog.log`; test `tests/wifi-watchdog.sh`),
   `nix-gc.nix` (`services.nix-gc`, enabled for both hosts in darwin-base:
-  weekly root daemon `org.nixos.nix-gc` running the installed Nix's
-  `nix-collect-garbage --delete-older-than 14d` then `nix-store --optimise`;
+  root daemon `org.nixos.nix-gc`, weekly on the laptop and daily on the mini
+  (`interval`). It prunes the system profile and each home-manager profile
+  to the newest `keepGenerations` (5) whatever their age, then runs the
+  installed Nix's `nix-collect-garbage` and `nix-store --optimise`.
+  Count-based because a host switched many times a week never has a
+  generation old enough for an age cutoff; rollbacks reach 5 generations.
   nix-darwin's own `nix.gc`/`nix.optimise` assert `nix.enable`, which is
-  false here; collection failure skips optimisation and preserves its exit
+  false here; a profile that cannot be pruned is logged and skipped,
+  collection failure skips optimisation and preserves its exit
   status while final disk usage is logged to `/var/log/nix-gc.log`;
   fixture test `tests/nix-gc.py`)
 * `snapshots/<host>/` - committed read-only captures of state nix cannot own
