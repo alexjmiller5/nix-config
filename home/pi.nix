@@ -55,7 +55,7 @@ in
             apiKey = "$NANOGPT_API_KEY";
             models = [
               {
-                id = "moonshotai/kimi-k3.1-pro";
+                id = "astorias/kimi-k3.1-pro-uncensored";
                 # shortcut: conservative context/output budget; raise if NanoGPT exposes higher for Kimi.
                 contextWindow = 131072;
                 maxTokens = 8192;

@@ -13,15 +13,27 @@ let
       rex.set("resume.defaults", false)
     ''
   );
-  start = pkgs.writeShellScript "start-rex-server" ''
-    set -eu
-    umask 077
-    mkdir -p ${lib.escapeShellArg dataDir}
-    exec ${lib.getExe cfg.package} server run \
-      --state-dir ${lib.escapeShellArg dataDir} \
-      --config ${lib.escapeShellArg (toString serverConfig)} \
-      --socket-mode 0600 --no-fs${lib.optionalString (cfg.tailscaleHostname != null) " --tailscale --tailscale-hostname ${lib.escapeShellArg cfg.tailscaleHostname}"}
-  '';
+  # Launch the signed Rex binary directly (no Nix shell in between): macOS
+  # credits TCC grants to the first non-Apple program launchd starts, so a
+  # store-path bash here made every rebuild need fresh Screen Recording,
+  # Accessibility and Automation approvals.
+  serverArgs = [
+    (lib.getExe cfg.package)
+    "server"
+    "run"
+    "--state-dir"
+    dataDir
+    "--config"
+    (toString serverConfig)
+    "--socket-mode"
+    "0600"
+    "--no-fs"
+  ]
+  ++ lib.optionals (cfg.tailscaleHostname != null) [
+    "--tailscale"
+    "--tailscale-hostname"
+    cfg.tailscaleHostname
+  ];
 in
 {
   options.programs.rex-server = {
@@ -59,11 +71,15 @@ in
         fi
       '';
 
+    home.activation.rexServerStateDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run install -d -m 700 ${lib.escapeShellArg dataDir}
+    '';
+
     launchd.agents.rex-server = {
       enable = true;
       config = {
         Label = "org.nix-community.rex-server";
-        ProgramArguments = [ "${start}" ];
+        ProgramArguments = serverArgs;
         RunAtLoad = true;
         KeepAlive = true;
         ThrottleInterval = 10;
