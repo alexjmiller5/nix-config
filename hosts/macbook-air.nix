@@ -20,6 +20,8 @@
     ./macbook-air-chrome-policy.nix
   ];
 
+  services.notunes.enable = true;
+
   # Human steps nix cannot do render into MANUAL-macbook-air.md (modules/manual.nix).
   manual.host = "macbook-air";
   manual.docs = [
@@ -33,13 +35,7 @@
   # The laptop's ONE agenix secret: the macbook-air-machine 1P service-account
   # token (read-only on the "MacBook Air" vault), used only by explicit initial
   # bootstrap commands; see secrets/secrets.nix.
-  age.secrets.machine-sa = {
-    file = ../secrets/machine-sa-laptop.age;
-    owner = username;
-    # agenix's default group reads users.users.<name>.group, which nix-darwin
-    # does not define - eval fails with "attribute 'group' missing". Set it.
-    group = "staff";
-  };
+  age.secrets.machine-sa.file = ../secrets/machine-sa-laptop.age;
 
   # The laptop has a normal pre-existing /opt/homebrew; let nix-homebrew
   # adopt it on first activation instead of erroring.
@@ -104,7 +100,7 @@
   '';
 
   system.defaults.dock.persistent-apps = import ../modules/dock-apps.nix {
-    inherit lib pkgs username;
+    inherit lib username;
     laptop = true;
     iris = config.programs.iris-desktop.enable;
   };
@@ -143,39 +139,27 @@
         name = "alexjmiller5/tap";
         trusted = true;
       }
-      {
-        name = "steipete/tap";
-        trusted = true;
-      }
     ];
     brews = [
       # Not in nixpkgs.
       "chrome-cli"
     ];
+    # Casks both Macs carry (1password, chatgpt, claude-code@latest, codex,
+    # google-chrome, notion-cli) come from modules/darwin-base.nix.
     casks = [
-      "1password"
-      # op comes from pkgs._1password-cli (ai-agent.nix) — the desktop app
-      # accepts the nix-built binary, Touch ID included.
       "alt-tab"
       "betterdisplay"
       "binary-ninja-free"
       "burp-suite"
-      "chatgpt"
       "claude"
-      # @latest tracks releases faster than the plain cask; fable-5-1 needs >= 2.1.251
-      "claude-code@latest"
-      # nixpkgs lags upstream by several releases; see home/codex.nix.
-      "codex"
       "codexbar"
       "discord"
       "dolphin"
       "ghostty"
-      "google-chrome"
       "hammerspoon"
       "libreoffice"
       "mactex-no-gui"
       "notion-calendar"
-      "notion-cli"
       # notunes comes from modules/notunes.nix
       "pearcleaner"
       "processing"

@@ -2,8 +2,7 @@
   config,
   lib,
   pkgs,
-  inputs,
-  username,
+  options,
   ...
 }:
 
@@ -14,7 +13,8 @@
 # design (TCC, Keychain ACLs, pairings, admin password).
 let
   render = import ./manual-render.nix { inherit lib; };
-  hmSteps = config.home-manager.users.${username}.manual.steps;
+  cfg = config.manual;
+  hmSteps = if cfg.user == null then { } else config.home-manager.users.${cfg.user}.manual.steps;
   dup = lib.intersectLists (lib.attrNames config.manual.steps) (lib.attrNames hmSteps);
   steps =
     assert lib.assertMsg (
@@ -24,9 +24,11 @@ let
   host = config.manual.host;
   text = render {
     inherit host steps;
-    rev = inputs.self.rev or inputs.self.dirtyRev or "unknown";
-    docs = config.manual.docs;
-    bootstrap = builtins.readFile (../docs/manual + "/${host}-bootstrap.md");
+    # No link from a dirty tree: its revision names no commit.
+    source =
+      if cfg.repoUrl != null && cfg.rev != null then "${cfg.repoUrl}/commit/${cfg.rev}" else null;
+    docs = cfg.docs;
+    bootstrap = if cfg.bootstrapFile == null then "" else builtins.readFile cfg.bootstrapFile;
   };
   arg = lib.escapeShellArg;
   checkLines = lib.mapAttrsToList (
@@ -69,6 +71,28 @@ in
       type = lib.types.str;
       description = "Host slug: names MANUAL-<host>.md and docs/manual/<host>-bootstrap.md.";
     };
+    user = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Home Manager user whose manual.steps join the host's (needs home-manager's nix-darwin module); null renders the system steps alone.";
+    };
+    repoUrl = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "https://github.com/me/nix-config";
+      description = "Repository the manual's header links its source commit in.";
+    };
+    rev = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = lib.literalExpression "self.rev or null";
+      description = "Commit the manual was rendered from; null (a dirty tree) omits the link.";
+    };
+    bootstrapFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Markdown placed ahead of the steps (the host's bootstrap procedure).";
+    };
     docs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -76,12 +100,15 @@ in
     };
   };
 
-  config = {
-    home-manager.sharedModules = [ ./manual-steps.nix ];
-    system.build.manual = pkgs.writeText "MANUAL-${host}.md" text;
-    environment.systemPackages = [
-      manualCheck
-      captureSnapshot
-    ];
-  };
+  config =
+    lib.optionalAttrs (options ? home-manager) {
+      home-manager.sharedModules = [ ./manual-steps.nix ];
+    }
+    // {
+      system.build.manual = pkgs.writeText "MANUAL-${host}.md" text;
+      environment.systemPackages = [
+        manualCheck
+        captureSnapshot
+      ];
+    };
 }

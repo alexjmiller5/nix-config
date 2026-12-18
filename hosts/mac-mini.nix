@@ -3,12 +3,24 @@
   lib,
   pkgs,
   username,
-  inputs,
   ...
 }:
 
 # Shared base (stateVersion, unfree predicate, /etc/nix-darwin, brew zap, …)
 # comes from modules/darwin-base.nix via mkHost.
+let
+  somaHubUrl = "https://soma.nqipomyrjb.workers.dev";
+  # argv that prints one login Keychain secret
+  keychain = service: account: [
+    "/usr/bin/security"
+    "find-generic-password"
+    "-s"
+    service
+    "-a"
+    account
+    "-w"
+  ];
+in
 {
   # Human steps nix cannot do render into MANUAL-mac-mini.md (modules/manual.nix).
   manual.host = "mac-mini";
@@ -30,7 +42,7 @@
 
   system.defaults.dock.persistent-apps =
     import ../modules/dock-apps.nix {
-      inherit lib pkgs username;
+      inherit lib username;
     }
     ++ [
       { app = "/Applications/Flighty.app"; }
@@ -87,10 +99,6 @@
   # trusted = true feeds Homebrew's tap-trust store at activation.
   homebrew.taps = [
     {
-      name = "steipete/tap";
-      trusted = true;
-    }
-    {
       name = "rjyo/moshi";
       trusted = true;
     }
@@ -109,45 +117,16 @@
     }
   ];
 
-  # GUI apps that aren't packaged well in nixpkgs on macOS.
-  homebrew.casks = [
-    "1password"
-    # Desktop host for ChatGPT mobile access; also installed on the laptop.
-    "chatgpt"
-    # @latest tracks releases faster than the plain cask; fable-5-1 needs >= 2.1.251
-    "claude-code@latest"
-    # nixpkgs lags upstream by several releases; see home/codex.nix.
-    "codex"
-    # ntn — home/ai-agent.nix's host-layer sibling (not in nixpkgs).
-    "notion-cli"
-    # Browser for agent-driven web work (chrome-control / web-recon).
-    "google-chrome"
-  ];
-
   # Flighty Sync reads the mini's local Flighty copy. The laptop already
   # installs Flighty; only the always-on mini will run the nightly mirror.
   homebrew.masApps."Flighty" = 1358823008;
   # MAS relies on Spotlight; the App Store receipt also proves installation.
   # Keep the declaration so a replacement Mac still installs Flighty.
-  homebrew.extraConfig = ''
-    { "Flighty" => "1358823008", "Xcode" => "497799835" }.each do |app, id|
-      if File.file?("/Applications/#{app}.app/Contents/_MASReceipt/receipt")
-        ENV["HOMEBREW_BUNDLE_MAS_SKIP"] = [ENV["HOMEBREW_BUNDLE_MAS_SKIP"], id].compact.join(" ")
-      end
-    end
-  '';
+  homebrew.masSkipInstalled = true;
   services.flighty-sync = {
     enable = true;
     user = username;
-    credentialCommands.FLIGHTY_SYNC_HEALTHCHECK_URL = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "flighty-sync.monitor"
-      "-a"
-      "healthchecks"
-      "-w"
-    ];
+    credentialCommands.FLIGHTY_SYNC_HEALTHCHECK_URL = keychain "flighty-sync.monitor" "healthchecks";
   };
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
@@ -172,17 +151,9 @@
   services.media-center.youtube-offline = {
     enable = true;
     user = username;
-    hubUrl = "https://soma.nqipomyrjb.workers.dev";
+    hubUrl = somaHubUrl;
     subscriptionId = "0b06361f-3efa-422c-ae97-1d671f700d3c";
-    credentialCommand = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "media-center.youtube-offline"
-      "-a"
-      "hub"
-      "-w"
-    ];
+    credentialCommand = keychain "media-center.youtube-offline" "hub";
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
@@ -192,17 +163,9 @@
   services.agent-dispatch = {
     enable = true;
     user = username;
-    hubUrl = "https://soma.nqipomyrjb.workers.dev";
+    hubUrl = somaHubUrl;
     subscriptionId = "32f827d5-59d0-47c5-a613-e7df09daba01";
-    credentialCommand = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "agent-dispatch"
-      "-a"
-      "hub-location-v3"
-      "-w"
-    ];
+    credentialCommand = keychain "agent-dispatch" "hub-location-v3";
     runtime = "rex";
     rex = {
       session = "Captures";
@@ -211,15 +174,7 @@
     path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin";
     # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
     # the same native session as the dispatch credential.
-    healthcheckUrlCommand = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "agent-dispatch"
-      "-a"
-      "healthchecks"
-      "-w"
-    ];
+    healthcheckUrlCommand = keychain "agent-dispatch" "healthchecks";
     triggers.disk-cleanup = {
       enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
@@ -249,8 +204,8 @@
   services.friend-location-collector = {
     enable = true;
     user = username;
-    hubUrl = "https://soma.nqipomyrjb.workers.dev";
-    tokenCommand = "/usr/bin/security find-generic-password -s friend-location-collector -a soma-hub -w";
+    hubUrl = somaHubUrl;
+    tokenCommand = toString (keychain "friend-location-collector" "soma-hub");
     # Unattended: restart Find My when it stops refreshing friends.
     repair = true;
   };
@@ -260,9 +215,9 @@
   services.circle-push = {
     enable = true;
     user = username;
-    hubUrl = "https://soma.nqipomyrjb.workers.dev";
-    hubTokenCommand = "/usr/bin/security find-generic-password -s circle-push -a soma-hub-arrivals -w";
-    apnsKeyCommand = "/usr/bin/security find-generic-password -s circle-push -a apns-key -w";
+    hubUrl = somaHubUrl;
+    hubTokenCommand = toString (keychain "circle-push" "soma-hub-arrivals");
+    apnsKeyCommand = toString (keychain "circle-push" "apns-key");
     teamId = "467A4PRB8F";
     keyId = "S6T4WB56FR";
     checksStream = "friend_city_checks";
@@ -314,15 +269,7 @@
   services.callhistory-backup = {
     enable = true;
     user = username;
-    healthcheckUrlCommand = [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "callhistory-backup"
-      "-a"
-      "healthchecks"
-      "-w"
-    ];
+    healthcheckUrlCommand = keychain "callhistory-backup" "healthchecks";
     # WhatsApp cask + keep-alive come from the module (its runtime dep for
     # third-party call durations). One-time QR link: `whatsapp-companion` manual step.
     installWhatsApp = true;
@@ -335,24 +282,22 @@
   services.agent-chrome = {
     enable = true;
     user = username;
+    label = "com.alexmiller.agent-chrome";
     # Claude in Chrome: its tabGroups permission is what chrome-control's
     # cdp-group.mjs borrows to give every agent session its own tab group.
     # Sign-in is manual (agent-chrome-login manual step below).
     extensions = [ "fcoeoabgfenejglbffodgkkbkcdhcgfn" ];
   };
 
-  services.chatgpt-chrome.enable = true;
+  services.chatgpt-chrome = {
+    enable = true;
+    user = username;
+  };
 
   # The mini's ONE agenix secret: the mac-mini-machine 1P service-account
   # token (read-only on the "Mac Mini" vault), used only by explicit initial
   # bootstrap commands; see secrets/secrets.nix.
-  age.secrets.machine-sa = {
-    file = ../secrets/machine-sa-mini.age;
-    owner = username;
-    # agenix's default group reads users.users.<name>.group, which nix-darwin
-    # does not define - eval fails with "attribute 'group' missing". Set it.
-    group = "staff";
-  };
+  age.secrets.machine-sa.file = ../secrets/machine-sa-mini.age;
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
   manual.steps = {
@@ -430,7 +375,7 @@
       desktop = true;
       body = ''
         After Flighty's library has hydrated, use the installed CLI in Terminal:
-        `flighty-sync configure --hub-url https://soma.nqipomyrjb.workers.dev`,
+        `flighty-sync configure --hub-url ${somaHubUrl}`,
         then `flighty-sync inspect` and `flighty-sync verify-export <csv>` on a
         current official Flighty CSV export (kept under
         `~/Documents/manual-backups/flighty/`). For a new machine, copy the

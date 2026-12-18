@@ -23,12 +23,20 @@ let
   cfg = config.services.agent-chrome;
 in
 {
+  imports = [ ./chrome-policy.nix ];
+
   options.services.agent-chrome = {
     enable = lib.mkEnableOption "the shared remote-debuggable Chrome";
 
     user = lib.mkOption {
       type = lib.types.str;
       description = "Login user whose GUI session hosts the browser.";
+    };
+
+    label = lib.mkOption {
+      type = lib.types.str;
+      default = "org.nix-darwin.agent-chrome";
+      description = "launchd label of the browser's agent.";
     };
 
     dataDir = lib.mkOption {
@@ -67,6 +75,7 @@ in
   config = lib.mkIf cfg.enable {
     chrome.policy = lib.mkIf (cfg.extensions != [ ]) {
       enable = true;
+      user = lib.mkDefault cfg.user;
       settings.ExtensionSettings = lib.genAttrs cfg.extensions (_: {
         installation_mode = "normal_installed";
         update_url = "https://clients2.google.com/service/update2/crx";
@@ -81,7 +90,7 @@ in
 
     launchd.user.agents.agent-chrome = {
       serviceConfig = {
-        Label = "com.alexmiller.agent-chrome";
+        Label = cfg.label;
         ProgramArguments = [
           cfg.chromePath
           "--user-data-dir=${cfg.dataDir}"

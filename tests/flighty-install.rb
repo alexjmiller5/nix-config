@@ -1,13 +1,17 @@
+# requires: nix
 # Check the generated Brewfile guard without touching App Store state.
 require "fileutils"
+require "json"
 require "tmpdir"
-source = File.read(File.expand_path("../hosts/mac-mini.nix", __dir__))
-guard = source[/homebrew.extraConfig = ''\n(.*?)\n  '';/m, 1]
-abort "Missing App Store receipt guard" unless guard
+homebrew = "#{File.expand_path("..", __dir__)}#darwinConfigurations.mac-mini.config.homebrew"
+read = ->(attr) { JSON.parse(`nix eval --json '#{homebrew}.#{attr}' 2>/dev/null`) }
+guard = read.("extraConfig")
+apps = read.("masApps").transform_values(&:to_s)
+abort "Missing App Store receipt guard" unless guard.include?("_MASReceipt")
+abort "Expected Flighty and Xcode among the App Store apps" unless apps.key?("Flighty") && apps.key?("Xcode")
 
 Dir.mktmpdir do |dir|
   code = guard.gsub("/Applications/", "#{dir}/")
-  apps = { "Flighty" => "1358823008", "Xcode" => "497799835" }
   apps.each_key do |installed|
     apps.each_key do |app|
       receipt = "#{dir}/#{app}.app/Contents/_MASReceipt/receipt"

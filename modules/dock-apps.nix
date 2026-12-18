@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   username,
   laptop ? false,
   iris ? false,

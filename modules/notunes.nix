@@ -4,19 +4,23 @@
 # pref — nothing opens in its place; with Spotify already running, the media
 # keys control it natively.
 
-{ ... }:
+{ config, lib, ... }:
 
 {
-  homebrew.casks = [ "notunes" ];
+  options.services.notunes.enable = lib.mkEnableOption "noTunes (keeps the media keys from launching Apple Music)";
 
-  launchd.user.agents.notunes = {
-    serviceConfig = {
-      ProgramArguments = [
-        "/usr/bin/open"
-        "-a"
-        "noTunes"
-      ];
-      RunAtLoad = true;
+  config = lib.mkIf config.services.notunes.enable {
+    homebrew.casks = [ "notunes" ];
+
+    launchd.user.agents.notunes = {
+      serviceConfig = {
+        ProgramArguments = [
+          "/usr/bin/open"
+          "-a"
+          "noTunes"
+        ];
+        RunAtLoad = true;
+      };
     };
   };
 }

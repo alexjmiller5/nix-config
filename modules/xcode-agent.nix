@@ -47,6 +47,8 @@ let
   '';
 in
 {
+  imports = [ ./manual-steps.nix ];
+
   options.services.xcode-agent = {
     enable = lib.mkEnableOption "Xcode 27 plus Apple's MCP server for coding agents";
 

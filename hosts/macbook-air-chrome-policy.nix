@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, username, ... }:
 
 # The laptop's Chrome policy (delivered by modules/chrome-policy.nix).
 #
@@ -49,6 +49,7 @@ in
 {
   chrome.policy = {
     enable = true;
+    user = username;
     settings = {
       ExtensionSettings =
         lib.optionalAttrs lockdown {

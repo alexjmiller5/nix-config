@@ -2,7 +2,6 @@
   pkgs,
   lib,
   config,
-  username,
   ...
 }:
 
@@ -31,7 +30,7 @@ let
   );
   # cmp guard: the daemon's own cp would otherwise re-fire WatchPaths forever.
   install = pkgs.writeShellScript "chrome-policy-install" ''
-    dir='/Library/Managed Preferences/${username}'
+    dir='/Library/Managed Preferences/${cfg.user}'
     dst="$dir/com.google.Chrome.plist"
     /bin/mkdir -p "$dir"
     /usr/bin/cmp -s ${chromePolicy} "$dst" && exit 0
@@ -43,6 +42,11 @@ in
 {
   options.chrome.policy = {
     enable = lib.mkEnableOption "Chrome policy via /Library/Managed Preferences";
+
+    user = lib.mkOption {
+      type = lib.types.str;
+      description = "Login user whose Chrome the policy manages.";
+    };
 
     settings = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
@@ -79,7 +83,7 @@ in
       # only the parent's watch is guaranteed to see.
       WatchPaths = [
         "/Library/Managed Preferences"
-        "/Library/Managed Preferences/${username}"
+        "/Library/Managed Preferences/${cfg.user}"
       ];
     };
   };

@@ -199,6 +199,17 @@
             host
             ./modules/darwin-base.nix
             ./modules/manual.nix
+            (
+              { config, ... }:
+              {
+                manual = {
+                  user = username;
+                  repoUrl = "https://github.com/alexjmiller5/nix-config";
+                  rev = self.rev or null;
+                  bootstrapFile = ./docs/manual + "/${config.manual.host}-bootstrap.md";
+                };
+              }
+            )
             ./modules/macos-defaults.nix
             ./modules/agent-chrome.nix
             ./modules/chatgpt-chrome.nix
@@ -303,11 +314,18 @@
       darwinModules = {
         tailscale-ssh = ./modules/tailscale-ssh.nix;
         agent-chrome = ./modules/agent-chrome.nix;
+        # needs home-manager's nix-darwin module
         chatgpt-chrome = ./modules/chatgpt-chrome.nix;
         chrome-policy = ./modules/chrome-policy.nix;
         xcode-agent = ./modules/xcode-agent.nix;
         wifi-watchdog = ./modules/wifi-watchdog.nix;
         nix-gc = ./modules/nix-gc.nix;
+        notunes = ./modules/notunes.nix;
+        macos-defaults = ./modules/macos-defaults.nix;
+        # manual renders manual.steps into system.build.manual; manual-steps
+        # is the bare option, for modules that only declare steps.
+        manual = ./modules/manual.nix;
+        manual-steps = ./modules/manual-steps.nix;
       };
 
       # Reusable home-manager modules, for consumption by other flakes
