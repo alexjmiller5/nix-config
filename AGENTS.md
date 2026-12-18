@@ -62,11 +62,15 @@ The mini uses the system daemon. See README for enrollment and Rex.
   server is a pinned flake package built with the system, so connecting does
   not fetch/build dependencies; direct Codex MCP entries stay app-owned),
   `op-wrappers.nix` (the op-authed CLI shadow family: gh, modal, gog, wacli,
-  wrangler, gcloud, ntn, posthog-cli - AI Agent vault creds in every context, read per call
-  so nothing credential-shaped touches disk. Every op call in the family sits
+  wrangler, gcloud, ntn, posthog-cli - operator vault creds in every context, read per call.
+  The env-var wrappers share `mkOpEnvWrapper` and keep the credential in memory;
+  gcloud's key file and wacli's session.db exist on disk only while the command
+  runs (wacli keeps its file when the write-back failed). The vault is
+  `opAuth.vaultId` and every item `opAuth.items.<key>`, both set in `common.nix`.
+  Every op call in the family sits
   behind `op_has_auth` (agent-op-env.sh) - with no auth source at all, op
-  prompts on /dev/tty and hangs headless callers. `opConnect.cliPackage`
-  routes supported AI Agent vault reads through local Connect when enabled.
+  prompts on /dev/tty and hangs headless callers. `opAuth.package`
+  routes supported operator vault reads through local Connect when enabled.
   Writes, documents, other vaults, explicit project SAs and desktop auth
   keep the direct path. Direct SA rate limits are handled by the shared auth router),
   `op-connect.nix` (opt-in, exported local Connect deployment on a colima VM,

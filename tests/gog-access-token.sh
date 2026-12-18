@@ -9,7 +9,7 @@ trap 'rm -r "$work"' EXIT
 
 item() { # $1 = access_token value, $2 = expires_at, $3 = include the cache fields
   jq -n --arg at "$1" --arg exp "$2" --arg with "$3" '{
-    id: "jjc6xu22cew46e6zpyfdsdjv3e", title: "Token Export", tags: ["AI Agent", "Sensitive"],
+    id: "personal-item", title: "Token Export", tags: ["AI Agent", "Sensitive"],
     fields: ([{id: "credential", type: "CONCEALED", label: "credential",
                value: ({refresh_token: "rt-secret"} | tojson)}]
       + (if $with == "yes" then [
@@ -19,7 +19,8 @@ item() { # $1 = access_token value, $2 = expires_at, $3 = include the cache fiel
 
 probe() { # env assignments for the stubs, then: prints the token; logs land in $work
   rm -f "$work"/*.log "$work"/edit.json "$work"/curl.in
-  env -i PATH=/usr/bin:/bin WORK="$work" "$@" bash -euo pipefail -c '
+  env -i PATH=/usr/bin:/bin WORK="$work" op_vault_id=vault-id gog_item_personal=personal-item \
+    gog_item_bu=bu-item gog_client_item_id=client-item "$@" bash -euo pipefail -c '
     op_has_auth() { [ "${AUTH:-yes}" = yes ]; }
     op() {
       echo "op $*" >>"$WORK/argv.log"
@@ -51,8 +52,10 @@ grant='{"access_token":"at-new-secret","expires_in":3599}'
 grep -q 'refresh_token=rt-secret' "$work/curl.in" || fail "refresh token not sent on stdin"
 grep -q 'client_secret=csec-secret' "$work/curl.in" || fail "client secret not sent on stdin"
 if grep -qE 'secret|at-new|at-cached' "$work/argv.log"; then fail "a secret reached argv"; fi
-grep -q '^op item edit jjc6xu22cew46e6zpyfdsdjv3e --vault 4eeyrkqibibn7k4j6rz2fbzvxm$' "$work/argv.log" \
+grep -q '^op item edit personal-item --vault vault-id$' "$work/argv.log" \
   || fail "writeback did not edit the token item by id"
+grep -q '^op item get personal-item --vault vault-id --format json$' "$work/argv.log" || fail "token item not read by id"
+grep -q '^op read op://vault-id/client-item/credential$' "$work/argv.log" || fail "OAuth client not read by id"
 jq -e --argjson now "$now" '
   ([.fields[] | select(.label == "access_token")][0].value == "at-new-secret")
   and (([.fields[] | select(.label == "expires_at")][0].value | tonumber) - $now | . >= 3599 and . <= 3605)
@@ -84,9 +87,9 @@ if probe AUTH=no ITEM="$fresh" 2>/dev/null; then fail "no auth exited 0"; fi
 # A second profile reads and writes only its own token item.
 bu_stale="$(jq '.fields[0].id = "custom-field-id"' <<<"$stale")"
 [ "$(probe GOG_PROFILE=bu ITEM="$bu_stale" RESP="$grant")" = at-new-secret ] || fail "BU refresh"
-grep -q '^op item get yw7xqkajftvkhtodswblptrcea ' "$work/argv.log" || fail "BU token read"
-grep -q '^op item edit yw7xqkajftvkhtodswblptrcea ' "$work/argv.log" || fail "BU token writeback"
-if grep -q 'jjc6xu22cew46e6zpyfdsdjv3e' "$work/argv.log"; then fail "BU touched the personal token"; fi
+grep -q '^op item get bu-item ' "$work/argv.log" || fail "BU token read"
+grep -q '^op item edit bu-item ' "$work/argv.log" || fail "BU token writeback"
+if grep -q 'personal-item' "$work/argv.log"; then fail "BU touched the personal token"; fi
 
 if probe GOG_PROFILE=typo ITEM="$fresh" 2>"$work/err"; then fail "unknown profile succeeded"; fi
 grep -q 'unknown GOG_PROFILE' "$work/err" || fail "unknown profile message"

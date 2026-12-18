@@ -4,7 +4,7 @@
 # ggshield - GitGuardian's own detectors, the ones behind its incident emails -
 # before it can enter history. programs.git.hooks sets core.hooksPath, which
 # replaces .git/hooks wholesale, so the script chains a repo's own hook instead
-# of silently dropping it. The scan key is read from the AI Agent vault at
+# of silently dropping it. The scan key (opAuth.items.gitguardian) is read from the operator vault at
 # commit time through the same auth seams as op-wrappers.nix; with no auth
 # source at all the hook fails closed (`git commit --no-verify` is the escape
 # hatch for an offline commit). A flagged commit has one sanctioned exit,
@@ -20,13 +20,14 @@ let
   preCommit = pkgs.writeShellApplication {
     name = "git-pre-commit";
     runtimeInputs = [
-      config.opConnect.cliPackage
+      config.opAuth.package
       config.programs.git.package
       ggshield
     ];
     text = ''
       ${builtins.readFile ./agent-detect.sh}
       ${builtins.readFile ./agent-op-env.sh}
+      gitguardian_op_ref=op://${config.opAuth.vaultId}/${config.opAuth.items.gitguardian}/credential
       ${builtins.readFile ./git-pre-commit.sh}
     '';
   };

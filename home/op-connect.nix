@@ -126,12 +126,6 @@ in
       default = "unix://${config.home.homeDirectory}/.colima/default/docker.sock";
       description = "Docker socket colima exposes.";
     };
-    cliPackage = lib.mkOption {
-      type = lib.types.package;
-      readOnly = true;
-      default = config.opAuth.package;
-      description = "Shared authenticated op CLI, with optional local Connect routing.";
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -155,7 +149,7 @@ in
       pkgs.colima
       pkgs.docker-client
       pkgs.docker-compose
-      cfg.cliPackage
+      config.opAuth.package
       (pkgs.writeShellScriptBin "op-connect-start" ''
         exec /bin/launchctl kickstart -k "gui/$(/usr/bin/id -u)/org.nix-community.op-connect"
       '')

@@ -175,9 +175,9 @@ in
   # server and token: routine reads never touch the account SA quota.
   opConnect = {
     enable = true;
-    vaultId = "4eeyrkqibibn7k4j6rz2fbzvxm";
+    inherit (config.opAuth) vaultId;
     serverItemId = "5c5nayec7aqs6dai5l4amj725a";
-    tokenOpRef = "op://4eeyrkqibibn7k4j6rz2fbzvxm/uyrwaqz6v5k7z5py7d5u7fmp2u/credential";
+    tokenOpRef = "op://${config.opAuth.vaultId}/uyrwaqz6v5k7z5py7d5u7fmp2u/credential";
   };
 
   # The agent Chrome (hosts/mac-mini.nix services.agent-chrome) is local here:

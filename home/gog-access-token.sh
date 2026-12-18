@@ -2,19 +2,20 @@
 # command on PATH): print a Google OAuth access token for gog's client on stdout. The
 # selected Gog API Credential holds the refresh token (credential field, `gog auth
 # tokens export` JSON) plus a cached access_token/expires_at pair written back after each
-# refresh; "AI Agent Gog OAuth Client" holds the client JSON. Fast path (cached token
+# refresh; the OAuth client item holds the client JSON. The caller sets op_vault_id,
+# gog_item_personal, gog_item_bu and gog_client_item_id. Fast path (cached token
 # still valid for a minute) = ONE op call, no Google round-trip; slow path (~hourly) =
 # curl refresh + 1P writeback. Secrets travel via stdin and the environment, never
 # argv. Interpolated after agent-detect.sh and agent-op-env.sh (op_has_auth).
 profile="${GOG_PROFILE:-personal}"
 case "$profile" in
-  personal) export_item_id=jjc6xu22cew46e6zpyfdsdjv3e ;;
-  bu) export_item_id=yw7xqkajftvkhtodswblptrcea ;;
+  personal) export_item_id="$gog_item_personal" ;;
+  bu) export_item_id="$gog_item_bu" ;;
   *) echo "gog wrapper: unknown GOG_PROFILE (choose personal or bu)" >&2; exit 1 ;;
 esac
 item=""
 if op_has_auth; then
-  item="$(op item get "$export_item_id" --vault 4eeyrkqibibn7k4j6rz2fbzvxm --format json || true)"
+  item="$(op item get "$export_item_id" --vault "$op_vault_id" --format json || true)"
 fi
 if [ -z "$item" ]; then
   echo "gog wrapper: no 1Password auth to read the gog token item" >&2
@@ -29,11 +30,11 @@ if [ -n "$at" ] && [ "$now" -lt "$((exp - 60))" ]; then
   exit 0
 fi
 rt="$(jq -r '[.fields[] | select(.label == "credential")][0].value // empty' <<<"$item" | jq -r '.refresh_token // empty' 2>/dev/null || true)"
-client="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/4x66lrvreiljbmepa6esgkyu2e/credential' || true)"
+client="$(op read "op://$op_vault_id/$gog_client_item_id/credential" || true)"
 cid="$(jq -r '.installed.client_id // .web.client_id // empty' <<<"$client" 2>/dev/null || true)"
 csec="$(jq -r '.installed.client_secret // .web.client_secret // empty' <<<"$client" 2>/dev/null || true)"
 if [ -z "$rt" ] || [ -z "$cid" ]; then
-  echo "gog wrapper: no refresh token or OAuth client in 1Password - Alex runs \`gog-auth-bootstrap --profile $profile\` in his own terminal" >&2
+  echo "gog wrapper: no refresh token or OAuth client in 1Password - the owner runs \`gog-auth-bootstrap --profile $profile\` in their own terminal" >&2
   exit 1
 fi
 resp="$(printf 'grant_type=refresh_token&client_id=%s&client_secret=%s&refresh_token=%s' "$cid" "$csec" "$rt" \
@@ -45,7 +46,7 @@ if [ -z "$at" ]; then
   # invalid_grant = refresh token revoked (password change / 6mo idle / consent
   # withdrawn) -> human re-consent is the only fix.
   err="$(jq -r '.error // empty' <<<"$resp" 2>/dev/null || true)"
-  echo "gog wrapper: token refresh failed (${err:-no response from Google}) - refresh token likely revoked. Fix: Alex runs \`gog-auth-bootstrap --profile $profile\` in his own terminal (alias; script in the gog skill)." >&2
+  echo "gog wrapper: token refresh failed (${err:-no response from Google}) - refresh token likely revoked. Fix: the owner runs \`gog-auth-bootstrap --profile $profile\` in their own terminal (alias; script in the gog skill)." >&2
   exit 1
 fi
 # Cache the new pair: the item JSON (tags included) goes back as an edit template on
@@ -57,5 +58,5 @@ AT="$at" EXP="$((now + expin))" jq '
     then (.fields[] | select(.label == $label)).value = $value
     else .fields += [{label: $label, type: $type, value: $value}] end;
   put("access_token"; "CONCEALED"; env.AT) | put("expires_at"; "STRING"; env.EXP)' <<<"$item" \
-  | op item edit "$export_item_id" --vault 4eeyrkqibibn7k4j6rz2fbzvxm >/dev/null 2>&1 || true
+  | op item edit "$export_item_id" --vault "$op_vault_id" >/dev/null 2>&1 || true
 printf '%s\n' "$at"

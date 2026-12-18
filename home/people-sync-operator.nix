@@ -12,9 +12,19 @@
 # Each host supplies its independently enrolled communication credential reference;
 # every other command keeps the existing file-scoped SOMA_HUB_TOKEN.
 {
-  options.peopleSyncOperator.commTokenReference = lib.mkOption {
-    type = lib.types.str;
-    description = "Reference to this host's independently enrolled communication credential.";
+  options.peopleSyncOperator = {
+    hubUrlReference = lib.mkOption {
+      type = lib.types.str;
+      description = "ID-based op:// reference to the hub URL.";
+    };
+    hubTokenReference = lib.mkOption {
+      type = lib.types.str;
+      description = "ID-based op:// reference to the file-scoped hub credential.";
+    };
+    commTokenReference = lib.mkOption {
+      type = lib.types.str;
+      description = "Reference to this host's independently enrolled communication credential.";
+    };
   };
 
   config = {
@@ -26,8 +36,8 @@
     };
 
     xdg.configFile."people-sync/operator.env".text = lib.mkDefault ''
-      SOMA_HUB_URL=op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/LIFE_HUB_URL
-      SOMA_HUB_TOKEN=op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/LIFE_HUB_TOKEN
+      SOMA_HUB_URL=${config.peopleSyncOperator.hubUrlReference}
+      SOMA_HUB_TOKEN=${config.peopleSyncOperator.hubTokenReference}
       SOMA_COMM_HUB_TOKEN=${config.peopleSyncOperator.commTokenReference}
     '';
   };

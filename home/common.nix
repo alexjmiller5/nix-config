@@ -54,9 +54,27 @@
   opAuth = {
     vaultId = "4eeyrkqibibn7k4j6rz2fbzvxm";
     items = {
-      spotify-player = "et2pkys6ffiobdbjshnz3xenpy";
+      cloudflare = "mxxpo6neiz3grdyrjj7rv7nume";
+      gcloud = "iqywn6he6twhyonw3fhnqmot5i";
+      github = "spmkea5afgjzcekuahclmwowxq";
+      gitguardian = "oezu63v4l5i7j6dy5iellelxju";
+      gog-bu = "yw7xqkajftvkhtodswblptrcea";
+      gog-oauth-client = "4x66lrvreiljbmepa6esgkyu2e";
+      gog-personal = "jjc6xu22cew46e6zpyfdsdjv3e";
+      modal = "2sfxybjpv3c3ohzxhf5qeken4a";
+      notion = "nhsh73sfidj4cdowvbaayaq7tq";
+      posthog = "mmwl3dsd7kbsfc62osuj43ovvm";
       spotify-oauth-client = "2gtd2wehp4iqhzhcswyvjiwlvu";
+      spotify-player = "et2pkys6ffiobdbjshnz3xenpy";
+      whatsapp-session = "rnq2u2njglpcgtgbaw3ijdcuau";
     };
+  };
+
+  # People Sync's hub credential, in its own project vault. The field labels
+  # predate the Soma name; the 1Password fields keep them.
+  peopleSyncOperator = {
+    hubUrlReference = "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/LIFE_HUB_URL";
+    hubTokenReference = "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/LIFE_HUB_TOKEN";
   };
 
   # Soma supplies the installed background runner and its CLI toggle.

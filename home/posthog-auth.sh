@@ -1,5 +1,6 @@
 # Normalize aliases before the API bundle sees them: POSTHOG_API_KEY and
-# POSTHOG_HOST are often an app's public ingestion settings.
+# POSTHOG_HOST are often an app's public ingestion settings. The caller sets
+# posthog_op_ref, the op:// reference of the personal API key.
 POSTHOG_CLI_API_KEY="${POSTHOG_CLI_API_KEY:-${POSTHOG_CLI_TOKEN:-}}"
 if [ -z "$POSTHOG_CLI_API_KEY" ]; then
   case "${POSTHOG_API_KEY:-}" in
@@ -12,7 +13,7 @@ if [ -z "$POSTHOG_CLI_API_KEY" ]; then
         echo 'posthog-cli: no 1Password auth; set POSTHOG_CLI_API_KEY or authenticate 1Password' >&2
         exit 1
       fi
-      POSTHOG_CLI_API_KEY="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/mmwl3dsd7kbsfc62osuj43ovvm/credential')"
+      POSTHOG_CLI_API_KEY="$(op read "$posthog_op_ref")"
       ;;
   esac
 fi

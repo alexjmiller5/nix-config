@@ -1,31 +1,82 @@
 {
   config,
+  lib,
   pkgs,
   nix-openclaw-tools,
   ...
 }:
 
-# The op-authed CLI wrapper family — one paradigm, one file. PATH-level
+# The op-authed CLI wrapper family - one paradigm, one file. PATH-level
 # shadows (not aliases/functions, so scripts, launchd, justfiles, and agent
 # shells all get auth; the real binary must not be installed anywhere else
-# or PATH order decides) that inject credentials from the AI Agent vault via
-# `op read` at call time — nothing credential-shaped ever touches disk.
+# or PATH order decides) that inject credentials from the operator vault via
+# `op read` at call time. The env-var wrappers (gh, modal, wrangler, ntn,
+# posthog-cli, gog) keep the credential in memory only. Two cannot:
+#  - gcloud needs a key file: a 0600 mktemp file, removed by an EXIT trap.
+#  - wacli needs its linked-device session.db in a 0700 state directory while
+#    it runs; the file is removed after the run and survives only when the
+#    write-back to 1Password failed (the next run's retry needs it).
 #
 # Shared shape: caller-set env vars win → agent-detect.sh maps agent CLIs to
 # AGENT_SHELL → agent-op-env.sh arms the SA token in agent contexts and
-# defines op_has_auth → op read (desktop-app auth, Touch ID, in Alex's own
+# defines op_has_auth → op read (desktop-app auth, Touch ID, in the owner's own
 # terminals) → exec the real binary. Both seams are interpolated
 # (builtins.readFile) because wrapper callers may skip zshrc entirely.
-# opConnect.cliPackage selects local Connect for supported agent-vault reads
-# when enabled; document operations and writes keep direct authentication.
+# opAuth.package is the op they call: it selects local Connect for supported
+# operator-vault reads when enabled; document operations and writes keep
+# direct authentication.
 # EVERY op call in here sits behind op_has_auth: with no auth source at all
-# (Alex's own ssh shells on the mini) op prompts on /dev/tty and hangs
-# headless callers, and 2>/dev/null does not suppress a prompt.
+# (the owner's own ssh shells on a headless machine) op prompts on /dev/tty
+# and hangs headless callers, and 2>/dev/null does not suppress a prompt.
+#
+# No vault or item id lives here: the vault is opAuth.vaultId and each item is
+# opAuth.items.<key>, set by the owner's config. Keys read by this file:
+# github (field token), modal (token_id, token_secret), cloudflare, gcloud,
+# notion, posthog, gog-oauth-client (credential), gog-personal and gog-bu
+# (the gog token items), whatsapp-session (document).
 #
 # Exported via homeModules; consumers must pass `nix-openclaw-tools` through
 # extraSpecialArgs (for gog).
 let
-  # gogcli from the openclaw flake — tracks upstream releases; nixpkgs' copy
+  op = config.opAuth.package;
+  items = config.opAuth.items;
+  ref = item: field: "op://${config.opAuth.vaultId}/${items.${item}}/${field}";
+  authSeams = ''
+    ${builtins.readFile ./agent-detect.sh}
+    ${builtins.readFile ./agent-op-env.sh}
+  '';
+  # The env-var wrappers' one shape: when any `unlessSet` variable is already
+  # set the caller's credentials win; otherwise every `env` variable is read
+  # from its op:// ref and exported only if all of them came back non-empty.
+  # `run` is the tail that execs the real binary.
+  mkOpEnvWrapper =
+    {
+      name,
+      env,
+      unlessSet,
+      run,
+      runtimeInputs ? [ ],
+    }:
+    let
+      vars = builtins.attrNames env;
+    in
+    pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = [ op ] ++ runtimeInputs;
+      text = ''
+        if [ -z "${lib.concatMapStrings (v: "\${${v}:-}") unlessSet}" ]; then
+          ${authSeams}
+          if op_has_auth; then
+            ${lib.concatMapStringsSep "\n" (v: "${v}=\"$(op read '${env.${v}}')\"") vars}
+            if ${
+              lib.concatMapStringsSep " && " (v: "[ -n \"\$${v}\" ]") vars
+            }; then export ${toString vars}; fi
+          fi
+        fi
+        ${run}
+      '';
+    };
+  # gogcli from the openclaw flake - tracks upstream releases; nixpkgs' copy
   # lags months behind at gog's weekly cadence.
   gogcliPkg = nix-openclaw-tools.packages.${pkgs.stdenv.hostPlatform.system}.gogcli;
   posthogCli = pkgs.callPackage ../pkgs/posthog-cli.nix { };
@@ -35,17 +86,20 @@ let
   gogAccessToken = pkgs.writeShellApplication {
     name = "gog-access-token";
     runtimeInputs = [
-      config.opConnect.cliPackage
+      op
       pkgs.jq
       pkgs.curl
     ];
     text = ''
-      ${builtins.readFile ./agent-detect.sh}
-      ${builtins.readFile ./agent-op-env.sh}
+      ${authSeams}
+      op_vault_id=${config.opAuth.vaultId}
+      gog_item_personal=${items.gog-personal}
+      gog_item_bu=${items.gog-bu}
+      gog_client_item_id=${items.gog-oauth-client}
       ${builtins.readFile ./gog-access-token.sh}
     '';
   };
-  # wacli (WhatsApp linked-device CLI) from its GitHub release — not in
+  # wacli (WhatsApp linked-device CLI) from its GitHub release - not in
   # nixpkgs or nix-openclaw-tools. Installed under libexec on purpose: the
   # `wacli` on PATH must be the wrapper below, never the raw binary.
   wacliBin = pkgs.stdenvNoCC.mkDerivation rec {
@@ -77,55 +131,40 @@ in
     # Agent-wide PostHog access, using the existing broad personal API key.
     (pkgs.writeShellApplication {
       name = "posthog-cli";
-      runtimeInputs = [ config.opConnect.cliPackage ];
+      runtimeInputs = [ op ];
       text = ''
-        ${builtins.readFile ./agent-detect.sh}
-        ${builtins.readFile ./agent-op-env.sh}
+        ${authSeams}
+        posthog_op_ref=${ref "posthog" "credential"}
         ${builtins.readFile ./posthog-auth.sh}
         exec ${posthogCli}/bin/posthog-cli "$@"
       '';
     })
 
-    # gh, ALWAYS authed via 1Password (PAT item in the AI Agent vault) — the
+    # gh, ALWAYS authed via 1Password (PAT item in the operator vault) - the
     # keyring is not used.
-    (pkgs.writeShellApplication {
+    (mkOpEnvWrapper {
       name = "gh";
-      runtimeInputs = [ config.opConnect.cliPackage ];
-      text = ''
-        if [ -z "''${GH_TOKEN:-}''${GITHUB_TOKEN:-}" ]; then
-          ${builtins.readFile ./agent-detect.sh}
-          ${builtins.readFile ./agent-op-env.sh}
-          if op_has_auth; then
-            GH_TOKEN="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/spmkea5afgjzcekuahclmwowxq/token')"
-            if [ -n "$GH_TOKEN" ]; then export GH_TOKEN; fi
-          fi
-        fi
-        exec ${pkgs.gh}/bin/gh "$@"
-      '';
+      unlessSet = [
+        "GH_TOKEN"
+        "GITHUB_TOKEN"
+      ];
+      env.GH_TOKEN = ref "github" "token";
+      run = ''exec ${pkgs.gh}/bin/gh "$@"'';
     })
 
-    # modal, ALWAYS authed via 1Password (AI Agent vault) — ~/.modal.toml is
+    # modal, ALWAYS authed via 1Password (operator vault) - ~/.modal.toml is
     # never written. Inside a uv project the project's pinned modal wins; the
     # sentinel stops `uv run modal` re-entering this wrapper when the project
     # has no modal dependency.
-    (pkgs.writeShellApplication {
+    (mkOpEnvWrapper {
       name = "modal";
-      runtimeInputs = [
-        config.opConnect.cliPackage
-        pkgs.uv
-      ];
-      text = ''
-        if [ -z "''${MODAL_TOKEN_ID:-}" ]; then
-          ${builtins.readFile ./agent-detect.sh}
-          ${builtins.readFile ./agent-op-env.sh}
-          if op_has_auth; then
-            MODAL_TOKEN_ID="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/2sfxybjpv3c3ohzxhf5qeken4a/token_id')"
-            MODAL_TOKEN_SECRET="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/2sfxybjpv3c3ohzxhf5qeken4a/token_secret')"
-            if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then
-              export MODAL_TOKEN_ID MODAL_TOKEN_SECRET
-            fi
-          fi
-        fi
+      runtimeInputs = [ pkgs.uv ];
+      unlessSet = [ "MODAL_TOKEN_ID" ];
+      env = {
+        MODAL_TOKEN_ID = ref "modal" "token_id";
+        MODAL_TOKEN_SECRET = ref "modal" "token_secret";
+      };
+      run = ''
         in_uv_project=0
         d=$PWD
         while [ "$d" != "/" ]; do
@@ -164,21 +203,22 @@ in
 
     # wacli (WhatsApp CLI, tier 2 of the whatsapp skill) with the linked-device
     # SESSION in 1Password, so one pairing serves every machine. A WhatsApp
-    # linked device is Signal ratchet state that advances on every message —
+    # linked device is Signal ratchet state that advances on every message -
     # it must have exactly ONE live copy, so the wrapper round-trips it:
-    # fetch session.db from the "AI Agent WhatsApp Linked Device Session"
-    # document → run wacli against a local store → write session.db back iff
-    # it changed. Only session.db travels; wacli.db (its message mirror) stays
-    # per machine. A failed write-back leaves an .unsynced marker and the
-    # next run pushes before pulling, so a newer local session is never
-    # clobbered by the stale 1P copy. NEVER run wacli on two machines at the
-    # same time — nothing here serializes writers (ponytail: discipline, not
-    # a lock; add a 1P lock field if it ever bites). Caller-set
-    # WACLI_STORE_DIR bypasses the round-trip (local/manual store).
+    # fetch session.db from the opAuth.items.whatsapp-session document → run
+    # wacli against a local store → write session.db back iff it changed →
+    # remove the local session.db. Only session.db travels; wacli.db (its
+    # message mirror) stays per machine. A failed write-back keeps session.db,
+    # leaves an .unsynced marker and the next run pushes before pulling, so a
+    # newer local session is never clobbered by the stale 1P copy. NEVER run
+    # wacli on two machines at the same time - nothing here serializes
+    # writers (ponytail: discipline, not a lock; add a 1P lock field if it
+    # ever bites). Caller-set WACLI_STORE_DIR bypasses the round-trip
+    # (local/manual store). Body in wacli.sh, test in tests/wacli.sh.
     (pkgs.writeShellApplication {
       name = "wacli";
       runtimeInputs = [
-        config.opConnect.cliPackage
+        op
         pkgs.sqlite
         pkgs.coreutils
       ];
@@ -186,95 +226,42 @@ in
         if [ -n "''${WACLI_STORE_DIR:-}" ]; then
           exec ${wacliBin}/libexec/wacli/wacli "$@"
         fi
-        ${builtins.readFile ./agent-detect.sh}
-        ${builtins.readFile ./agent-op-env.sh}
-        if ! op_has_auth; then
-          echo "wacli wrapper: no 1Password auth in this shell - the linked-device session lives in 1Password, refusing to run without it" >&2
-          exit 1
-        fi
-        item=rnq2u2njglpcgtgbaw3ijdcuau   # AI Agent WhatsApp Linked Device Session (document)
-        vault=4eeyrkqibibn7k4j6rz2fbzvxm  # AI Agent
-        store="''${XDG_STATE_HOME:-$HOME/.local/state}/wacli"
-        mkdir -p "$store"
-        chmod 700 "$store"
-        if [ -f "$store/session.db.unsynced" ]; then
-          if op document edit "$item" "$store/session.db" --vault "$vault" >/dev/null; then
-            rm -f "$store/session.db.unsynced"
-          else
-            echo "wacli wrapper: a previous run changed the session but could not write it back to 1Password, and this retry failed too - not running (op rate-limited or unauthenticated?)" >&2
-            exit 1
-          fi
-        fi
-        tmp="$(mktemp "$store/.session.XXXXXX")"
-        if ! op document get "$item" --vault "$vault" --out-file "$tmp" --force >/dev/null; then
-          rm -f "$tmp"
-          echo "wacli wrapper: could not fetch the linked-device session from 1Password - refusing to run against a possibly stale local copy" >&2
-          exit 1
-        fi
-        rm -f "$store/session.db-wal" "$store/session.db-shm"
-        if [ -s "$tmp" ]; then
-          mv "$tmp" "$store/session.db"
-        else
-          rm -f "$tmp" "$store/session.db"   # empty document = not paired yet
-        fi
-        before="$( { [ -f "$store/session.db" ] && sha256sum "$store/session.db"; } | cut -d' ' -f1 || true)"
-        set +e
-        WACLI_STORE_DIR="$store" ${wacliBin}/libexec/wacli/wacli "$@"
-        rc=$?
-        set -e
-        if [ -f "$store/session.db" ]; then
-          if [ -s "$store/session.db-wal" ]; then
-            sqlite3 "$store/session.db" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null 2>&1 || true
-          fi
-          after="$(sha256sum "$store/session.db" | cut -d' ' -f1)"
-          if [ "$after" != "$before" ]; then
-            if ! op document edit "$item" "$store/session.db" --vault "$vault" >/dev/null; then
-              touch "$store/session.db.unsynced"
-              echo "wacli wrapper: WARNING - the session changed but could not be written back to 1Password; it will be pushed on the next run from THIS machine. Do not run wacli elsewhere until then." >&2
-            fi
-          fi
-        fi
-        exit "$rc"
+        ${authSeams}
+        wacli_bin=${wacliBin}/libexec/wacli/wacli
+        op_vault_id=${config.opAuth.vaultId}
+        wacli_item_id=${items.whatsapp-session}
+        ${builtins.readFile ./wacli.sh}
       '';
     })
 
-    # wrangler, ALWAYS authed via 1Password (AI Agent Cloudflare API Key) —
-    # CLOUDFLARE_API_TOKEN takes precedence over wrangler's cached OAuth
-    # config, so ~/.wrangler/config/default.toml is never written or read.
+    # wrangler, ALWAYS authed via 1Password (the operator's Cloudflare API
+    # token) - CLOUDFLARE_API_TOKEN takes precedence over wrangler's cached
+    # OAuth config, so ~/.wrangler/config/default.toml is never written or read.
     # The token is account-scoped, so wrangler infers the account ID itself.
-    (pkgs.writeShellApplication {
+    (mkOpEnvWrapper {
       name = "wrangler";
-      runtimeInputs = [ config.opConnect.cliPackage ];
-      text = ''
-        if [ -z "''${CLOUDFLARE_API_TOKEN:-}" ]; then
-          ${builtins.readFile ./agent-detect.sh}
-          ${builtins.readFile ./agent-op-env.sh}
-          if op_has_auth; then
-            CLOUDFLARE_API_TOKEN="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/mxxpo6neiz3grdyrjj7rv7nume/credential')"
-            if [ -n "$CLOUDFLARE_API_TOKEN" ]; then export CLOUDFLARE_API_TOKEN; fi
-          fi
-        fi
-        exec ${pkgs.wrangler}/bin/wrangler "$@"
-      '';
+      unlessSet = [ "CLOUDFLARE_API_TOKEN" ];
+      env.CLOUDFLARE_API_TOKEN = ref "cloudflare" "credential";
+      run = ''exec ${pkgs.wrangler}/bin/wrangler "$@"'';
     })
 
-    # gcloud, ALWAYS authed via 1Password (GCP SA key item in the AI Agent
+    # gcloud, ALWAYS authed via 1Password (GCP SA key item in the operator
     # vault). Replaces the brew gcloud-cli cask and the interactive-only op
     # plugin alias. The key JSON transits a 0600 mktemp file removed on exit
-    # (same mechanism `op plugin run` uses internally).
+    # (same mechanism `op plugin run` uses internally); gcloud is not exec'd,
+    # so the EXIT trap runs.
     (pkgs.writeShellApplication {
       name = "gcloud";
-      runtimeInputs = [ config.opConnect.cliPackage ];
+      runtimeInputs = [ op ];
       text = ''
         if [ -n "''${CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE:-}''${GOOGLE_APPLICATION_CREDENTIALS:-}" ]; then
           exec ${pkgs.google-cloud-sdk}/bin/gcloud "$@"
         fi
-        ${builtins.readFile ./agent-detect.sh}
-        ${builtins.readFile ./agent-op-env.sh}
+        ${authSeams}
         keyfile="$(mktemp "''${TMPDIR:-/tmp}/gcloud-key-XXXXXX")"
         trap 'rm -f "$keyfile"' EXIT
         if op_has_auth; then
-          op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/iqywn6he6twhyonw3fhnqmot5i/credential' > "$keyfile"
+          op read '${ref "gcloud" "credential"}' > "$keyfile"
           [ -s "$keyfile" ] || exit 1
           export CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$keyfile"
         fi
@@ -282,27 +269,18 @@ in
       '';
     })
 
-    # ntn (Notion CLI), ALWAYS authed via 1Password (the AI Agent Notion
+    # ntn (Notion CLI), ALWAYS authed via 1Password (the operator's Notion
     # internal-integration secret). NOTION_API_TOKEN overrides ntn's own
-    # workspace login, which is deliberately never established — without this
+    # workspace login, which is deliberately never established - without this
     # wrapper every caller had to paste the op:// ref out of a skill.
     # The binary is a Homebrew cask (not in nixpkgs), so this execs it by
     # absolute path; the nix profile sorts ahead of Homebrew on PATH, so
     # plain `ntn` resolves to this wrapper.
-    (pkgs.writeShellApplication {
+    (mkOpEnvWrapper {
       name = "ntn";
-      runtimeInputs = [ config.opConnect.cliPackage ];
-      text = ''
-        if [ -z "''${NOTION_API_TOKEN:-}" ]; then
-          ${builtins.readFile ./agent-detect.sh}
-          ${builtins.readFile ./agent-op-env.sh}
-          if op_has_auth; then
-            NOTION_API_TOKEN="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/nhsh73sfidj4cdowvbaayaq7tq/credential')"
-            if [ -n "$NOTION_API_TOKEN" ]; then export NOTION_API_TOKEN; fi
-          fi
-        fi
-        exec "''${HOMEBREW_PREFIX:-/opt/homebrew}/bin/ntn" "$@"
-      '';
+      unlessSet = [ "NOTION_API_TOKEN" ];
+      env.NOTION_API_TOKEN = ref "notion" "credential";
+      run = ''exec "''${HOMEBREW_PREFIX:-/opt/homebrew}/bin/ntn" "$@"'';
     })
   ];
 

@@ -13,7 +13,7 @@ trap 'rm -rf "$stub"' EXIT
 bashbin=$(command -v bash)   # /bin/bash 3.2 chokes on an empty "$@" under set -u
 
 mkstub() { printf '#!/bin/sh\n%s\n' "$2" > "$stub/$1"; chmod +x "$stub/$1"; }
-mkstub op 'echo key-from-vault'
+mkstub op '[ "$1 $2" = "read op://vault-id/gitguardian-item/credential" ] && echo key-from-vault'
 # git answers only `rev-parse --git-dir`; any other query (like --git-path,
 # which honors core.hooksPath and would resolve to the global hook itself)
 # fails loudly so the chain step cannot recurse.
@@ -23,7 +23,8 @@ mkdir -p "$stub/repo/hooks"
 mkstub repo/hooks/pre-commit 'echo local-ran >> "$STUB_LOG"; exit 3'
 
 probe() { # args: env assignments; AUTH=yes simulates a reachable op auth source
-  env -i PATH="$stub:/usr/bin:/bin" STUB_LOG="$stub/log" STUB_GIT_DIR="${GIT_DIR_STUB:-$stub/empty}" "$@" \
+  env -i PATH="$stub:/usr/bin:/bin" STUB_LOG="$stub/log" STUB_GIT_DIR="${GIT_DIR_STUB:-$stub/empty}" \
+    gitguardian_op_ref=op://vault-id/gitguardian-item/credential "$@" \
     "$bashbin" --norc --noprofile -euo pipefail -c 'op_has_auth() { [ "${AUTH:-no}" = yes ]; }; . ./home/git-pre-commit.sh'
 }
 

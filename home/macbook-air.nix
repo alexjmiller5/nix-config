@@ -79,9 +79,9 @@ in
   # same module with its own server.
   opConnect = {
     enable = true;
-    vaultId = "4eeyrkqibibn7k4j6rz2fbzvxm";
+    inherit (config.opAuth) vaultId;
     serverItemId = "ztahtbkzccclf3nvchiwmrb7ci";
-    tokenOpRef = "op://4eeyrkqibibn7k4j6rz2fbzvxm/qc67dntzaer2k4n3jx6baql7va/credential";
+    tokenOpRef = "op://${config.opAuth.vaultId}/qc67dntzaer2k4n3jx6baql7va/credential";
   };
 
   # Chrome per-extension state is NOT codified - see the chrome snapshot manual steps (hosts/macbook-air.nix):

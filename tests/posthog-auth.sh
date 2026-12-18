@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 probe() {
-  env -i PATH=/usr/bin:/bin "$@" sh -eu -c '
+  env -i PATH=/usr/bin:/bin posthog_op_ref=op://vault-id/posthog-item/credential "$@" sh -eu -c '
     op_has_auth() { [ "${AUTH_AVAILABLE:-yes}" = yes ]; }
     op() {
       [ "${OP_FAIL:-no}" != yes ] || return 1
-      [ "$1" = read ] || return 1
+      [ "$1 $2" = "read op://vault-id/posthog-item/credential" ] || return 1
       printf phx_vault
     }
     . ./home/posthog-auth.sh

@@ -140,6 +140,7 @@ Path(dest).mkdir()
               git = hm.xdg.configFile."git/config".text;
               activation = builtins.hasAttr "companionRepos" hm.home.activation;
               env = hm.launchd.agents.{job}.config.EnvironmentVariables;
+              gh = (builtins.head (builtins.filter (p: (p.name or "") == "gh") hm.home.packages)).text;
             }}''', cwd=ROOT))
         assert not actual["activation"]
         assert not re.search(r"machine-vault|machine-sa|op://", actual["git"])
@@ -149,11 +150,11 @@ Path(dest).mkdir()
         token = tmp / ".local/state/op/agent-sa-token"
         token.parent.mkdir(parents=True, exist_ok=True)
         token.write_text("fixture-operator-token")
-        wrapper = (ROOT / "home/op-wrappers.nix").read_text().split('name = "gh";', 1)[1]
-        wrapper = wrapper.split("text = ''", 1)[1].split("\n      '';", 1)[0]
-        for source in ["agent-detect.sh", "agent-op-env.sh"]:
-            wrapper = wrapper.replace("${builtins.readFile ./" + source + "}", (ROOT / "home" / source).read_text())
-        wrapper = wrapper.replace("''${", "${").replace("${pkgs.gh}/bin/gh", str(tmp / "real-gh"))
+        # The generated wrapper, minus its store PATH (the stub op must answer)
+        # and with the real gh swapped for a stub.
+        wrapper = "\n".join(line for line in actual["gh"].splitlines() if not line.startswith("export PATH="))
+        wrapper, swapped = re.subn(r"/nix/store/\S+/bin/gh\b", str(tmp / "real-gh"), wrapper)
+        assert swapped == 1
         script(tmp / "bin/gh", wrapper)
         script(tmp / "bin/op", '''
           [ "$1" = read ]

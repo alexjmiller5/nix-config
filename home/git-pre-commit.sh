@@ -1,10 +1,10 @@
 # Body of the global git pre-commit hook. Interpolated into home/git-hooks.nix
 # after agent-detect.sh + agent-op-env.sh (which define op_has_auth); run by
 # tests/git-hooks.sh with stubs. Expects op, ggshield and git on PATH.
-# A caller-set GITGUARDIAN_API_KEY wins; otherwise the scan key is read from
-# the AI Agent vault ("AI Agent GitGuardian API Key") at commit time.
+# A caller-set GITGUARDIAN_API_KEY wins; otherwise the scan key is read at
+# commit time from gitguardian_op_ref, the op:// reference the caller sets.
 if [ -z "${GITGUARDIAN_API_KEY:-}" ] && op_has_auth; then
-  GITGUARDIAN_API_KEY="$(op read 'op://4eeyrkqibibn7k4j6rz2fbzvxm/oezu63v4l5i7j6dy5iellelxju/credential' || true)"
+  GITGUARDIAN_API_KEY="$(op read "$gitguardian_op_ref" || true)"
   export GITGUARDIAN_API_KEY
 fi
 if [ -z "${GITGUARDIAN_API_KEY:-}" ]; then

@@ -30,7 +30,7 @@
     pkgs.nodejs # agent-config hooks exec `node`; nix's shadows brew's (see zsh.nix)
     pkgs.skills # skills.sh agent-skills manager (was a laptop brew formula)
   ]
-  ++ lib.optional config.aiAgent.withOp config.opConnect.cliPackage;
+  ++ lib.optional config.aiAgent.withOp config.opAuth.package;
 
   # Switches never upgrade casks, so a daily job keeps the agent CLI casks
   # (claude, codex) current and strips their quarantine flags.
