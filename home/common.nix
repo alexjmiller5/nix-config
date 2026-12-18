@@ -70,6 +70,9 @@
     };
   };
 
+  # Launchd labels follow com.alexmiller.<slug>; both hosts enable Connect.
+  opConnect.label = "com.alexmiller.op-connect";
+
   # People Sync's hub credential, in its own project vault. The field labels
   # predate the Soma name; the 1Password fields keep them.
   peopleSyncOperator = {

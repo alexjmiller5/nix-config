@@ -212,6 +212,8 @@ in
   # watches this file); the phone uses op-approve over ssh.
   programs.op-broker = {
     enable = true;
+    label = "com.alexmiller.op-broker";
+    ownerName = "Alex";
     notifyCommand = "ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'mkdir -p ~/.local/state/op-approve && cat > ~/.local/state/op-approve/request'";
   };
 

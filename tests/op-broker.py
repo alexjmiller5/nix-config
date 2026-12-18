@@ -187,6 +187,20 @@ class BrokerTests(unittest.TestCase):
         self.assertIn("locked", self.cli("status").stdout)
         self.assertIn("deadline", (self.root / "state/op-broker/op-broker.log").read_text())
 
+    def test_messages_name_the_configured_owner_and_service_label(self):
+        r = self.cli("call", "--", "read", "op://v/i/f", extra={"OP_BROKER_OWNER": "Sam"})
+        self.assertIn("the owner", r.stderr, "the broker itself runs with the default owner")
+        self.unlock()
+        r = self.cli("call", "--", "item", "delete", "x", extra={"OP_BROKER_OWNER": "Sam"})
+        self.assertIn("waiting for Sam's approval", r.stderr)
+        self.assertIn("the owner's approval", self.cli("call", "--", "item", "delete", "y").stderr)
+        self.server.kill()
+        self.server.wait()
+        r = self.cli("status", extra={"OP_BROKER_LABEL": "org.example.broker"})
+        self.assertIn("gui/$UID/org.example.broker", r.stderr)
+        self.assertIn("gui/$UID/org.nix-community.op-broker", self.cli("status").stderr)
+        self.assertNotRegex(BROKER.read_text(), "Alex|alexmiller")
+
     def test_window_ends_when_the_session_check_fails_without_output(self):
         self.unlock()
         (self.root / "silent").write_text("")

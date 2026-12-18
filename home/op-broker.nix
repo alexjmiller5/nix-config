@@ -14,6 +14,8 @@ let
     export OP_BROKER_OP="''${OP_BROKER_OP:-${pkgs._1password-cli}/bin/op}"
     export OP_BROKER_SIGNIN_EXP="''${OP_BROKER_SIGNIN_EXP:-${../scripts/op-signin-pty.exp}}"
     export PATH="${pkgs.expect}/bin:$PATH"
+    export OP_BROKER_LABEL="''${OP_BROKER_LABEL:-${cfg.label}}"
+    export OP_BROKER_OWNER="''${OP_BROKER_OWNER:-${cfg.ownerName}}"
     ${lib.optionalString (cfg.notifyCommand != null) ''
       export OP_BROKER_NOTIFY="''${OP_BROKER_NOTIFY:-${cfg.notifyCommand}}"
     ''}
@@ -24,6 +26,16 @@ in
 {
   options.programs.op-broker = {
     enable = lib.mkEnableOption "op-broker, approval-gated 1Password user auth for agents";
+    label = lib.mkOption {
+      type = lib.types.str;
+      default = "org.nix-community.op-broker";
+      description = "launchd label of the broker job; its messages name it for a manual restart.";
+    };
+    ownerName = lib.mkOption {
+      type = lib.types.str;
+      default = "the owner";
+      description = "How the broker's messages name the person who unlocks and approves.";
+    };
     notifyCommand = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -40,7 +52,7 @@ in
     launchd.agents.op-broker = {
       enable = true;
       config = {
-        Label = "com.alexmiller.op-broker";
+        Label = cfg.label;
         ProgramArguments = [
           "${broker}/bin/op-broker"
           "serve"

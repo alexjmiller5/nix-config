@@ -86,6 +86,11 @@ in
       default = "${config.home.homeDirectory}/.local/state/op/agent-sa-token";
       description = "Existing agent SA token used for bootstrap and direct operations.";
     };
+    label = lib.mkOption {
+      type = lib.types.str;
+      default = "org.nix-community.op-connect";
+      description = "launchd label of the login service; op-connect-start restarts it by this name.";
+    };
     port = lib.mkOption {
       type = lib.types.port;
       default = 8080;
@@ -151,7 +156,7 @@ in
       pkgs.docker-compose
       config.opAuth.package
       (pkgs.writeShellScriptBin "op-connect-start" ''
-        exec /bin/launchctl kickstart -k "gui/$(/usr/bin/id -u)/org.nix-community.op-connect"
+        exec /bin/launchctl kickstart -k "gui/$(/usr/bin/id -u)/${cfg.label}"
       '')
       (pkgs.writeShellScriptBin "op-connect-bootstrap" ''
         exec ${pkgs.python3}/bin/python3 ${../scripts/op-connect-bootstrap.py} "$@"
@@ -160,7 +165,7 @@ in
     launchd.agents.op-connect = {
       enable = true;
       config = {
-        Label = "org.nix-community.op-connect";
+        Label = cfg.label;
         ProgramArguments = [
           "${pkgs.python3}/bin/python3"
           "${../scripts/op-connect.py}"

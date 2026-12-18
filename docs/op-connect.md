@@ -83,8 +83,9 @@ output, then rebuild. Each separate deployment needs its own credentials;
 the bootstrap's item titles must be unique within its owning vault.
 
 1Password desktop sign-in (laptop) or an `op-unlock` window (mini) is the one
-interactive prerequisite for provisioning; routine startup is Nix managed. Other options configure paths, port, image version and Compose
-project name without embedding secret values in Nix.
+interactive prerequisite for provisioning; routine startup is Nix managed. Other options configure paths, port, image version, Compose
+project name and the login service's launchd label (`opConnect.label`) without embedding secret values in Nix.
+Startup gives `colima start` and `compose up` ten minutes each, then fails with a logged error.
 
 Official references: [deployment](https://www.1password.dev/connect/get-started),
 [supported CLI commands](https://www.1password.dev/connect/cli), and

@@ -2,7 +2,7 @@
 """Holds the owner's unlocked 1Password session in memory and runs op for agents.
 
 Reads run at once. Every other command, `op run` included, waits until the
-owner approves it (`op-approve`, or the laptop popup fed by OP_BROKER_NOTIFY).
+owner approves it (`op-approve`, or the popup fed by OP_BROKER_NOTIFY).
 The session token never touches disk, and op runs against a private config
 directory so its daemon is not shared with (and restarted by) other op clients.
 
@@ -44,8 +44,10 @@ PENDING_EXIT = 75
 READS = [["read"], ["inject"], ["whoami"], ["item", "get"], ["item", "list"], ["vault", "get"],
          ["vault", "list"], ["document", "get"], ["document", "list"], ["account", "list"],
          ["account", "get"], ["user", "get"], ["user", "list"], ["group", "list"], ["--version"], ["help"]]
-APPROVAL_HINT = ("writes and `op run` always need Alex's approval (op-approve on the mini, or the "
-                 "laptop popup)")
+OWNER = ENV.get("OP_BROKER_OWNER") or "the owner"  # who unlocks and approves, as messages name them
+LABEL = ENV.get("OP_BROKER_LABEL") or "org.nix-community.op-broker"  # the launchd job running `serve`
+APPROVAL_HINT = (f"writes and `op run` always need {OWNER}'s approval (op-approve on the broker's "
+                 "machine, or its notification popup)")
 
 
 def log(message):
@@ -227,7 +229,7 @@ class Broker:
             return {"was_unlocked": was}
         if kind == "call":
             if locked:
-                return {"error": "locked: ask Alex to run op-unlock (op-unlock request \"<why>\")"}
+                return {"error": f"locked: ask {OWNER} to run op-unlock (op-unlock request \"<why>\")"}
             args = req["args"]
             if req.get("run") is None and is_read(args):
                 return {"result": self.op(args, req.get("cwd"), unb64(req.get("stdin") or ""))}
@@ -335,7 +337,7 @@ def ask(req, timeout=None):
     try:
         s.connect(str(SOCK))
     except OSError:
-        raise SystemExit("op-broker: the broker is not running (launchctl kickstart gui/$UID/com.alexmiller.op-broker)")
+        raise SystemExit(f"op-broker: the broker is not running (launchctl kickstart gui/$UID/{LABEL})")
     with s, s.makefile("rwb") as f:
         f.write(json.dumps(req).encode() + b"\n")
         f.flush()
@@ -377,9 +379,9 @@ def finish(reply):
         print(f"op-broker: {reply['error']}", file=sys.stderr)
         return 1
     if "pending" in reply:
-        print(f"op-broker: request {reply['pending']} is waiting for Alex's approval: {reply['summary']}\n"
+        print(f"op-broker: request {reply['pending']} is waiting for {OWNER}'s approval: {reply['summary']}\n"
               f"op-broker: {APPROVAL_HINT}. Not done yet: run `op-broker wait {reply['pending']}` as a "
-              f"background command; it exits when Alex approves or denies (requests last 3 days).",
+              f"background command; it exits when {OWNER} approves or denies (requests last 3 days).",
               file=sys.stderr)
         return PENDING_EXIT
     result = reply["result"]
