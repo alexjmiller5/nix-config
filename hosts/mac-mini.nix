@@ -218,9 +218,9 @@
       source = {
         type = "disk";
         path = "/System/Volumes/Data";
-        below_bytes = 5000000000;
+        below_bytes = 10000000000;
         step_bytes = 1000000000;
-        rearm_bytes = 6000000000;
+        rearm_bytes = 11000000000;
       };
     };
     # The explicit-request task day follows the producer calendars.
