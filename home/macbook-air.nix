@@ -39,7 +39,7 @@ in
       endpoint = ${builtins.toJSON rexMiniEndpoint},
     }
     ${builtins.readFile ../dotfiles/rex/init.lua}
-    ${builtins.readFile ../dotfiles/rex/codex-resume.lua}
+    ${builtins.readFile ../dotfiles/rex/agent-resume.lua}
   '';
 
   services.automatic-updates.host = "macbook-air";

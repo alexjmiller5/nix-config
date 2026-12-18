@@ -9,7 +9,7 @@ let
   dataDir = "${config.home.homeDirectory}/Library/Application Support/rex";
   logsDir = "${config.home.homeDirectory}/Library/Logs";
   serverConfig = pkgs.writeText "rex-server.lua" (
-    if cfg.resumeExactCodex then builtins.readFile ../dotfiles/rex/codex-resume.lua else ''
+    if cfg.resumeExactAgents then builtins.readFile ../dotfiles/rex/agent-resume.lua else ''
       rex.set("resume.defaults", false)
     ''
   );
@@ -38,7 +38,7 @@ in
 {
   options.programs.rex-server = {
     enable = lib.mkEnableOption "the local Rex terminal server";
-    resumeExactCodex = lib.mkEnableOption "resuming Codex terminals launched with an exact conversation ID";
+    resumeExactAgents = lib.mkEnableOption "resuming Claude and Codex terminals launched with an exact conversation ID";
     tailscaleHostname = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;

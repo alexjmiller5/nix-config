@@ -57,7 +57,7 @@ in
 
   programs.rex-server = {
     enable = true;
-    resumeExactCodex = true;
+    resumeExactAgents = true;
     tailscaleHostname = "mac-mini-rex";
   };
   programs.rex-launcher.enable = true;
