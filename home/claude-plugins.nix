@@ -27,5 +27,7 @@
     ".config/agent-config/skills/skill-creator".source =
       "${claude-plugins-official}/plugins/skill-creator";
     ".config/agent-config/skills/ponytail".source = claude-plugin-ponytail;
+    # Hide ponytail's cost/token band above the prompt (its `/ponytail band off` flag).
+    ".claude/.ponytail-band".text = "off";
   };
 }
