@@ -127,12 +127,31 @@ The mini uses the system daemon. See README for enrollment and Rex.
   Nix-provided uv to launch its own locked mitmproxy runtime on demand),
   `dev-tools.nix` (portable dev toolbox + memo wrapper, shared by BOTH
   hosts — laptop-only tooling stays in `macbook-air.nix`),
-  `agents.nix` (laptop launchd: companion-repo sync (agent-config +
-  agent-config-public), monthly simulator prune, login items; the laptop sync
-  and the mini's pull-only `agent-config-pull` job in `mac-mini.nix` set
-  `AGENT_SHELL=repo-sync` so the gh wrapper uses the independently enrolled
-  AI Agent token without shell startup; the sync repairs mangled SKILL.md
-  frontmatter before staging, since that damage silently disables a skill),
+  `agents.nix` (laptop launchd login items, each logging to
+  `~/Library/Logs/login-<app>.log`),
+  `agent-config-sync.nix` (`services.agent-config-sync`, both hosts, 10:00 on
+  the laptop and 10:30 on the mini: `scripts/agent-config-sync.sh` adopts each
+  real `~/.claude/projects/<slug>/memory` dir into agent-config
+  `memory/<slug>` and links it back, snapshots agent-config and
+  agent-config-public, then pull --rebase and push with retries, then
+  fast-forwards nix-secrets. Adopting a dir whose slug the repo already has
+  keeps every file: on a same-name conflict the repo version keeps the name
+  and the local one lands beside it as `conflict-<host>-<name>`, and
+  `MEMORY.md` also gets the local-only lines appended. The job sets a
+  clone-local `memory/** merge=union` attribute so both machines can append
+  to one index. The mini discards its `claude/settings.json` churn instead
+  of pushing it. `AGENT_SHELL=repo-sync` selects the independently enrolled
+  AI Agent token without shell startup. An unreachable remote ends the run
+  with exit 75 and a conflict with exit 1; the log is timestamped. The sync
+  repairs mangled SKILL.md frontmatter before staging when the clone carries
+  its repair script, since that damage silently disables a skill),
+  `simulator-prune.nix` (both hosts: monthly removal of iOS simulator
+  runtimes unused for 30 days),
+  `log-rotation.nix` (`services.log-rotation`, both hosts: an hourly agent
+  copies every `~/Library/Logs/*.log` and `/opt/homebrew/var/log/*.log` past
+  10 MB to one of 3 gzip generations and truncates it in place. Copy-truncate
+  because launchd never reopens a job's log and newsyslog can only rename;
+  script `log-rotate.sh`, test `tests/log-rotate.sh`),
   `ai-agent.nix` (node for hooks, `op` on PATH and `agent-env.nix` for
   independently enrolled operator credentials. The existing 0600
   `~/.local/state/op/agent-sa-token` interface serves agent shells
@@ -141,9 +160,10 @@ The mini uses the system daemon. See README for enrollment and Rex.
   authoritative record, separate from Nix bootstrap; see both host manuals.
   Nix never populates or refreshes this file. Claude/Codex subscription login
   remains native app state, separate from operator tool credentials.
-  Host-layer sibling = `claude-code` + `codex` + `notion-cli` casks; a daily
-  launchd upgrade keeps the two agent CLI casks current on both hosts and strips
-  their quarantine flags, including after partial upgrades. Codex launches use
+  Host-layer sibling = `claude-code` + `codex` + `notion-cli` casks; the module
+  sets `services.automatic-updates.greedyCasks` so the daily package job keeps
+  the two agent CLI casks current on both hosts and strips their quarantine
+  flags, including after partial upgrades. Codex launches use
   the complete signed upstream package from `pkgs/codex-native.nix` in the Nix
   store; the cask remains available for existing sessions that use its paths.
   Update the pinned native package when upgrading the installed Codex version),
@@ -252,8 +272,13 @@ The mini uses the system daemon. See README for enrollment and Rex.
   Screentime ingest enrolls through its own browser approval and Keychain;
   its watcher and backup hook use the same native app credential.
 * `home/automatic-updates.nix` exports `services.automatic-updates` on both hosts.
-  Homebrew formulae and casks update once a day, starting at 10:15. Only
-  changed running services restart. Nix inputs update and activate when the last successful
+  Homebrew formulae and casks update once a day, starting at 10:15, followed
+  by a separate `--cask --greedy` upgrade of `greedyCasks`. Only
+  changed running services restart. Labels are `<labelPrefix>.package-updates`
+  and `<labelPrefix>.system-updates`. `packagePingUrlFile` and
+  `systemPingUrlFile` name files holding a Healthchecks-style URL: a run that
+  ends 0 pings it, a failed run pings `<url>/fail`, a deferred run stays
+  silent, and a ping error never changes the outcome. Nix inputs update and activate when the last successful
   update is at least seven days old. The laptop checks at 10:30 and the mini at
   12:30 to spread GitHub API requests across separate hourly windows.
   A temporary clone rerenders both host manuals after updating inputs, checks

@@ -13,35 +13,10 @@
 # get the same skills, settings, AGENTS.md and hooks. What stays laptop-only
 # is the interactive desktop layer (Hammerspoon, Hyper key, menu bar, VS Code).
 #
-# agent-config is cloned by bootstrap-companion-repos and refreshed by the
-# daily pull-only agent below. The laptop is the only pusher of agent-config
-# (its sync agent commits and pushes; the mini's never writes, so there is no
-# push race). The mini is otherwise a full dev machine: general git pushes
-# work through the gh wrapper, as on the laptop.
-let
-  agentConfigPull = pkgs.writeShellScript "agent-config-pull" ''
-    set -euo pipefail
-    export PATH="/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/usr/bin:/bin"
-    cd "$HOME/.config/agent-config"
-    # Claude Code rewrites claude/settings.json in place on this host (model,
-    # theme) by design, and a modified tracked file aborts every ff-only pull -
-    # which is how this agent sat at exit 1 for days. The laptop is
-    # authoritative for that file, so drop this host's churn before pulling.
-    # Memory files written here are untracked and survive; any OTHER dirty
-    # tracked file still aborts on purpose (see agents.nix: mini-local memories
-    # are intentional), and Vitals reports that as a red row.
-    git checkout --quiet -- claude/settings.json 2>/dev/null || true
-    git pull --ff-only --quiet origin main
-    # PUBLIC sibling clone (generic skills reached via committed symlinks
-    # in agent-config/skills) - same pull-only refresh, anonymous auth.
-    cd "$HOME/.config/agent-config-public"
-    git pull --ff-only --quiet origin main
-    # Private ssh host blocks (programs.ssh Include): a new peer alias must
-    # land here too, or ssh cannot resolve it on this machine.
-    cd "$HOME/.config/nix-secrets"
-    git pull --ff-only --quiet origin main
-  '';
-in
+# agent-config is cloned by bootstrap-companion-repos and synced by the same
+# daily job as the laptop (home/agent-config-sync.nix): Claude memory written
+# here is adopted into the repo and pushed. No iCloud is involved. Pushes
+# auth via the AI Agent vault PAT (gh wrapper), same as the laptop.
 {
   peopleSyncOperator.commTokenReference =
     "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/SOMA_COMM_HUB_TOKEN_MAC_MINI";
@@ -62,6 +37,7 @@ in
 
   # Silence the mini by default; the laptop keeps its own volume settings.
   macos.audioVolume = {
+    labelPrefix = "com.${config.home.username}";
     output = 0;
     alert = 0;
   };
@@ -115,6 +91,8 @@ in
     ./macos/audio-volume.nix
     ./macos/notification-prefs.nix
     ./heartbeat.nix
+    ./agent-config-sync.nix
+    ./simulator-prune.nix
   ];
 
   programs.mobile-traffic-capture.enable = true;
@@ -231,26 +209,16 @@ in
     })
   ];
 
-  # Daily pull, 30min after the laptop's 10:00 push window; RunAtLoad catches
-  # up after downtime.
-  launchd.agents.agent-config-pull = {
+  # 30min after the laptop's run, so the two rarely race. Claude Code
+  # rewrites claude/settings.json in place on this host (model, theme) and the
+  # laptop is authoritative for that file, so this host's churn is dropped
+  # rather than pushed. nix-secrets carries the private ssh host blocks: a new
+  # peer alias must land here too, or ssh cannot resolve it on this machine.
+  services.agent-config-sync = {
     enable = true;
-    config = {
-      Label = "com.alexmiller.agent-config-pull";
-      # launchd has no agent shell marker; gh needs the independently enrolled
-      # operator token for unattended pulls, just as the laptop sync does.
-      EnvironmentVariables.AGENT_SHELL = "repo-sync";
-      ProgramArguments = [ "${agentConfigPull}" ];
-      RunAtLoad = true;
-      StartCalendarInterval = [
-        {
-          Hour = 10;
-          Minute = 30;
-        }
-      ];
-      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/agent-config-pull.log";
-      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/agent-config-pull.log";
-    };
+    minute = 30;
+    discardPaths = [ "claude/settings.json" ];
+    pullOnlyRepos = [ "${config.home.homeDirectory}/.config/nix-secrets" ];
   };
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).

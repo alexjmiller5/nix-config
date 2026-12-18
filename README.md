@@ -112,5 +112,5 @@ after a day, with at most one notification per job per day. Work in progress
 in the normal checkout is preserved.
 
 Inspect `~/Library/Logs/package-updates.log` and `system-updates.log`, or
-`launchctl print gui/$(id -u)/local.system-updates`. Package versions pinned
+`launchctl print gui/$(id -u)/com.<username>.system-updates`. Package versions pinned
 inside custom `.nix` derivations still require explicit version changes.

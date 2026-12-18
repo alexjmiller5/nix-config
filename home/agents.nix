@@ -5,113 +5,11 @@
   ...
 }:
 
-# User launchd agents (laptop): agent-config sync, simulator prune, and
-# login items as RunAtLoad agents (no TCC prompts, fully declarative - the
-# System Settings login-item list stays empty; the login-items-empty manual
-# step below covers the one-time clear).
+# User launchd agents (laptop): login items as RunAtLoad agents (no TCC
+# prompts, fully declarative - the System Settings login-item list stays
+# empty; the login-items-empty manual step below covers the one-time clear),
+# plus the shared agent-config sync and simulator prune jobs.
 let
-  # Commit → pull --rebase → push for the agent-config working clone.
-  # Robot commits are unsigned; remote sync uses the enrolled operator auth.
-  # Conflicts abort loudly via notification and leave the repo pre-pull.
-  # Daily + RunAtLoad; launchd runs missed calendar jobs on wake, so this
-  # effectively also fires when the lid opens after 10:00 passed asleep. Both
-  # of those beat the network up, so the run waits for it (see below).
-  # writeShellApplication (not writeShellScript): the most complex bash in
-  # the repo gets shellcheck at build time; strict mode comes with it.
-  agentConfigSync = pkgs.writeShellApplication {
-    name = "agent-config-sync";
-    text = ''
-      export PATH="/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/usr/bin:/bin"
-      cd "$HOME/.config/agent-config"
-
-      # Claude auto-memory: adopt any new ~/.claude/projects/<slug>/memory dir
-      # into the repo, then (re)link every repo memory dir back out. Runs before
-      # the commit below, so new memories ride the same daily snapshot; RunAtLoad
-      # means a fresh machine gets its links at first login. Laptop-only — the
-      # mini pulls --ff-only, so memories written there stay machine-local.
-      # >>> claude-memory (extracted verbatim by tests/claude-memory.sh) >>>
-      for dir in "$HOME"/.claude/projects/*/memory; do
-        # repo copy deleted (here or by a pull): drop the dangling link, else
-        # writes through it fail silently and that project loses its memories
-        if [ -L "$dir" ] && [ ! -e "$dir" ]; then rm "$dir"; fi
-        [ -d "$dir" ] && [ ! -L "$dir" ] && [ -n "$(ls -A "$dir")" ] || continue
-        slug=$(basename "$(dirname "$dir")")
-        if [ -e "memory/$slug" ]; then
-          echo "claude-memory: both $dir and memory/$slug exist — merge by hand" >&2
-        else
-          mv "$dir" "memory/$slug"
-        fi
-      done
-      for src in memory/*/; do
-        [ -d "$src" ] || continue
-        dst="$HOME/.claude/projects/$(basename "$src")/memory"
-        rmdir "$dst" 2>/dev/null || true   # empty local dir: safe to replace
-        if [ -e "$dst" ] && [ ! -L "$dst" ]; then continue; fi
-        mkdir -p "$(dirname "$dst")"
-        ln -sfn "$PWD/''${src%/}" "$dst"
-      done
-      # <<< claude-memory <<<
-
-      # A markdown round-trip occasionally rewrites a SKILL.md's YAML
-      # frontmatter fences (--- becomes *** plus a setext underline), which
-      # silently stops that skill triggering. Repair before staging so the
-      # damage can never ride a snapshot into history the way it has twice.
-      ${pkgs.python3}/bin/python3 scripts/fix-skill-frontmatter || true
-
-      git add -A
-      git diff --cached --quiet || git -c commit.gpgsign=false commit -m "auto: config snapshot ($(hostname -s))" || {
-        /usr/bin/osascript -e 'display notification "snapshot commit blocked (secret scan) - see ~/Library/Logs/agent-config-sync.log" with title "agent-config sync"'
-        exit 1
-      }
-      # Login and wake both fire this before the network is up, and the op-backed
-      # credential helper then comes back empty, so every git op fails as "auth".
-      # Wait up to 15min for the remote to answer rather than skipping the run;
-      # give up silently (next login/calendar run retries) so the notification
-      # below means an actual conflict and nothing else.
-      # >>> wait-for-remote (extracted verbatim by tests/wait-for-remote.sh) >>>
-      online=
-      for _ in $(seq 60); do
-        git ls-remote origin >/dev/null 2>&1 && { online=1; break; }
-        sleep 15
-      done
-      [ -n "$online" ] || exit 0
-      # <<< wait-for-remote <<<
-      if ! git pull --rebase origin main; then
-        git rebase --abort 2>/dev/null || true
-        /usr/bin/osascript -e 'display notification "sync conflict — resolve manually in agent-config" with title "agent-config sync"'
-        exit 1
-      fi
-      git push origin main
-
-      # agent-config-public: the sibling PUBLIC clone (generic skills, reached
-      # from agent-config/skills via committed relative symlinks). Same
-      # snapshot flow; no memory pass of its own, and the frontmatter repair
-      # above already writes through the skills symlinks into this clone.
-      # Network is known up here (wait-for-remote gated the private push).
-      cd "$HOME/.config/agent-config-public"
-      git add -A
-      git diff --cached --quiet || git -c commit.gpgsign=false commit -m "auto: config snapshot ($(hostname -s))" || {
-        /usr/bin/osascript -e 'display notification "snapshot commit blocked (secret scan, agent-config-public) - see ~/Library/Logs/agent-config-sync.log" with title "agent-config sync"'
-        exit 1
-      }
-      if ! git pull --rebase origin main; then
-        git rebase --abort 2>/dev/null || true
-        /usr/bin/osascript -e 'display notification "sync conflict - resolve manually in agent-config-public" with title "agent-config sync"'
-        exit 1
-      fi
-      git push origin main
-    '';
-  };
-
-  # Monthly: delete iOS simulator runtimes unused for 30+ days (each is
-  # 5-8 GB; Xcode re-downloads on demand so over-deleting costs a download,
-  # not breakage) and clear simulator devices orphaned by removed runtimes.
-  simulatorPrune = pkgs.writeShellScript "simulator-prune" ''
-    set -uo pipefail
-    /usr/bin/xcrun simctl runtime delete --notUsedSinceDays 30 || true
-    /usr/bin/xcrun simctl delete unavailable || true
-  '';
-
   # Use Launch Services for Hammerspoon so login-agent reloads reuse its
   # running instance and its single IPC port. Raycast starts directly so its
   # global hooks are ready sooner.
@@ -119,75 +17,53 @@ let
     "Raycast"
   ];
 
-  loginItem = app: {
-    enable = true;
-    config = {
-      Label = "com.alexmiller.login.${lib.toLower (lib.replaceStrings [ " " ] [ "-" ] app)}";
-      ProgramArguments =
-        if lib.elem app directLoginApps then
-          [ "/Applications/${app}.app/Contents/MacOS/${app}" ]
-        else
-          [
-            "/usr/bin/open"
-            "-g"
-            "-j"
-            "-a"
-            app
-          ];
-      RunAtLoad = true;
-    }
-    // lib.optionalAttrs (lib.elem app directLoginApps) {
-      ProcessType = "Interactive";
+  slug = app: lib.toLower (lib.replaceStrings [ " " ] [ "-" ] app);
+  loginItem =
+    app:
+    let
+      label = "login-${slug app}";
+    in
+    {
+      enable = true;
+      config = {
+        Label = "com.alexmiller.login.${slug app}";
+        ProgramArguments =
+          if lib.elem app directLoginApps then
+            [ "/Applications/${app}.app/Contents/MacOS/${app}" ]
+          else
+            [
+              "/usr/bin/open"
+              "-g"
+              "-j"
+              "-a"
+              app
+            ];
+        RunAtLoad = true;
+        # A launch failure (app missing or renamed) is otherwise invisible.
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/${label}.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/${label}.log";
+      }
+      // lib.optionalAttrs (lib.elem app directLoginApps) {
+        ProcessType = "Interactive";
+      };
     };
-  };
 in
 {
-  imports = [ ../modules/manual-steps.nix ];
+  imports = [
+    ../modules/manual-steps.nix
+    ./agent-config-sync.nix
+    ./simulator-prune.nix
+  ];
 
-  launchd.agents = {
-    agent-config-sync = {
-      enable = true;
-      config = {
-        Label = "com.alexmiller.agent-config-sync";
-        # launchd does not source shell init; select the gh wrapper's enrolled
-        # operator credential through the existing agent-op-env.sh seam.
-        EnvironmentVariables.AGENT_SHELL = "repo-sync";
-        ProgramArguments = [ (lib.getExe agentConfigSync) ];
-        RunAtLoad = true;
-        StartCalendarInterval = [
-          {
-            Hour = 10;
-            Minute = 0;
-          }
-        ];
-        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/agent-config-sync.log";
-        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/agent-config-sync.log";
-      };
-    };
+  # The laptop is authoritative for every agent-config path, so nothing is
+  # discarded here. nix-secrets carries the private ssh host blocks.
+  services.agent-config-sync = {
+    enable = true;
+    pullOnlyRepos = [ "${config.home.homeDirectory}/.config/nix-secrets" ];
+  };
 
-    simulator-prune = {
-      enable = true;
-      config = {
-        Label = "com.alexmiller.simulator-prune";
-        ProgramArguments = [ "${simulatorPrune}" ];
-        StartCalendarInterval = [
-          {
-            Day = 1;
-            Hour = 9;
-            Minute = 45;
-          }
-        ];
-        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/simulator-prune.log";
-        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/simulator-prune.log";
-      };
-    };
-  }
-  // lib.listToAttrs (
-    map
-      (
-        app:
-        lib.nameValuePair "login-${lib.toLower (lib.replaceStrings [ " " ] [ "-" ] app)}" (loginItem app)
-      )
+  launchd.agents = lib.listToAttrs (
+    map (app: lib.nameValuePair "login-${slug app}" (loginItem app))
       # Current Open-at-Login list (2026-08-01 screenshot), minus:
       #  - FigmaAgent: Figma's self-registered helper — Figma owns it, leave it.
       [

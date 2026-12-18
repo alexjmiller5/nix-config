@@ -133,7 +133,7 @@ Path(dest).mkdir()
     assert "password=" not in result.stdout
     print("bootstrap: clone-only reads, existing clones skip, scoped helper, failures propagate")
 
-    for host, job in [("macbook-air", "agent-config-sync"), ("mac-mini", "agent-config-pull")]:
+    for host, job in [("macbook-air", "agent-config-sync"), ("mac-mini", "agent-config-sync")]:
         actual = json.loads(run("nix", "eval", "--json",
             f".#darwinConfigurations.{host}.config.home-manager.users", "--apply", f'''
             users: let hm = builtins.head (builtins.attrValues users); in {{

@@ -47,7 +47,7 @@ check:
     /usr/bin/ruby tests/flighty-install.rb
     python3 tests/finder-defaults.py
     python3 tests/macos-audio-volume.py
-    bash tests/upgrade-agent-casks.sh
+    python3 tests/hyper-key.py
     bash tests/agent-detect.sh
     bash tests/capture-snapshot-tcc.sh
     bash tests/agent-machine.sh
@@ -64,6 +64,8 @@ check:
     bash tests/wacli.sh
     bash tests/claude-memory.sh
     bash tests/wait-for-remote.sh
+    bash tests/agent-config-sync.sh
+    bash tests/log-rotate.sh
     python3 tests/rex-tab-title.py
     python3 tests/rex-startup.py
     bash tests/wifi-watchdog.sh
