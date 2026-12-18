@@ -22,7 +22,7 @@ jobs:
       - name: Install ruff and just
         run: |
           pipx install ruff
-          sudo apt-get update -qq && sudo apt-get install -y -qq just
+          sudo apt-get update -qq && sudo apt-get install -y -qq just expect
       - name: Lint (ruff, shellcheck)
         run: scripts/lint.sh
       - name: Portable tests
@@ -32,7 +32,8 @@ jobs:
   # tests. Every flake input is a public repository, so evaluation needs no
   # secret (the token below only lifts GitHub's anonymous rate limit). Nothing
   # is built beyond what evaluation itself imports; the system closures are
-  # built on the Macs at switch time.
+  # built on the Macs at switch time, so tests marked "requires: store" (they
+  # run programs out of the built system) stay local-only.
   macos:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -48,4 +49,4 @@ jobs:
       - name: Manuals are fresh
         run: just manual-fresh
       - name: Tests
-        run: scripts/run-tests.sh
+        run: TEST_SKIP=store scripts/run-tests.sh

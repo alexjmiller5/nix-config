@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# requires: nix
+# requires: nix store
 # The activation seed for ~/.claude.json: home-dir trust plus the built-in
 # computer-use MCP enabled for the home project, merged into whatever Claude
 # already persisted, idempotent, and never touching other keys.

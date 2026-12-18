@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# requires: macos
 """Exercise the real cleanup through the native bridge in disposable domains."""
 
 import json

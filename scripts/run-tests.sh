@@ -2,6 +2,10 @@
 # Runs every test under tests/, picked by extension, so a new test file is
 # never missed. A test names what it needs on a "# requires: nix macos" line
 # in its first ten lines; TEST_SKIP="nix macos" skips tests needing either.
+#   nix    evaluates the flake
+#   macos  uses macOS tools (defaults, osascript, BSD stat)
+#   store  runs programs out of the built system's store paths, so only a
+#          Mac that has built this config can run it
 # Usage: scripts/run-tests.sh [test-file ...]   (default: all of tests/)
 set -u
 cd "$(dirname "$0")/.." || exit 1

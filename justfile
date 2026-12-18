@@ -36,8 +36,9 @@ switch-laptop *nix_flags:
     sudo "$dr" switch --flake .#macbook-air "$@"
 
 # Run every test under tests/ (picked by extension, so a new file is never
-# missed). A test names its needs on a "# requires: nix macos" line;
-# TEST_SKIP="nix macos" skips those. Pass paths to run a subset.
+# missed). A test names its needs on a "# requires: nix macos store" line
+# (scripts/run-tests.sh explains each); TEST_SKIP="nix macos" skips those.
+# Pass paths to run a subset.
 test *tests:
     scripts/run-tests.sh {{tests}}
 

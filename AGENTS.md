@@ -30,7 +30,10 @@ The mini uses the system daemon. See README for enrollment and Rex.
   each host sets `peopleSyncOperator.commTokenReference` to its independent exact-stream credential.
 * `home/` — home-manager modules by concern: `common` (base identity; pulls
   `git.nix`, `git-signing.nix`, `git-hooks.nix`, `scripts.nix`, `cli-tools.nix`, `op-wrappers.nix`,
-  `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
+  `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`, plus the shell, alias,
+  agent and ssh modules both hosts share and the common halves of `opConnect` and
+  `machineVaultGit`; hosts add only their own ids), `agent-config.nix` (`agentConfig.path`,
+  the one place the agent-config checkout path is set),
   `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, and file transfer is disabled),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   1Password agent auth (the `op` router, `op-personal`, `op-auth`, the agent
@@ -186,11 +189,12 @@ The mini uses the system daemon. See README for enrollment and Rex.
   uses the mini desktop session; SSH shells cannot access its Keychain. The
   laptop runs no second consumer
 * `modules/` — darwin modules: `darwin-base.nix` + `macos-defaults.nix`
-  (both injected for every host by mkHost), `chrome-policy.nix` (declared
+  (both injected for every host by mkHost; darwin-base also carries the casks, tap and
+  machine-sa secret both Macs share), `chrome-policy.nix` (declared
   extension policy on both Macs and PWAs on the laptop), `chatgpt-chrome.nix`
   (opt-in Chrome Web Store install and native messaging manifests for the
   ChatGPT desktop app, enabled on the mini for Computer Use),
-  `notunes.nix` (laptop-only import),
+  `notunes.nix` (`services.notunes.enable`, laptop only),
   `dock-apps.nix` (the Dock list both hosts import; common apps keep the same
   order, and the laptop adds Rex among its own pins),
   `xcode-agent.nix` (Xcode build host setup, headless MCP grants and Apple's

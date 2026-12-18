@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# requires: nix
+# requires: nix store
 # Exercise the actual declared launch environment, not the login shell.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# requires: macos
 # The wacli wrapper body (home/wacli.sh) without 1Password or WhatsApp: op is a shell
 # stub and the binary a stub script. The linked-device session stays on disk only while
 # wacli runs, or when a write-back failed and the next run must push it.
