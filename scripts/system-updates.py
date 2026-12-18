@@ -1,30 +1,23 @@
 """Build, record and activate weekly flake updates from an isolated clone."""
 import argparse
+import functools
 from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import time
 
-from update_schedule import alert_once_today, defer
+import update_schedule
+from update_schedule import NETWORK_ERRORS, alert_once_today, defer, run, run_with_ping
+
+notify = functools.partial(
+    update_schedule.notify, 'System updates',
+    'Automatic system update failed. See system-updates.log.')
 
 
 class GitHubUnavailable(Exception):
     pass
-
-
-def run(args, cwd=None, capture=False, *, capture_errors=False):
-    result = subprocess.run(
-        args, cwd=cwd, text=True, timeout=7200,
-        stdout=subprocess.PIPE if capture else None,
-        stderr=subprocess.PIPE if capture_errors else None,
-    )
-    if result.stderr:
-        print(result.stderr, end='', file=sys.stderr, flush=True)
-    result.check_returncode()
-    return result
 
 
 def github_command(args, cwd=None, *, retry=True):
@@ -40,10 +33,7 @@ def github_command(args, cwd=None, *, retry=True):
                 'returned error: 429',
             )):
                 raise GitHubUnavailable('GitHub rate limit reached') from exc
-            if not any(message in error for message in (
-                'could not resolve host', 'could not resolve hostname',
-                'failed to connect', 'could not connect to server',
-                'connection timed out', 'operation timed out', 'connection reset',
+            if not any(message in error for message in NETWORK_ERRORS + (
                 'http error 502', 'http error 503', 'http error 504',
                 'returned error: 502', 'returned error: 503', 'returned error: 504',
             )):
@@ -86,13 +76,6 @@ def update(repo, host, state, force=False):
         run(['git', 'pull', '--ff-only'], repo)
 
 
-def notify():
-    subprocess.run([
-        '/usr/bin/osascript', '-e',
-        'display notification "Automatic system update failed. See system-updates.log." with title "System updates"',
-    ], check=False)
-
-
 def scheduled_update(repo, host, state, force=False):
     outage = state / 'github-unavailable-since'
     try:
@@ -113,5 +96,7 @@ if __name__ == '__main__':
     parser.add_argument('--host', required=True)
     parser.add_argument('--state', type=Path, required=True)
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--ping-url-file', type=Path)
     args = parser.parse_args()
-    raise SystemExit(scheduled_update(args.repo, args.host, args.state, args.force))
+    raise SystemExit(run_with_ping(
+        lambda: scheduled_update(args.repo, args.host, args.state, args.force), args.ping_url_file))

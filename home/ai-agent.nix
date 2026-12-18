@@ -17,6 +17,7 @@
   imports = [
     ../modules/manual-steps.nix
     ./agent-env.nix
+    ./automatic-updates.nix
     ./op-connect.nix
   ];
 
@@ -32,27 +33,13 @@
   ]
   ++ lib.optional config.aiAgent.withOp config.opAuth.package;
 
-  # Switches never upgrade casks, so a daily job keeps the agent CLI casks
-  # (claude, codex) current and strips their quarantine flags.
-  config.launchd.agents.brew-upgrade-agents = {
-    enable = true;
-    config = {
-      Label = "com.alexmiller.brew-upgrade-agents";
-      ProgramArguments = [
-        "${pkgs.bash}/bin/bash"
-        "${../scripts/upgrade-agent-casks.sh}"
-        "/opt/homebrew/bin/brew"
-      ];
-      StartCalendarInterval = [
-        {
-          Hour = 9;
-          Minute = 0;
-        }
-      ];
-      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/brew-upgrade-agents.log";
-      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/brew-upgrade-agents.log";
-    };
-  };
+  # Switches never upgrade casks, so the daily package job (when
+  # services.automatic-updates is enabled) keeps the agent CLI casks current
+  # and strips their quarantine flags.
+  config.services.automatic-updates.greedyCasks = [
+    "claude-code@latest"
+    "codex"
+  ];
 
   # Claude Code never persists home-dir trust acceptance to disk (session-only
   # by design), so launching `claude` from ~ re-prompts on every start. Seed
