@@ -47,13 +47,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # age-encrypted secrets, decrypted at activation via the host SSH key.
-    # darwin + home-manager follows: without them agenix pins its own copies
-    # (they showed up in flake.lock as darwin / home-manager_2).
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.darwin.follows = "nix-darwin";
-      inputs.home-manager.follows = "home-manager";
     };
     # Cherri language compiler (iOS Shortcuts) — not in nixpkgs; upstream ships a flake.
     cherri = {
