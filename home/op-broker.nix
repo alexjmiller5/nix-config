@@ -12,6 +12,8 @@ let
   cfg = config.programs.op-broker;
   broker = pkgs.writeShellScriptBin "op-broker" ''
     export OP_BROKER_OP="''${OP_BROKER_OP:-${pkgs._1password-cli}/bin/op}"
+    export OP_BROKER_SIGNIN_EXP="''${OP_BROKER_SIGNIN_EXP:-${../scripts/op-signin-pty.exp}}"
+    export PATH="${pkgs.expect}/bin:$PATH"
     ${lib.optionalString (cfg.notifyCommand != null) ''
       export OP_BROKER_NOTIFY="''${OP_BROKER_NOTIFY:-${cfg.notifyCommand}}"
     ''}

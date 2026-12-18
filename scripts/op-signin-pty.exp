@@ -2,7 +2,7 @@
 # Sign in to 1Password CLI with the account password from $OP_PW, driving
 # `op signin --raw` through a pty (op prompts only on a terminal). Prints the
 # session token alone on stdout; exits non-zero when no token came back.
-# Used by op-unlock --stdin (home/mac-mini.nix).
+# Run by op-broker's sign-in (home/op-broker.nix).
 log_user 0
 set timeout 60
 spawn $env(OP_BIN) signin --raw

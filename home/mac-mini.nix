@@ -225,9 +225,7 @@ in
     # op-unlock.sh, test in tests/op-unlock.sh; broker in home/op-broker.nix.
     (pkgs.writeShellApplication {
       name = "op-unlock";
-      runtimeInputs = [ pkgs._1password-cli pkgs.expect ];
       text = ''
-        signin_exp=${../scripts/op-signin-pty.exp}
         ${builtins.readFile ./op-unlock.sh}
       '';
     })

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Behavioral test for the op-unlock body (home/op-unlock.sh) with op, op-broker,
-# launchctl, ssh and expect stubbed: a sign-in hands its token to the broker
-# and never to a file, a wrong password leaves the open window alone, request
+# Behavioral test for the op-unlock body (home/op-unlock.sh) with op-broker,
+# launchctl and ssh stubbed: both unlock paths hand the password to the
+# broker's sign-in (never a file), a failed sign-in fails the unlock, request
 # stays quiet while a window is open, and the legacy session file goes away.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -14,14 +14,12 @@ bashbin=$(command -v bash)   # /bin/bash 3.2 chokes on an empty "$@" under set -
 home="$stub/home"
 
 mkstub() { printf '#!/bin/sh\n%s\n' "$2" > "$stub/$1"; chmod +x "$stub/$1"; }
-mkstub op 'echo "op $* config=$OP_CONFIG_DIR" >> "$STUB_LOG"; [ "$1" = signin ] && echo token-typed'
 mkstub op-broker 'case "$1" in
-  load) echo "load $2 $(cat)" >> "$STUB_LOG" ;;
+  signin) pw=$(cat); echo "signin $2" >> "$STUB_LOG"; [ "$pw" = right ] ;;
   status) cat "$STUB_STATUS" ;;
   *) echo "broker $1" >> "$STUB_LOG" ;; esac'
 mkstub launchctl 'echo "launchctl $1" >> "$STUB_LOG"'
 mkstub ssh 'echo ssh >> "$STUB_LOG"'
-mkstub expect '[ "$OP_PW" = right ] || { echo "You are not currently signed in" >&2; exit 1; }; echo "token-new config=$OP_CONFIG_DIR"'
 
 reset() { # reset <broker status line>
   rm -r "$home" 2>/dev/null || true
@@ -33,10 +31,9 @@ reset() { # reset <broker status line>
 run() {
   env -i PATH="$stub:/usr/bin:/bin" HOME="$home" STUB_LOG="$stub/log" STUB_STATUS="$stub/status" \
     ${SA:+OP_SERVICE_ACCOUNT_TOKEN=sa-token} \
-    "$bashbin" --norc --noprofile -euo pipefail -c 'signin_exp=/stub.exp; . ./home/op-unlock.sh' op-unlock "$@"
+    "$bashbin" --norc --noprofile -euo pipefail -c '. ./home/op-unlock.sh' op-unlock "$@"
 }
 calls() { grep -c "^$1" "$stub/log" || true; }
-cfgdir="$home/.local/state/op-broker/op-config"
 
 reset "unlocked until x"
 SA=1 run request "need Personal" >/dev/null
@@ -47,16 +44,13 @@ SA=1 run request "need Personal" >/dev/null
 
 reset locked
 echo wrong | run --stdin 24 >/dev/null 2>&1 && fail "--stdin: wrong password reported success"
-[ "$(calls load)" = 0 ] || fail "--stdin: wrong password replaced the broker session"
-echo right | run --stdin 24 >/dev/null
-grep -q "^load 24 token-new config=$cfgdir$" "$stub/log" || fail "--stdin: token not signed in under the broker config or not handed over"
-[ -e "$cfgdir/config" ] || fail "--stdin: broker config dir has no account config"
+echo right | run --stdin 24 >/dev/null || fail "--stdin: right password failed"
+grep -q "^signin 24$" "$stub/log" || fail "--stdin: password not handed to the broker sign-in"
 
 reset locked
-run 6 >/dev/null
-grep -q "^op signin --raw config=$cfgdir$" "$stub/log" || fail "tty unlock: signin not under the broker config"
-grep -q "^load 6 token-typed$" "$stub/log" || fail "tty unlock: token not handed to the broker"
+echo right | run 6 >/dev/null 2>&1 || fail "tty unlock failed"
+grep -q "^signin 6$" "$stub/log" || fail "tty unlock: password not handed to the broker sign-in"
 [ ! -e "$home/.local/state/op/personal-session" ] || fail "legacy session file survived an unlock"
-! grep -rq token- "$home" || fail "a session token reached disk"
+! grep -rq right "$home" || fail "the password reached disk"
 
 echo "op-unlock: all checks passed"

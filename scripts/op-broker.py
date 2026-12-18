@@ -7,7 +7,9 @@ The session token never touches disk, and op runs against a private config
 directory so its daemon is not shared with (and restarted by) other op clients.
 
   op-broker serve                      launchd job
-  op-broker load HOURS < token         op-unlock hands over a fresh session
+  op-broker signin HOURS < password    op-unlock: sign in here, inside the broker's own
+                                       process tree, so op's session daemon outlives the
+                                       ssh session that typed the password
   op-broker status | lock
   op-broker call -- <op args>          op-personal on this machine
   op-broker wait ID                    result of an approved request
@@ -152,6 +154,31 @@ class Broker:
         log(f"window opened for {hours:g}h")
         return {"ok": True}
 
+    def signin(self, password, hours):
+        user_config = Path(ENV["HOME"]) / ".config/op/config"
+        OP_CONFIG.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if not (OP_CONFIG / "config").exists() and user_config.exists():
+            shutil.copyfile(user_config, OP_CONFIG / "config")
+        env = {k: v for k, v in self.op_env().items() if not k.startswith("OP_SESSION")}
+        env |= {"OP_BIN": ENV.get("OP_BROKER_OP", "op"), "OP_PW": password}
+        try:
+            r = subprocess.run(["expect", "-f", ENV["OP_BROKER_SIGNIN_EXP"]], env=env,
+                               capture_output=True, text=True, timeout=90)
+        except (OSError, KeyError, subprocess.TimeoutExpired) as error:
+            return {"error": f"sign-in failed: {error}"}
+        finally:
+            del env
+        token = r.stdout.strip()
+        if r.returncode or not token:
+            log("sign-in failed: " + (r.stderr.strip().splitlines() or ["no token"])[-1])
+            return {"error": "sign-in failed: " + (r.stderr.strip() or "no token")}
+        if self.token:  # replacing an open window: end the old session quietly
+            self.generation += 1
+            old, self.token = self.token, None
+            subprocess.run([ENV.get("OP_BROKER_OP", "op"), "signout"], env=self.op_env(old),
+                           capture_output=True, check=False)
+        return self.load(token, hours)
+
     def purge(self):
         now = time.time()
         for rid, r in list(self.requests.items()):
@@ -164,8 +191,8 @@ class Broker:
         kind = req.get("op")
         with self.lock:
             self.purge()
-        if kind == "load":
-            return self.load(req["token"], float(req["hours"]))
+        if kind == "signin":
+            return self.signin(req["password"], float(req["hours"]))
         if kind == "status":
             return {"unlocked": bool(self.token), "until": self.deadline if self.token else None}
         if kind == "lock":
@@ -367,11 +394,15 @@ def main(argv):
     cmd, rest = argv[0], argv[1:]
     if cmd == "serve":
         return serve()
-    if cmd == "load":
-        token = sys.stdin.readline().strip()
-        if not token:
-            raise SystemExit("op-broker: no session token on stdin")
-        ask({"op": "load", "token": token, "hours": rest[0] if rest else "24"})
+    if cmd == "signin":
+        password = sys.stdin.readline().rstrip("\n")
+        if not password:
+            raise SystemExit("op-broker: no password on stdin")
+        r = ask({"op": "signin", "password": password, "hours": rest[0] if rest else "24"})
+        del password
+        if "error" in r:
+            print(f"op-broker: {r['error']}", file=sys.stderr)
+            return 1
         return 0
     if cmd == "status":
         r = ask({"op": "status"})

@@ -50,13 +50,16 @@ class BrokerTests(unittest.TestCase):
         self.op = self.root / "op"
         self.op.write_text(FAKE_OP)
         self.op.chmod(0o700)
-        (self.root / "live").write_text("tok-1")
+        (self.root / "live").write_text(f"tok-1 {self.root}/state/op-broker/op-config")
+        exp = self.root / "signin.exp"
+        exp.write_text('if {$env(OP_PW) ne "right"} { puts stderr "You are not currently signed in"; exit 1 }\n'
+                       'puts "tok-1 $env(OP_CONFIG_DIR)"\n')
         self.env = {
             "PATH": "/usr/bin:/bin", "HOME": str(self.root / "home"),
             "XDG_STATE_HOME": str(self.root / "state"), "FAKE_STATE": str(self.root),
             "OP_BROKER_OP": str(self.op), "OP_BROKER_PING": "0.3",
             "OP_BROKER_WAIT": "1", "OP_BROKER_NOTIFY": f"cat > {self.root}/notified",
-            "OP_SERVICE_ACCOUNT_TOKEN": "agent-sa",
+            "OP_SERVICE_ACCOUNT_TOKEN": "agent-sa", "OP_BROKER_SIGNIN_EXP": str(exp),
         }
         self.server = subprocess.Popen([sys.executable, BROKER, "serve"], env=self.env)
         self.addCleanup(lambda: (self.server.kill(), self.server.wait()))
@@ -71,7 +74,7 @@ class BrokerTests(unittest.TestCase):
                               input=stdin, capture_output=True, text=True, cwd=cwd, timeout=20)
 
     def unlock(self, hours="1"):
-        r = self.cli("load", hours, stdin="tok-1\n")
+        r = self.cli("signin", hours, stdin="right\n")
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def calls(self):
@@ -88,6 +91,8 @@ class BrokerTests(unittest.TestCase):
         self.assertIn("op-unlock", r.stderr)
         self.unlock()
         self.assertIn("unlocked", self.cli("status").stdout)
+        self.assertNotEqual(self.cli("signin", "1", stdin="wrong\n").returncode, 0)
+        self.assertIn("unlocked", self.cli("status").stdout, "a wrong password ended the open window")
         on_disk = subprocess.run(["grep", "-r", "tok-1", str(self.root / "state"), str(self.root / "home")],
                                  capture_output=True)
         self.assertNotEqual(on_disk.returncode, 0, "session token written to disk")
