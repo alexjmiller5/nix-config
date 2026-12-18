@@ -500,7 +500,7 @@ in
   # (agent-config fan-out symlinks come from home/agent-config-links.nix.)
 
   # Claude auto-memory lives in agent-config/memory/<cwd-slug>/, adopted and
-  # linked by the agent-config-sync agent (home/agent-config-sync.nix) — not here, so
+  # linked by the agent-config-sync agent (home/agent-config-sync.nix) - not here, so
   # adoption happens before that agent's commit rather than only at switch.
 
   # Hammerspoon profile selector — read by ~/.hammerspoon/init.lua at load.
