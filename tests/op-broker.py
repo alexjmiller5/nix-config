@@ -5,6 +5,7 @@ the window ends (with a logged reason) at its deadline or when the session dies.
 
 import json
 import os
+import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,8 @@ with open(state / "calls", "a") as f:
 token = next((v for k, v in os.environ.items() if k.startswith("OP_SESSION_")), "")
 if sys.argv[1:2] == ["signout"]:
     sys.exit(0)
+if (state / "silent").exists():
+    sys.exit(1)
 if token != (state / "live").read_text().strip():
     print("[ERROR] You are not currently signed in", file=sys.stderr)
     sys.exit(1)
@@ -183,6 +186,80 @@ class BrokerTests(unittest.TestCase):
         time.sleep(1.5)
         self.assertIn("locked", self.cli("status").stdout)
         self.assertIn("deadline", (self.root / "state/op-broker/op-broker.log").read_text())
+
+    def test_window_ends_when_the_session_check_fails_without_output(self):
+        self.unlock()
+        (self.root / "silent").write_text("")
+        for _ in range(60):
+            if self.cli("status").stdout.strip() == "locked":
+                break
+            time.sleep(0.1)
+        self.assertEqual(self.cli("status").stdout.strip(), "locked")
+        self.assertIn("session check failed: no output", (self.root / "state/op-broker/op-broker.log").read_text())
+
+    def test_deadline_holds_when_the_keepalive_thread_cannot_read_the_config(self):
+        self.unlock("0.0005")  # 1.8 s
+        (self.root / "state/op-broker/op-config/config").write_text("not json")
+        time.sleep(2.3)
+        self.assertEqual(self.cli("status").stdout.strip(), "locked")
+        r = self.cli("call", "--", "read", "op://v/i/pw")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("locked", r.stderr)
+        self.assertNotIn("secret-for", r.stdout)
+
+
+class DeadlineWithoutKeepaliveTests(unittest.TestCase):
+    """Every request path ends an expired window itself; no keepalive thread runs here."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(dir="/tmp")
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        spec = importlib.util.spec_from_file_location("op_broker", BROKER)
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+        self.mod.STATE = self.root
+        self.mod.LOG = self.root / "op-broker.log"
+        self.mod.OP_CONFIG = self.root / "op-config"
+        self.mod.OP_CONFIG.mkdir()
+        (self.mod.OP_CONFIG / "config").write_text(json.dumps({"accounts": [{"shorthand": "my"}]}))
+        calls = self.root / "calls"
+        op = self.root / "op"
+        op.write_text(f'#!/bin/sh\necho "$@" >> {calls}\necho ran\n')
+        op.chmod(0o700)
+        self.mod.ENV = {**os.environ, "OP_BROKER_OP": str(op)}
+        self.calls = lambda: calls.read_text() if calls.exists() else ""
+        self.broker = self.mod.Broker()
+        self.broker.token, self.broker.deadline = "tok", time.time() - 1
+
+    def test_status_reports_locked_and_ends_the_window(self):
+        self.assertEqual(self.broker.handle({"op": "status"}), {"unlocked": False, "until": None})
+        self.assertIsNone(self.broker.token)
+        self.assertIn("signout", self.calls())
+        self.assertIn("deadline", self.mod.LOG.read_text())
+
+    def test_read_is_refused(self):
+        reply = self.broker.handle({"op": "call", "args": ["read", "op://v/i/f"], "run": None})
+        self.assertIn("locked", reply.get("error", ""))
+        self.assertNotIn("read", self.calls())
+
+    def test_write_is_not_queued(self):
+        reply = self.broker.handle({"op": "call", "args": ["item", "delete", "x"], "run": None})
+        self.assertIn("locked", reply.get("error", ""))
+        self.assertEqual(self.broker.requests, {})
+
+    def test_approval_is_refused_and_nothing_runs(self):
+        self.broker.requests["r1"] = {"id": "r1", "state": "pending", "created": time.time(), "summary": "s",
+                                      "req": {"args": ["item", "delete", "x"], "run": None}, "cwd": None}
+        reply = self.broker.handle({"op": "decide", "ids": ["r1"], "approve": True})
+        self.assertIn("locked", reply.get("error", ""))
+        self.assertEqual(self.broker.requests["r1"]["state"], "pending")
+        time.sleep(0.3)
+        self.assertNotIn("item delete", self.calls())
+
+    def test_a_window_inside_its_deadline_still_answers(self):
+        self.broker.deadline = time.time() + 60
+        self.assertTrue(self.broker.handle({"op": "status"})["unlocked"])
 
 
 if __name__ == "__main__":

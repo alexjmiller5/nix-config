@@ -102,13 +102,18 @@ class Broker:
                if k not in ("OP_SERVICE_ACCOUNT_TOKEN", "OP_CONNECT_HOST", "OP_CONNECT_TOKEN")
                and not k.startswith("OP_SESSION")}
         env["OP_CONFIG_DIR"] = str(OP_CONFIG)
-        accounts = json.loads((OP_CONFIG / "config").read_text()).get("accounts", [])
+        try:
+            accounts = json.loads((OP_CONFIG / "config").read_text()).get("accounts", [])
+        except (OSError, ValueError, AttributeError):  # no session variable: op answers "not signed in"
+            accounts = []
         for a in accounts:
             if a.get("shorthand"):
                 env["OP_SESSION_" + a["shorthand"]] = token or self.token or ""
         return env
 
     def op(self, args, cwd=None, stdin=None):
+        if self.expired():
+            return {"code": 1, "stdout": "", "stderr": b64(b"op-broker: locked\n")}
         try:
             r = subprocess.run([ENV.get("OP_BROKER_OP", "op"), *args], env=self.op_env(),
                                cwd=cwd if cwd and os.path.isdir(cwd) else None,
@@ -122,24 +127,43 @@ class Broker:
             token, self.token = self.token, None
         if not token:
             return
-        subprocess.run([ENV.get("OP_BROKER_OP", "op"), "signout"], env=self.op_env(token),
-                       capture_output=True, check=False)
         log(f"window ended: {why}")
+        try:
+            subprocess.run([ENV.get("OP_BROKER_OP", "op"), "signout"], env=self.op_env(token),
+                           capture_output=True, check=False, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as error:  # the window is closed either way
+            log(f"signout failed: {error}")
+
+    def expired(self):
+        """True when locked. Every request path asks, so the deadline holds without the keepalive thread."""
+        if self.token and time.time() >= self.deadline:
+            self.end("deadline")
+        return not self.token
 
     def keepalive(self, generation):
+        try:
+            why = self.watch(generation)
+        except Exception as error:  # a crashed watcher must not leave the window open
+            why = f"keepalive failed: {error!r}"
+        if why and generation == self.generation:
+            self.end(why)
+
+    def watch(self, generation):
+        """Why this window must end; None once it is closed or replaced."""
         while True:
             time.sleep(min(PING, max(self.deadline - time.time(), 0.05)))
             if generation != self.generation or not self.token:
-                return
+                return None
             if time.time() >= self.deadline:
-                return self.end("deadline")
+                return "deadline"
             for _ in range(5):  # one failed check is usually the network
                 r = self.op(["vault", "list"])
                 if r["code"] == 0 or generation != self.generation:
                     break
                 time.sleep(PING / 10 if PING < 60 else 60)
             else:
-                return self.end("session check failed: " + unb64(r["stderr"]).decode().strip().splitlines()[-1:][0])
+                lines = unb64(r["stderr"]).decode(errors="replace").strip().splitlines()
+                return "session check failed: " + (lines[-1] if lines else "no output")
 
     def load(self, token, hours):
         user_config = Path(ENV["HOME"]) / ".config/op/config"
@@ -193,15 +217,16 @@ class Broker:
             self.purge()
         if kind == "signin":
             return self.signin(req["password"], float(req["hours"]))
+        locked = self.expired()
         if kind == "status":
-            return {"unlocked": bool(self.token), "until": self.deadline if self.token else None}
+            return {"unlocked": not locked, "until": None if locked else self.deadline}
         if kind == "lock":
             self.generation += 1
             was = bool(self.token)
             self.end("locked by op-unlock lock")
             return {"was_unlocked": was}
         if kind == "call":
-            if not self.token:
+            if locked:
                 return {"error": "locked: ask Alex to run op-unlock (op-unlock request \"<why>\")"}
             args = req["args"]
             if req.get("run") is None and is_read(args):
@@ -220,7 +245,7 @@ class Broker:
                                  "created": r["created"]}
                                 for r in self.requests.values() if r["state"] == "pending"]}
         if kind == "decide":
-            if req["approve"] and not self.token:
+            if req["approve"] and locked:
                 return {"error": "locked: run op-unlock first, then approve again"}
             for rid in req["ids"]:
                 r = self.requests.get(rid)
