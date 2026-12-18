@@ -5,9 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# A run in flight finishes; of the pushes that arrive meanwhile only the newest waits.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
