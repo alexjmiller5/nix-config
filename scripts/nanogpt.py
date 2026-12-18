@@ -1,22 +1,24 @@
-"""Single-question Pi client. Only explicit, reviewed text reaches the provider."""
+"""NanoGPT account sign-in and key delivery.
+
+Device-login flow: `nanogpt login` prints an approval URL, you approve in any
+browser signed in to NanoGPT, and the resulting key is stored only in this
+Mac's login Keychain. The key is never printed by login. `nanogpt exec <cmd>`
+runs a command with NANOGPT_API_KEY set from the Keychain, so Pi (or any
+OpenAI-compatible client) can reach NanoGPT without the key touching argv.
+"""
 import argparse
 import ctypes as c
 import hmac
 import json
 import os
-from pathlib import Path
-import re
-import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
 
-BASE = "https://api.nano-gpt.com/api/v1"
-MODEL = "moonshotai/kimi-k3.1-pro"
-SERVICE = b"pi-kimi.nanogpt"
+SERVICE = b"NanoGPT"
 ACCOUNT = b"api"
+REAUTH = "NanoGPT sign-in missing or expired. Run: nanogpt login"
 
 
 def keychain(action, value=None):
@@ -52,7 +54,7 @@ def keychain(action, value=None):
 
 def device_start():
     req = urllib.request.Request("https://nano-gpt.com/api/cli-login/start",
-        data=json.dumps({"client_name": "pi-kimi"}).encode(),
+        data=json.dumps({"client_name": "nanogpt-cli"}).encode(),
         headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
@@ -76,9 +78,9 @@ def device_poll(device_code, interval, expires_in):
                 body = {}
             detail = body.get("status") or body.get("error") or ""
             if err.code in (409, 410) or detail in ("expired", "consumed"):
-                raise RuntimeError("Sign-in code expired or was already used. Run pi-kimi login again.")
+                raise RuntimeError("Sign-in code expired or was already used. Run nanogpt login again.")
             if err.code == 404 or detail == "invalid_code":
-                raise RuntimeError("Sign-in code was rejected. Run pi-kimi login again.")
+                raise RuntimeError("Sign-in code was rejected. Run nanogpt login again.")
             raise
         if obj.get("status") == "approved":
             return obj.get("key")
@@ -91,7 +93,7 @@ def login():
     if not url or not info.get("device_code"):
         raise RuntimeError("NanoGPT did not return a usable sign-in request.")
     print("Open this URL in any browser already signed in to NanoGPT", flush=True)
-    print("(your MacBook is fine - it need not be this Mac):\n", flush=True)
+    print("(a different device, such as your laptop, is fine):\n", flush=True)
     print("  " + url + "\n", flush=True)
     if info.get("user_code"):
         print(f"Confirm the page shows this code: {info['user_code']}\n", flush=True)
@@ -105,74 +107,50 @@ def login():
     print("Saved and verified in this Mac's Keychain. No inference request made.")
 
 
-def invoke(question, key, role):
-    with tempfile.TemporaryDirectory(prefix="pi-kimi-") as tmp:
-        cfg = {"providers":{"nano-text":{"baseUrl":BASE,"api":"openai-completions",
-               "apiKey":"$KIMI_SESSION_KEY","models":[{"id":MODEL,"contextWindow":1048576,
-               "maxTokens":4096,"input":["text"]}]}}}
-        Path(tmp,"models.json").write_text(json.dumps(cfg))
-        env = {"HOME":tmp,"PATH":"/usr/bin:/bin","PI_CODING_AGENT_DIR":tmp,
-               "PI_OFFLINE":"1","KIMI_SESSION_KEY":key,"LANG":"en_US.UTF-8"}
-        res = subprocess.run([os.environ["PI_KIMI_BIN"],"--no-tools","--no-mcp","--no-session",
-            "--no-skills","--no-context-files","--no-extensions","--no-themes","--no-prompt-templates",
-            "--no-approve","--provider","nano-text","--model",MODEL,"--system-prompt",role,"-p"],
-            cwd=tmp,env=env,input=question,text=True,capture_output=True,timeout=600)
-        if res.returncode or not res.stdout.strip():
-            raise RuntimeError("Pi request failed. Check NanoGPT authorization, model access and balance.")
-        return res.stdout.replace(key,"[redacted]")
+def run_exec(argv):
+    if not argv:
+        sys.exit("Usage: nanogpt exec <command> [args...]")
+    key = keychain("read")
+    if not key:
+        sys.exit(REAUTH)
+    os.execvpe(argv[0], argv, dict(os.environ, NANOGPT_API_KEY=key))
 
 
 def ask(message):
-    with open("/dev/tty","r") as tty, open("/dev/tty","w") as output:
+    with open("/dev/tty", "r") as tty, open("/dev/tty", "w") as output:
         output.write(message + " [y/N] ")
         output.flush()
-        return tty.readline().strip().lower()=="y"
-
-
-def review(question):
-    if not question.strip() or len(question.encode())>12000 or re.search(
-        r"(?i)authorization:|\bbearer\s+|\bsk-[\w-]{10,}|-----BEGIN .*PRIVATE KEY|\bcookie:|\bop://|\bgh[pousr]_", question):
-        raise ValueError("Use non-sensitive text up to 12,000 bytes. Remove any credentials.")
-    print("Standard Kimi via NanoGPT. Text only. No files, browser or tools.\n",question,flush=True)
-    if not ask("Send this text and the Kimi role for one metered answer?"):
-        print("Canceled.")
-        return
-    role = Path(os.environ["PI_KIMI_ROLE"]).read_text()
-    host = {"mini":"Mac mini","macbook":"MacBook Air"}.get(os.getenv("AGENT_MACHINE"),"unknown")
-    role += f"\nCurrent host: {host}. Text-only consultation. You have no tools. Never request secrets. Do not claim to take actions."
-    key = keychain("read")
-    if not key:
-        raise RuntimeError("Sign in first with pi-kimi login.")
-    print(clean(invoke(question,key,role)))
-
-
-def clean(text):
-    return "".join(ch for ch in text if ch.isprintable() or ch in "\n\t")
+        return tty.readline().strip().lower() == "y"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["login","status","logout","ask"],default="ask",nargs="?")
-    action=parser.parse_args().action
-    if action=="status":
+    parser.add_argument("action", choices=["login", "status", "logout", "print-key", "exec"],
+                        default="status", nargs="?")
+    if len(sys.argv) >= 2 and sys.argv[1] == "exec":
+        return run_exec(sys.argv[2:])
+    action = parser.parse_args().action
+    if action == "status":
         print("Credential present (local check only)." if keychain("read") else "Not signed in.")
-    elif action=="login":
+    elif action == "login":
         if not keychain("read") or ask("Replace this Mac's existing credential?"):
             login()
-    elif action=="logout":
+    elif action == "logout":
         if ask("Remove this Mac's credential? Revoke the key separately at NanoGPT."):
             keychain("delete")
-    else:
-        prompt = input("Public question: ") if sys.stdin.isatty() else sys.stdin.read(12001)
-        review(clean(prompt))
+    elif action == "print-key":
+        key = keychain("read")
+        if not key:
+            sys.exit(REAUTH)
+        print(key)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     try:
         main()
-    except (KeyboardInterrupt,EOFError):
+    except (KeyboardInterrupt, EOFError):
         sys.exit("Canceled.")
-    except (RuntimeError,ValueError) as err:
+    except (RuntimeError, ValueError) as err:
         sys.exit(str(err))
-    except (OSError,subprocess.SubprocessError):
-        sys.exit("Could not complete the request. Check Keychain, Chrome, connectivity and terminal access.")
+    except (OSError, urllib.error.URLError):
+        sys.exit("Could not complete the request. Check Keychain, connectivity and terminal access.")

@@ -197,23 +197,24 @@ Inspect `~/Library/Logs/package-updates.log` and `system-updates.log`, or
 `launchctl print gui/$(id -u)/local.system-updates`. Package versions pinned
 inside custom `.nix` derivations still require explicit version changes.
 
-### Optional Pi text consultation on macOS
+### Optional Kimi (NanoGPT) Pi agent on macOS
 
-With the Pi Kimi module enabled, run `pi-kimi login` on each Mac. Complete
-NanoGPT authorization yourself in the temporary Chrome window on that Mac.
-The window closes after the callback. The dedicated key is saved in the
-local login Keychain. Use `pi-kimi status` to check local enrollment. No key
-is needed in Nix. On a replacement machine, enroll again. To disconnect,
-revoke the app key at NanoGPT and run `pi-kimi logout`. Replacing a local
-key does not revoke the old server credential.
+With the `nanogpt` module enabled, run `nanogpt login` on each Mac. It prints a
+NanoGPT approval URL and a short code; approve in any browser signed in to
+NanoGPT (a different device, such as the laptop, is fine). The device-login key
+is saved in the local login Keychain - no browser opens on the signing Mac and
+no key is needed in Nix. `nanogpt status` checks local enrollment. On a
+replacement machine, enroll again. To disconnect, revoke the key at NanoGPT and
+run `nanogpt logout`. Replacing a local key does not revoke the old server
+credential.
 
-Run `pi-kimi` in a terminal, type one public question and check the preview.
-Only a manual y sends the question and the configured role to standard Kimi.
-Each question is independent. No tool calls, shared memory, browser control,
-file attachments or saved Pi session. The provider receives both texts.
-Do not include private information. Terminal scrollback may retain the
-question and answer. Output is capped at 4096 tokens and the client times out
-at ten minutes. These are not billing guarantees. Use the provider's own
-spending limits. The ordinary `pi` command keeps its existing behavior.
+The second Kimi agent is a full interactive Pi on standard Kimi via the custom
+`nano` provider (defined in `home/pi.nix`, additive to Pi's catalog). Launch it
+with `nanogpt exec pi --provider nano --model moonshotai/kimi-k3.1-pro
+--append-system-prompt ~/.config/agent-config/pi/kimi/AGENTS.md`; `nanogpt exec`
+sets `NANOGPT_API_KEY` from the Keychain, and a wiped key prints a `run: nanogpt
+login` message instead of a raw 401. The overlay tells the agent to ask before
+sensitive actions. Use the provider's own spending limits. The ordinary `pi`
+command keeps its existing behavior.
 
-Run `python3 -B tests/pi-kimi.py` with Pi installed for offline tests.
+Run `python3 -B tests/nanogpt.py` for offline tests.

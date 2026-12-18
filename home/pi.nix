@@ -44,6 +44,26 @@ in
           "${pi-fast-mode}/packages/codex-fast-mode/index.ts";
         "${cfg.configDir}/themes/rose-pine-moon.json".source =
           "${pi-calm}/home/.pi/agent/themes/rose-pine-moon.json";
+        # Custom provider: NanoGPT (OpenAI-compatible). Additive to Pi's
+        # built-in catalog; only used when launched with `--provider nano`.
+        # The key is supplied at launch via `nanogpt exec` (NANOGPT_API_KEY),
+        # never stored here. See home/nanogpt.nix and the delegate-pi skill.
+        "${cfg.configDir}/models.json".text = builtins.toJSON {
+          providers.nano = {
+            baseUrl = "https://api.nano-gpt.com/api/v1";
+            api = "openai-completions";
+            apiKey = "$NANOGPT_API_KEY";
+            models = [
+              {
+                id = "moonshotai/kimi-k3.1-pro";
+                # shortcut: conservative context/output budget; raise if NanoGPT exposes higher for Kimi.
+                contextWindow = 131072;
+                maxTokens = 8192;
+                input = [ "text" ];
+              }
+            ];
+          };
+        };
       };
 
       # Use Moshi's idempotent adapter.

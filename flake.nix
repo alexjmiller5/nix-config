@@ -354,7 +354,7 @@
         agent-wake = inputs.agent-wake.homeManagerModules.default;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;
-        pi-kimi = ./home/pi-kimi.nix;
+        nanogpt = ./home/nanogpt.nix;
         # needs mcp-nixos in extraSpecialArgs
         mcp = ./home/mcp.nix;
         # claude-plugins needs the consumer to pass claude-plugins-official
