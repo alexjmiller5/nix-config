@@ -116,6 +116,22 @@ def wait_for_docker(cfg):
     raise RuntimeError("Docker did not start; check colima (~/Library/Logs/op-connect.log)")
 
 
+def bounded(args, what, timeout):
+    # A step that never returns would leave the login service up with no token
+    # socket and nothing in the log.
+    try:
+        subprocess.run(args, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(
+            f"{what} did not finish within {timeout}s; check it by hand, then run op-connect-start"
+        ) from None
+
+
+def start_containers(cfg):
+    # First start pulls both images.
+    bounded([cfg["compose"], "-f", cfg["composeFile"], "up", "-d"], "compose up", 600)
+
+
 def start_runtime(cfg):
     # A private, writable Docker client config: colima writes its context into
     # it, and a Docker Desktop leftover in ~/.docker (credsStore=desktop) never
@@ -126,7 +142,8 @@ def start_runtime(cfg):
     if not (docker_config / "config.json").exists():
         (docker_config / "config.json").write_text("{}")
     # Idempotent: colima reports an already-running VM and exits 0.
-    subprocess.run([cfg["colima"], "start", "--cpu", "1", "--memory", "1"], check=True)
+    # First start downloads and provisions the VM image.
+    bounded([cfg["colima"], "start", "--cpu", "1", "--memory", "1"], "colima start", 600)
     wait_for_docker(cfg)
 
 
@@ -170,9 +187,7 @@ def serve(cfg):
         if not token:
             raise RuntimeError("Connect token is empty")
         start_runtime(cfg)
-        subprocess.run(
-            [cfg["compose"], "-f", cfg["composeFile"], "up", "-d"], check=True
-        )
+        start_containers(cfg)
         path = state / "token.sock"
         path.unlink(missing_ok=True)
         with socket.socket(socket.AF_UNIX) as server:

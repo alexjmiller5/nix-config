@@ -177,6 +177,33 @@ class ConnectTests(unittest.TestCase):
             connect.wait_for_docker({"docker": "/fixture/docker"})
         self.assertEqual(run.call_args.kwargs["timeout"], 10)
 
+    def test_colima_start_is_bounded_with_a_clear_error(self):
+        cfg = {**self.cfg, "colima": "/nix/colima", "docker": "/nix/docker",
+               "dockerConfig": str(self.state / "docker")}
+        with (
+            patch.object(connect.subprocess, "run",
+                         side_effect=subprocess.TimeoutExpired("colima", 1)) as run,
+            self.assertRaisesRegex(RuntimeError, "colima start did not finish within"),
+        ):
+            connect.start_runtime(cfg)
+        self.assertEqual(run.call_args.args[0][:2], ["/nix/colima", "start"])
+        self.assertGreater(run.call_args.kwargs["timeout"], 0)
+
+    def test_compose_up_is_bounded_with_a_clear_error(self):
+        cfg = {**self.cfg, "compose": "/nix/compose", "composeFile": "/nix/compose.json"}
+        with patch.object(connect.subprocess, "run",
+                          return_value=subprocess.CompletedProcess([], 0)) as run:
+            connect.start_containers(cfg)
+        self.assertEqual(run.call_args.args[0], ["/nix/compose", "-f", "/nix/compose.json", "up", "-d"])
+        self.assertTrue(run.call_args.kwargs["check"])
+        self.assertGreater(run.call_args.kwargs["timeout"], 0)
+        with (
+            patch.object(connect.subprocess, "run",
+                         side_effect=subprocess.TimeoutExpired("compose", 1)),
+            self.assertRaisesRegex(RuntimeError, "compose up did not finish within"),
+        ):
+            connect.start_containers(cfg)
+
     def test_provisioning_handles_cli_output_and_keeps_token_out_of_argv(self):
         items, servers, calls = [], [], []
 
