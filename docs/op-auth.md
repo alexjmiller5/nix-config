@@ -3,8 +3,8 @@
 Use ordinary `op`, `gh`, `git`, `ntn` and the other installed CLI wrappers.
 `homeModules.op-auth` supplies the shared `op` entry point on both Macs.
 Agent contexts use the independently enrolled operator SA automatically.
-The laptop uses local Connect for supported reads; the mini uses direct SA
-access. Human shells keep their native user authentication.
+Both Macs use local Connect for supported reads. Human shells keep their
+native user authentication.
 
 ```sh
 op-auth status       # auto or desktop for this session

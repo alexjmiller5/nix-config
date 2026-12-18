@@ -83,7 +83,7 @@
         existing `~/.local/state/op/agent-sa-token` file (raw token only, owned by
         the local user, mode `0600`). Preserve it on an enrolled machine. Nix installs
         the initializer and consumers; it neither creates nor refreshes this file.
-        Agent SSH, local Connect and launchd companion-repo sync consume it through
+        Local Connect and launchd companion-repo sync consume it through
         their existing interfaces. No machine service account supplies or refreshes
         the agent token.
 

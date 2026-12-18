@@ -8,7 +8,7 @@
 4. **Skip** Migration Assistant, Siri, Screen Time, Apple Intelligence.
 5. **Skip Apple account sign-in during Setup Assistant.** Signing in here silently enables FileVault (no prompt, key escrowed to iCloud) - see below for why that's fatal. Sign into iCloud later via System Settings, which does NOT auto-enable FileVault.
 6. Create the local user account (username must match `username` in `flake.nix`).
-7. **Decline FileVault**, and after first login verify with `fdesetup status` (disable with `sudo fdesetup disable`; don't reboot until decryption completes). A FileVaulted headless mac blocks at the **pre-boot unlock screen** on every reboot - no SSH, no network, and the pre-boot screen has NO accessibility keyboard, so a mouse-only setup is bricked until a physical keyboard is found. Learned the hard way.
+7. **Decline FileVault**, and after first login verify with `fdesetup status` (disable with `sudo fdesetup disable`; don't reboot until decryption completes). A FileVaulted headless mac blocks at the **pre-boot unlock screen** on every reboot - no SSH, no network, and the pre-boot screen has NO accessibility keyboard, so a mouse-only setup is bricked until a physical keyboard is found.
 
 ### 2. Enable remote access (still at the display, clicks only)
 
@@ -25,7 +25,7 @@ Use the local account password for initial LAN access. Tailscale handles routine
 
 ### 4. GUI-only configuration (via Screen Sharing)
 
-1. *(Optional - only for replicating the weekly backup output off the mini.)* Nothing on the mini **reads** from iCloud anymore (agent-config arrives via git, see §6), but screentime/callhistory snapshots **write** to `~/Documents`; to have iCloud carry those off-machine: System Settings → Apple ID → **iCloud → iCloud Drive → enable "Desktop & Documents Folders"** with **"Optimize Mac Storage" on** (the full mirror outgrew the mini's 228GB disk - it hit 0 bytes free with Optimize off).
+1. *(Optional - only for replicating the weekly backup output off the mini.)* Nothing on the mini **reads** from iCloud (agent-config arrives via git, see section 6 below), but screentime/callhistory snapshots **write** to `~/Documents`; to have iCloud carry those off-machine: System Settings → Apple ID → **iCloud → iCloud Drive → enable "Desktop & Documents Folders"** with **"Optimize Mac Storage" on** (the full mirror outgrew the mini's 228GB disk - it hit 0 bytes free with Optimize off).
 2. System Settings → Users & Groups → enable **automatic login** (so GUI apps come up after an unattended reboot).
 3. Grant any TCC prompts (Full Disk Access etc.) as they appear - macOS permission grants are GUI-only by design.
 

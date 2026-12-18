@@ -1,7 +1,7 @@
 # SIP status: DISABLED - keep it that way for now
 
-SIP is currently disabled on this machine. **Deliberately kept disabled** since
-2026-08-26: macOS ≥26.3 locks the ScreenTimeAgent store (the
+SIP is disabled on this machine. **Deliberately kept disabled**: macOS ≥26.3
+locks the ScreenTimeAgent store (the
 DeviceActivity/Cloud segments that carry cross-device per-app AND per-site
 Screen Time, incl. iPhone web domains) behind kernel sandbox/TCC enforcement
 that even Full Disk Access can't cross — SIP-off plausibly bypasses it.

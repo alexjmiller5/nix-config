@@ -58,12 +58,11 @@
     ];
   };
 
-  # Headless tailscaled (no GUI app). One-time join after first switch:
-  #   sudo tailscale up --auth-key=<oauth-minted key, tag:oauth-generated> --hostname=mac-mini
+  # Headless tailscaled (no GUI app). scripts/bootstrap.sh joins the tailnet
+  # after the first activation.
   services.tailscale.enable = true;
 
   # Only tailnet port 22 changes hands. Screen Sharing remains available on the LAN.
-  # Initial enrollment runs after activation in scripts/bootstrap.sh.
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if ${config.services.tailscale.package}/bin/tailscale status >/dev/null 2>&1; then
       ${config.services.tailscale.package}/bin/tailscale set --ssh --accept-risk=lose-ssh
@@ -144,7 +143,7 @@
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
   # signed .app + launchd agent; the one manual step per app is a Full Disk
-  # Access grant (README §6). Output lands in iCloud-synced ~/Documents.
+  # Access grant (`screentime-backup-fda` manual step). Output lands in iCloud-synced ~/Documents.
   services.screentime-backup = {
     enable = true;
     user = username;
@@ -316,7 +315,7 @@
       "-w"
     ];
     # WhatsApp cask + keep-alive come from the module (its runtime dep for
-    # third-party call durations). One-time QR link — README §6.
+    # third-party call durations). One-time QR link: `whatsapp-companion` manual step.
     installWhatsApp = true;
   };
 
@@ -423,10 +422,10 @@
       body = ''
         After Flighty's library has hydrated, use the installed CLI in Terminal:
         `flighty-sync configure --hub-url https://soma.nqipomyrjb.workers.dev`,
-        then `flighty-sync inspect` and
-        `flighty-sync verify-export "$HOME/Documents/manual-backups/flighty/FlightyExport-2026-10-07.csv"`.
-        Use a newly exported CSV if the library has changed. For a new machine,
-        copy the official export through the normal user file interface first.
+        then `flighty-sync inspect` and `flighty-sync verify-export <csv>` on a
+        current official Flighty CSV export (kept under
+        `~/Documents/manual-backups/flighty/`). For a new machine, copy the
+        export through the normal user file interface first.
 
         The Soma operator must publish the cataloged `flights` table and
         mint a dedicated `flighty-sync` consumer token with exactly
@@ -556,8 +555,7 @@
         into `security -i` on stdin. Then
         `launchctl kickstart -k gui/$(id -u)/com.alexmiller.media-center.youtube-offline`
         and check `~/.local/state/media-center/youtube-offline/youtube-offline.log`
-        for a `watching` line without `hub` warnings. The profile must advertise the
-        Agent Dispatch task-creation policy before enabling persistent triggers.
+        for a `watching` line without `hub` warnings.
       '';
       verify = "security find-generic-password -s media-center.youtube-offline -a hub >/dev/null";
       redo = "On a replacement Mac (mint a new token, revoke the old one) or after rotating the token.";

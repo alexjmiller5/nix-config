@@ -15,7 +15,7 @@ recently-installed one, and writes to it changed nothing in the UI.
 
 `enable` maps onto two `flags` bits rather than a field of its own: an app is
 allowed iff bit 23 is clear OR bit 25 is set (bit 23 records that a choice was
-made, bit 25 carries allow/deny). Verified 2026-09-01 end to end by flipping
+made, bit 25 carries allow/deny). Verified end to end by flipping
 one app in nix and watching System Settings switch it from Off to on.
 
 **Quit System Settings to SEE a switch's changes.** It caches the app list at

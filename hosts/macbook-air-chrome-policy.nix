@@ -54,7 +54,7 @@ in
         lib.optionalAttrs lockdown {
           "*" = {
             installation_mode = "blocked";
-            blocked_install_message = "Not declared in nix-config — add it to modules/chrome-policy.nix ExtensionSettings.";
+            blocked_install_message = "Not declared in nix-config - add it to hosts/macbook-air-chrome-policy.nix ExtensionSettings.";
           };
         }
         // {

@@ -3,8 +3,8 @@
 Each machine has a 1P vault ("MacBook Air" / "Mac Mini") and a read-only
 service account (`macbook-air-machine` / `mac-mini-machine`). agenix encrypts
 exactly ONE secret per machine - its bootstrap SA token. Machine vaults are
-for initial Nix bootstrap; agent operator credentials use the independent
-enrollment above. Each host's `machineVaultGit.patOpRef` identifies its
+for initial Nix bootstrap; agent operator credentials use their own
+enrollment (the `agent-operator-token` manual step). Each host's `machineVaultGit.patOpRef` identifies its
 fine-grained bootstrap GitHub PAT. `patRepos` limits the helper to initial
 clones of the listed repositories; it must stay within the PAT's grants.
 Cloning needs Contents read access only, regardless of any broader existing

@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, ... }:
 
 # SSH client config, split for privacy: this public module declares the
 # structure (1Password agent by default); the actual host blocks — tailnet
@@ -39,15 +39,4 @@
   home.file.".ssh/github.pub".source = ../dotfiles/ssh/github.pub;
   home.file.".ssh/gcp_vm.pub".source = ../dotfiles/ssh/gcp_vm.pub;
   home.file.".ssh/claude-code-signing.pub".source = ../dotfiles/ssh/claude-code-signing.pub;
-  # Remove only the exact managed key sets. Preserve independently added keys.
-  home.activation.retirePeerKeys = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    file="$HOME/.ssh/authorized_keys"
-    if [ -f "$file" ] && [ ! -L "$file" ]; then
-      case "$(/usr/bin/shasum -a 256 "$file" | cut -d ' ' -f1)" in
-        a8fc39f815ddf125f51e70bc905a3416caeba188402ea5ada5ff841bd97c4b88|8037da5729f20ca5c06f8dd31b071e4314a5c76d2b4e02187a02a7d45b88944a)
-          run /bin/unlink "$file"
-          ;;
-      esac
-    fi
-  '';
 }

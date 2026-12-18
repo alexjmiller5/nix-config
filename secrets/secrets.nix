@@ -6,10 +6,9 @@
 #   EDITOR=nano nix run github:ryantm/agenix -- -e <name>.age   # paste from 1P
 #
 # Design: agenix holds exactly ONE secret per machine — that machine's 1P
-# service-account token (read-only on its machine vault). Everything else
-# (git PATs, future secrets) lives in the machine vault
-# and is fetched at runtime via `op read`, so new/rotated secrets never touch
-# this repo.
+# service-account token (read-only on its machine vault), used only for
+# initial Nix bootstrap (docs/machine-vaults.md). Runtime credentials are
+# enrolled by their owning apps and never touch this repo.
 let
   # The Mac Mini's SSH host key — decrypts mini secrets at activation.
   miniHost = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJWXtB1aVrAYnoXQoc1R+yFAlhNK1SIfR9amzbdHqxYu";

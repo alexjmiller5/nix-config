@@ -5,7 +5,7 @@
   ...
 }:
 
-# User launchd agents (laptop): agent-config sync, claude-code updater, and
+# User launchd agents (laptop): agent-config sync, simulator prune, and
 # login items as RunAtLoad agents (no TCC prompts, fully declarative - the
 # System Settings login-item list stays empty; the login-items-empty manual
 # step below covers the one-time clear).

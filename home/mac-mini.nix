@@ -7,19 +7,17 @@
   ...
 }:
 
-# Mini home profile: full dev parity with the laptop at the shell level —
+# Mini home profile: full dev parity with the laptop at the shell level -
 # shared base + dev toolbox + the laptop's shell (zsh/starship/all alias
-# categories) + ssh config + the agent-config fan-out so Claude Code on the
-# mini gets the same skills, settings, AGENTS.md, and hooks. What stays
-# laptop-only is the GUI layer (casks, dock, Chrome policy, hammerspoon,
-# karabiner, VS Code) and the Apple build chain.
+# categories) + ssh config + the agent-config fan-out, so agents on the mini
+# get the same skills, settings, AGENTS.md and hooks. What stays laptop-only
+# is the interactive desktop layer (Hammerspoon, Hyper key, menu bar, VS Code).
 #
 # agent-config is cloned by bootstrap-companion-repos and refreshed by the
-# daily pull-only agent below. No iCloud is involved. For the agent-config
-# SYNC, the laptop stays the only pusher (its sync agent commits+pushes;
-# the mini's sync never writes, so there's no push race) — but the mini is
-# otherwise a full dev machine: general git pushes work and auth via the
-# AI Agent vault PAT (gh wrapper), same as the laptop, including daily sync.
+# daily pull-only agent below. The laptop is the only pusher of agent-config
+# (its sync agent commits and pushes; the mini's never writes, so there is no
+# push race). The mini is otherwise a full dev machine: general git pushes
+# work through the gh wrapper, as on the laptop.
 let
   agentConfigPull = pkgs.writeShellScript "agent-config-pull" ''
     set -euo pipefail

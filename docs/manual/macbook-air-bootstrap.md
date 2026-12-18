@@ -60,5 +60,3 @@ straight from the github: ref.
    Enroll the independent AI Agent token below for unattended repo sync.
 7. Commit + push the step-3 changes (secrets.nix + the recreated .age) - push
    auth works now.
-8. Trust the third-party taps (brew's tap-trust gate blocks formula loads
-   otherwise): `for t in alexjmiller5/tap steipete/tap; do brew trust "$t"; done`

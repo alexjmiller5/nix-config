@@ -118,8 +118,6 @@
       url = "github:alexjmiller5/media-center?dir=jobs/youtube-offline";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Networth finance host (sub-flake, nix-darwin module): long-polls the
-    # Networth site for finance review runs and launches an agent in Rex.
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Rex tab.
     agent-dispatch = {
@@ -326,7 +324,6 @@
         op-auth = ./home/op-auth.nix;
         op-broker = ./home/op-broker.nix;
         op-connect = ./home/op-connect.nix;
-        agent-ssh-agent = ./home/agent-ssh-agent.nix;
         ai-agent = ./home/ai-agent.nix;
         automatic-updates = ./home/automatic-updates.nix;
         claude-rc = ./home/claude-rc.nix;

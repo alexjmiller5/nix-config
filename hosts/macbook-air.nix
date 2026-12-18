@@ -76,8 +76,6 @@
     user = username;
   };
 
-  # Disable auto display brightness (laptop-only; written to /Library/Preferences
-  # as root — takes effect after a restart).
   system.defaults.CustomUserPreferences."com.apple.TV".automaticallyDeleteVideoAssetsAfterWatching =
     true;
 
@@ -133,9 +131,8 @@
   # Laptop only: the mini is headless and nobody reads feeds there.
   # The app-owned darwin module installs /Applications/Nix Apps/MediaCenter.app.
   programs.media-center.enable = true;
-  # Brew-ONLY leftovers — everything available in nixpkgs migrated to
-  # home/macbook-air.nix home.packages on 2026-08-10 (dep cruft and the
-  # unused ruby managers dropped outright; brew auto-keeps real deps).
+  # Brew-only packages: everything available in nixpkgs lives in
+  # home/macbook-air.nix home.packages.
   homebrew = {
     # trusted = true feeds Homebrew's tap-trust store at activation — without
     # it brew ignores the tap's formulae/casks entirely.
@@ -152,13 +149,13 @@
       }
     ];
     brews = [
-      # Not in nixpkgs (checked 2026-09-01); skills + nightlight migrated out.
+      # Not in nixpkgs.
       "chrome-cli"
     ];
     casks = [
       "1password"
       # op comes from pkgs._1password-cli (ai-agent.nix) — the desktop app
-      # accepts the nix-built binary (Touch ID verified 2026-08-26).
+      # accepts the nix-built binary, Touch ID included.
       "alt-tab"
       "betterdisplay"
       "binary-ninja-free"
@@ -194,7 +191,7 @@
       "wireshark-app"
       "zoom"
     ];
-    # App Store apps (enumerated via `mas list`, 2026-07-28). Requires being
+    # App Store apps. Requires being
     # signed in to the App Store; mas can't install un-purchased apps.
     # NOTE: cleanup = "zap" does NOT uninstall masApps (brew bundle skips App
     # Store apps; mas has no uninstall). Removing one = delete its line here
@@ -208,8 +205,8 @@
     };
 
     # No caskArgs.no_quarantine: Homebrew 6's brew bundle passes it malformed
-    # (--no_quarantine, fails every new cask install) and the flag is removed
-    # upstream on 2026-09-01. New casks get the one-time Gatekeeper prompt.
+    # (--no_quarantine, fails every new cask install). New casks get the
+    # one-time Gatekeeper prompt.
   };
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
@@ -449,7 +446,7 @@
         shortcuts) vs `snapshots/macbook-air/chrome-ui.txt`; refresh with `just snapshot chrome-ui`.
         App-owned profile `Preferences`, NO policy exists
         (Chrome rewrites the file constantly, so nix can't own it either) - this
-        snapshot IS the declaration (2026-08-13):
+        snapshot IS the declaration:
         - **Tab position: Vertical**, sidebar collapsed (right-click tab strip →
           Show Tabs Vertically, or Settings → Appearance → Tab strip position).
         - **Toolbar toggles ON** (Customize Chrome → Toolbar): Forward, Downloads,
