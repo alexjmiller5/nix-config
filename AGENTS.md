@@ -38,6 +38,13 @@ The mini uses the system daemon. See README for enrollment and Rex.
   `agent-env.nix` (shared credential initialization in `.zshenv` and
   `~/.config/agent-shell/env.sh`; Claude's native SessionStart environment
   hook supplies its session ID and sources this initializer for each tool call),
+  `op-broker.nix` (exported `programs.op-broker`, enabled on the mini only:
+  the laptop has the 1Password app. Holds the `op-unlock` session in memory in
+  a private op config dir, so other op clients' daemons cannot end it; every
+  user-auth call goes through it; reads run at once, every other command
+  and `op run` wait up to 3 days for `op-approve` or the laptop Hammerspoon
+  popup (`opApprove.lua`, fed by `notifyCommand`). A broker restart (a switch
+  that changes it) locks the window. Test `tests/op-broker.py`),
   `op-auth.nix` (exported operator auth module; installs `op`, `op-personal`
   and `op-auth`. Confirmed direct-SA quota errors select desktop mode for
   that session, with one retry for reads. Writes and `op run` are never

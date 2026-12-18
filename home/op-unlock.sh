@@ -1,66 +1,35 @@
 # Body of op-unlock. Interpolated into home/mac-mini.nix after
 # `signin_exp=<op-signin-pty.exp>`; run by tests/op-unlock.sh with stubs.
-# Expects op, launchctl, expect and ssh on PATH.
-state="$HOME/.local/state/op"
-f="$state/personal-session"
-job=com.alexmiller.op-unlock
+# Expects op, op-broker, launchctl, expect and ssh on PATH.
+# The session goes straight to op-broker, which holds it in memory only and
+# runs op in its own config directory, so no other op client's daemon can end it.
+state="${XDG_STATE_HOME:-$HOME/.local/state}"
+broker_config="$state/op-broker/op-config"
 # Only the user session counts here: op lets an inherited service-account or
 # Connect credential answer every call, which made a dead window look open.
 unset OP_SERVICE_ACCOUNT_TOKEN OP_CONNECT_HOST OP_CONNECT_TOKEN
 
-# vault list, not whoami: a server round trip that also resets the 30-minute idle timer.
-alive() { [ -r "$f" ] && op --session "$(cat "$f")" vault list >/dev/null 2>&1; }
+alive() { op-broker status 2>/dev/null | grep -q '^unlocked'; }
 
-start_window() { # <hours>: replace any running window with the token in $f.tmp
-  launchctl remove "$job" >/dev/null 2>&1 || true
-  mv "$f.tmp" "$f"
-  # Transient launchd job, not screen/nohup: macOS kills those with the ssh
-  # session that started them (the phone terminal closing).
-  launchctl submit -l "$job" -- "$0" keepalive "$1"
+prepare() {
+  umask 077; mkdir -p "$broker_config"
+  [ -e "$broker_config/config" ] || cp "$HOME/.config/op/config" "$broker_config/config"
+  export OP_CONFIG_DIR="$broker_config"
+  # The file-and-keepalive window this replaced; harmless once gone.
+  launchctl remove com.alexmiller.op-unlock >/dev/null 2>&1 || true
+  rm -f "$state/op/personal-session"
 }
 
 case "${1:-}" in
-  keepalive) # internal: op-unlock keepalive <hours>
-    end=$(( $(date +%s) + ${2:-24} * 3600 ))
-    why=deadline
-    while [ "$(date +%s)" -lt "$end" ] && [ -r "$f" ]; do
-      sleep 600
-      # One failed check is usually the network; retries stay well inside
-      # the 30-minute idle limit.
-      tries=0
-      until err=$(op --session "$(cat "$f" 2>/dev/null)" vault list 2>&1 >/dev/null); do
-        tries=$((tries + 1))
-        if [ "$tries" -ge 5 ]; then why="session check failed: $(printf '%s' "$err" | tail -n 1)"; break 2; fi
-        sleep 60
-      done
-    done
-    echo "$(date '+%F %T') window ended: $why" >> "$state/op-unlock.log"
-    if [ -r "$f" ]; then op --session "$(cat "$f")" signout >/dev/null 2>&1 || true; fi
-    rm -f "$f"
-    # submit jobs restart on exit; remove this one so it ends here
-    launchctl remove "$job" >/dev/null 2>&1 || true
-    ;;
-  lock)
-    launchctl remove "$job" >/dev/null 2>&1 || true
-    if [ -r "$f" ]; then
-      op --session "$(cat "$f")" signout >/dev/null 2>&1 || true
-      rm -f "$f"; echo "locked"
-    else
-      echo "already locked"
-    fi
-    ;;
-  status) # report only: the keepalive owns ending a window
-    if alive; then echo "unlocked (session file $(stat -f %Sm "$f"))"; else echo "locked"; fi
-    ;;
+  lock) op-broker lock ;;
+  status) op-broker status ;;
   --stdin) # password on stdin (the laptop's Hammerspoon prompt), hours as $2
     hours="${2:-24}"
-    umask 077; mkdir -p "$state"
+    prepare
     IFS= read -r pw || true
-    if ! OP_BIN="$(command -v op)" OP_PW="$pw" expect -f "$signin_exp" > "$f.tmp"; then
-      rm -f "$f.tmp"; unset pw; exit 1
-    fi
+    token=$(OP_BIN="$(command -v op)" OP_PW="$pw" expect -f "$signin_exp") || { unset pw; exit 1; }
     unset pw
-    start_window "$hours"
+    printf '%s\n' "$token" | op-broker load "$hours"
     echo "unlocked for ${hours}h"
     ;;
   request) # ask the owner, on the laptop, to open a window
@@ -77,11 +46,11 @@ case "${1:-}" in
     ;;
   ""|[0-9]*)
     hours="${1:-24}"
-    umask 077; mkdir -p "$state"
+    prepare
     # Prompts for the account password on this tty; --raw prints the token.
-    op signin --raw > "$f.tmp" || { rm -f "$f.tmp"; exit 1; }
-    start_window "$hours"
-    echo "unlocked for ${hours}h - agents can read Personal via op-personal; op-unlock lock to end early"
+    token=$(op signin --raw) || exit 1
+    printf '%s\n' "$token" | op-broker load "$hours"
+    echo "unlocked for ${hours}h - agents can read every vault you can via op-personal; each write or op run waits for your approval (op-approve); op-unlock lock to end early"
     ;;
   *)
     echo "usage: op-unlock [hours=24] | --stdin [hours] | request \"<reason>\" | lock | status" >&2

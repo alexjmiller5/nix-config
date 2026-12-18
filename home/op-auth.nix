@@ -8,7 +8,7 @@ let
   cfg = config.opAuth;
   settings = (pkgs.formats.json { }).generate "op-auth.json" {
     op = "${pkgs._1password-cli}/bin/op";
-    inherit (cfg) vaultId serviceAccountTokenFile connect;
+    inherit (cfg) vaultId serviceAccountTokenFile connect broker;
   };
   runner = "${pkgs.python3}/bin/python3 ${../scripts/op-auth.py} ${settings}";
   command =
@@ -35,6 +35,11 @@ in
       type = lib.types.nullOr lib.types.attrs;
       default = null;
       description = "Optional Connect routing configuration supplied by op-connect.";
+    };
+    broker = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "op-broker executable that takes every user-auth call (set by programs.op-broker).";
     };
     package = lib.mkOption {
       type = lib.types.package;

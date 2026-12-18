@@ -95,6 +95,7 @@ in
   services.scratch-sweeper.pruneUvCache = true;
 
   imports = [
+    ./op-broker.nix
     shared-album-reminders.homeModules.default
     ./common.nix
     ./agent-machine.nix
@@ -209,29 +210,22 @@ in
     };
   };
 
+  # Pending write approvals pop up on the laptop (Hammerspoon opApprove.lua
+  # watches this file); the phone uses op-approve over ssh.
+  programs.op-broker = {
+    enable = true;
+    notifyCommand = "ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'mkdir -p ~/.local/state/op-approve && cat > ~/.local/state/op-approve/request'";
+  };
+
   home.packages = [
-    # Time-boxed Personal-vault access for agents on the headless mini. No
-    # desktop app here, so Touch ID isn't an option: Alex runs `op-unlock`
-    # from an ssh shell (phone terminal), types his 1Password account password,
-    # and the resulting CLI session token is written to
-    # ~/.local/state/op/personal-session (0600). The op-personal shell
-    # function (home/zsh.nix) uses that token when the file exists, so agent
-    # sessions read Personal exactly as they do on the laptop. A transient
-    # launchd keepalive touches the session every 10 min (op sessions die
-    # after 30 idle minutes), retrying failed checks, and after N hours
-    # (default 24) signs out server-side and deletes the file; why each
-    # window ended goes to ~/.local/state/op/op-unlock.log. No secrets ever
-    # touch disk - only the session token, which the sign-out invalidates.
-    # One-time prerequisite:
-    # `op account add` on this machine (the op-account manual step below). The
-    # laptop's Hammerspoon (opUnlock.lua) drives --stdin: `request` drops the
-    # reason into a watched file there over ssh, the password travels back over
-    # ssh stdin into a pty-driven `op signin`, and no secret is written on
-    # either side. `request` is a no-op while a window is open. Body in
-    # op-unlock.sh, test in tests/op-unlock.sh.
+    # Headless user auth for agents. Alex runs `op-unlock` from any ssh shell
+    # (or answers the laptop prompt that `op-unlock request` raises) and the
+    # session goes to op-broker, in memory only: reads run at once, every
+    # write and `op run` waits for op-approve or the laptop popup. Body in
+    # op-unlock.sh, test in tests/op-unlock.sh; broker in home/op-broker.nix.
     (pkgs.writeShellApplication {
       name = "op-unlock";
-      runtimeInputs = [ pkgs._1password-cli ];
+      runtimeInputs = [ pkgs._1password-cli pkgs.expect ];
       text = ''
         signin_exp=${../scripts/op-signin-pty.exp}
         ${builtins.readFile ./op-unlock.sh}
@@ -324,7 +318,8 @@ in
         account name in the sidebar → Manage Accounts → the account → Set Up
         Another Device, or the Emergency Kit PDF). Afterwards `op-unlock [hours]`
         from any ssh shell (phone terminal included) gives agent sessions
-        time-boxed Personal-vault reads via `op-personal`; `op-unlock lock` ends
+        time-boxed vault reads via `op-personal`, with each write or `op run`
+        waiting for `op-approve` or the laptop popup; `op-unlock lock` ends
         it, `op-unlock status` checks. From an agent session here,
         `op-unlock request "<reason>"` pops the password prompt on the laptop
         (Hammerspoon `opUnlock.lua`); from a phone, run `op-unlock` in any ssh shell.

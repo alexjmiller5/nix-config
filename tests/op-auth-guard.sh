@@ -31,4 +31,9 @@ mkstub 'exit 1'
 [ "$(probe HOME="$stub" OP_SERVICE_ACCOUNT_TOKEN=fake)" = yes ] \
   || fail "guard blocked op calls despite a service-account token"
 
+# A running op-broker (the headless user session) -> true.
+mkdir -p "$stub/state/op-broker"
+python3 -c "import socket,sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])" "$stub/state/op-broker/broker.sock"
+[ "$(probe HOME="$stub" XDG_STATE_HOME="$stub/state")" = yes ] || fail "guard blocked op calls despite op-broker"
+
 echo "op-auth-guard: all checks passed"

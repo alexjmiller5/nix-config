@@ -204,6 +204,20 @@ print(auth + (':' + data if os.environ.get('ECHO_INPUT') else ''))
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.strip(), "desktop:fixture-item")
 
+    def test_broker_takes_every_user_auth_call_and_never_the_agent_vault(self):
+        broker = self.root / "broker"
+        broker.write_text("#!/bin/sh\necho \"broker $*\"\n")
+        broker.chmod(0o700)
+        cfg = json.loads(self.cfg.read_text()) | {"broker": str(broker)}
+        self.cfg.write_text(json.dumps(cfg))
+        personal = self.run_auth("personal", "item", "create", "--vault", "x")
+        self.assertEqual(personal.stdout.strip(), "broker call -- item create --vault x")
+        other = self.run_auth("exec", "read", "op://other-vault/i/f")
+        self.assertEqual(other.stdout.strip(), "broker call -- read op://other-vault/i/f")
+        self.assertEqual(self.run_auth("exec", *self.read).stdout.strip(), "fixture-agent")
+        self.assertFalse((self.root / "calls").exists() and any(
+            c[0] == "desktop" for c in self.calls()), "op ran with user auth outside the broker")
+
     def test_unlock_window_session_is_named_for_the_cli_account(self):
         (self.root / ".local/state/op").mkdir(parents=True)
         (self.root / ".local/state/op/personal-session").write_text("fixture-session\n")

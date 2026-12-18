@@ -179,6 +179,9 @@ def sign_in(args, env, cfg):
 
 def execute(args, env, cfg, personal=False):
     child, automatic = auth_env(args, env, cfg, personal)
+    if cfg.get("broker") and child.get("AGENT_OP_AUTH") == "desktop":
+        # Headless user auth lives in op-broker, which gates every write.
+        os.execv(cfg["broker"], [cfg["broker"], "call", "--", *args])
     signed_in = sign_in(args, child, cfg)
     if signed_in:
         return signed_in
@@ -219,6 +222,9 @@ def execute(args, env, cfg, personal=False):
         )
         if read_only:
             child = user_env(child)
+            if cfg.get("broker"):
+                sys.stdout.flush()
+                os.execv(cfg["broker"], [cfg["broker"], "call", "--", *args])
             signed_in = sign_in(args, child, cfg)
             if signed_in:
                 return signed_in

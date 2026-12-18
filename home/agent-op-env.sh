@@ -24,6 +24,6 @@ unset _agent_op_token _agent_op_desktop _agent_op_session
 # callers. The router supplies the mini's supported user session when present.
 op_has_auth() {
   [ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}${OP_SESSION:-}${OP_CONNECT_TOKEN:-}" ] \
-    || [ -s "$HOME/.local/state/op/personal-session" ] \
+    || [ -S "${XDG_STATE_HOME:-$HOME/.local/state}/op-broker/broker.sock" ] \
     || [ -n "$(op account list 2>/dev/null)" ]
 }
