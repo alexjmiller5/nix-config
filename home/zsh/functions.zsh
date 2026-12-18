@@ -24,3 +24,12 @@ code() {
     command code "$@"
   fi
 }
+pi() {
+  # Inject the NanoGPT key (so the `nano` provider and its models appear) when
+  # signed in; fall back to plain pi otherwise so the main agent never breaks.
+  if nanogpt print-key >/dev/null 2>&1; then
+    nanogpt exec pi "$@"
+  else
+    command pi "$@"
+  fi
+}
