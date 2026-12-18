@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Behavioral test for the op-unlock body (home/op-unlock.sh) with op-broker,
-# launchctl and ssh stubbed: both unlock paths hand the password to the
+# and ssh stubbed: both unlock paths hand the password to the
 # broker's sign-in (never a file), a failed sign-in fails the unlock, request
-# stays quiet while a window is open, and the legacy session file goes away.
+# stays quiet while a window is open.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,14 +18,12 @@ mkstub op-broker 'case "$1" in
   signin) pw=$(cat); echo "signin $2" >> "$STUB_LOG"; [ "$pw" = right ] ;;
   status) cat "$STUB_STATUS" ;;
   *) echo "broker $1" >> "$STUB_LOG" ;; esac'
-mkstub launchctl 'echo "launchctl $1" >> "$STUB_LOG"'
 mkstub ssh 'echo ssh >> "$STUB_LOG"'
 
 reset() { # reset <broker status line>
   rm -r "$home" 2>/dev/null || true
   mkdir -p "$home/.config/op" "$home/.local/state/op"
   echo '{"accounts":[]}' > "$home/.config/op/config"
-  echo legacy > "$home/.local/state/op/personal-session"
   echo "$1" > "$stub/status"; : > "$stub/log"
 }
 run() {
@@ -50,7 +48,6 @@ grep -q "^signin 24$" "$stub/log" || fail "--stdin: password not handed to the b
 reset locked
 echo right | run 6 >/dev/null 2>&1 || fail "tty unlock failed"
 grep -q "^signin 6$" "$stub/log" || fail "tty unlock: password not handed to the broker sign-in"
-[ ! -e "$home/.local/state/op/personal-session" ] || fail "legacy session file survived an unlock"
 ! grep -rq right "$home" || fail "the password reached disk"
 
 echo "op-unlock: all checks passed"

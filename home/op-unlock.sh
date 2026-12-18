@@ -1,28 +1,20 @@
 # Body of op-unlock. Interpolated into home/mac-mini.nix; run by
 # tests/op-unlock.sh with stubs.
-# Expects op-broker, launchctl and ssh on PATH. The password goes to
+# Expects op-broker and ssh on PATH. The password goes to
 # op-broker, which signs in inside its own launchd process tree (a sign-in
 # typed here would leave op's session daemon in this ssh session, which
 # macOS kills with it) and keeps the session in memory only.
-state="${XDG_STATE_HOME:-$HOME/.local/state}"
 # Only the user session counts here: op lets an inherited service-account or
 # Connect credential answer every call, which made a dead window look open.
 unset OP_SERVICE_ACCOUNT_TOKEN OP_CONNECT_HOST OP_CONNECT_TOKEN
 
 alive() { op-broker status 2>/dev/null | grep -q '^unlocked'; }
 
-prepare() {
-  # The file-and-keepalive window this replaced; harmless once gone.
-  launchctl remove com.alexmiller.op-unlock >/dev/null 2>&1 || true
-  rm -f "$state/op/personal-session"
-}
-
 case "${1:-}" in
   lock) op-broker lock ;;
   status) op-broker status ;;
   --stdin) # password on stdin (the laptop's Hammerspoon prompt), hours as $2
     hours="${2:-24}"
-    prepare
     IFS= read -r pw || true
     printf '%s\n' "$pw" | op-broker signin "$hours" || { unset pw; exit 1; }
     unset pw
@@ -42,7 +34,6 @@ case "${1:-}" in
     ;;
   ""|[0-9]*)
     hours="${1:-24}"
-    prepare
     IFS= read -rs -p "1Password account password: " pw || true
     echo
     printf '%s\n' "$pw" | op-broker signin "$hours" || { unset pw; exit 1; }
