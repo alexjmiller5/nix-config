@@ -61,8 +61,10 @@ in
   config = lib.mkIf cfg.enable {
     system.activationScripts.postActivation.text = "${install}";
 
+    launchd.daemons.chrome-policy.command = "${install}";
     launchd.daemons.chrome-policy.serviceConfig = {
-      # /bin/sh + wait4path, never the store path directly. launchd loads
+      # `command` (nix-darwin wraps it in /bin/sh + wait4path /nix/store),
+      # never the store path directly in ProgramArguments. launchd loads
       # every /Library/LaunchDaemons plist in one pass at boot, BEFORE
       # org.nixos.darwin-store unlocks the encrypted /nix APFS volume - and
       # an exec check against a not-yet-mounted store path makes launchd
@@ -72,11 +74,6 @@ in
       # forced extension is uninstalled WITH ITS DATA. /bin/sh always exists,
       # so the job survives the exec check and wait4path holds it until the
       # store is mounted (same idiom as the login agents in home/macos).
-      ProgramArguments = [
-        "/bin/sh"
-        "-c"
-        "/bin/wait4path '${install}' && exec '${install}'"
-      ];
       RunAtLoad = true;
       # Both levels: ManagedClient recreates the per-user dir itself, which
       # only the parent's watch is guaranteed to see.

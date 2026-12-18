@@ -36,11 +36,13 @@ chmod +x "$tmp"/*
 # run <default-route iface ("" = none)> <pings received of 20> [off reads before On]
 # Echoes the calls the script made, one per line.
 run() {
+  local status=0
   : >"$tmp/calls"
   echo 0 >"$tmp/reads"
   PATH="$tmp:$PATH" IFACE="$1" RECEIVED="$2" OFF_READS="${3:-0}" \
-    CALLS="$tmp/calls" READS="$tmp/reads" sh modules/wifi-watchdog.sh >/dev/null
+    CALLS="$tmp/calls" READS="$tmp/reads" sh modules/wifi-watchdog.sh >/dev/null || status=$?
   cat "$tmp/calls"
+  return "${status:-0}"
 }
 cycled=$'ping\nen1 off\nen1 on'
 
@@ -50,5 +52,8 @@ cycled=$'ping\nen1 off\nen1 on'
 [ -z "$(run en0 0)" ] || fail "default route on ethernet: pinged or touched Wi-Fi"
 [ "$(run "" 0)" = $'en1 off\nen1 on' ] || fail "no default route: did not power-cycle Wi-Fi"
 [ "$(run en1 0 2)" = "$cycled"$'\nen1 on\nen1 on' ] || fail "power-on not retried until Wi-Fi reports On"
+# Wi-Fi never reports On: the root daemon gives up after 10 retries and fails.
+if out=$(run en1 0 9999); then fail "stuck-off Wi-Fi exited 0"; fi
+[ "$(printf '%s\n' "$out" | grep -c 'en1 on')" = 11 ] || fail "power-on retries not capped at 10"
 
 echo "wifi-watchdog: all checks passed"

@@ -15,14 +15,10 @@ in
   options.services.wifi-watchdog.enable = lib.mkEnableOption "power-cycling Wi-Fi when the router stops answering over it";
 
   config = lib.mkIf cfg.enable {
+    # `command`: nix-darwin wraps it in /bin/sh + wait4path /nix/store, since
+    # boot-time daemons load before the /nix volume mounts.
+    launchd.daemons.wifi-watchdog.command = "/bin/sh ${script}";
     launchd.daemons.wifi-watchdog.serviceConfig = {
-      # /bin/sh + wait4path: boot-time daemons load before the /nix volume
-      # mounts (see modules/chrome-policy.nix).
-      ProgramArguments = [
-        "/bin/sh"
-        "-c"
-        "/bin/wait4path '${script}' && exec /bin/sh '${script}'"
-      ];
       # No RunAtLoad: right after boot Wi-Fi is still joining and looks dead.
       StartInterval = 120;
       StandardOutPath = "/var/log/wifi-watchdog.log";

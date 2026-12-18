@@ -24,7 +24,10 @@ echo "$(date '+%F %T') $why, power-cycling $iface"
 networksetup -setairportpower "$iface" off
 sleep 5
 networksetup -setairportpower "$iface" on
+tries=0
 until networksetup -getairportpower "$iface" | grep -q ': On'; do
+  tries=$((tries + 1))
+  [ "$tries" -le 10 ] || { echo "$(date '+%F %T') $iface still off after 10 retries, giving up"; exit 1; }
   sleep 3
   networksetup -setairportpower "$iface" on
 done
