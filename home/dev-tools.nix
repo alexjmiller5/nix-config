@@ -28,8 +28,8 @@
     pkgs.yt-dlp
     # Cherri compiler for the ios-shortcuts project (flake input; not in nixpkgs).
     cherri.packages.${pkgs.stdenv.hostPlatform.system}.default
-    # memo (Apple Notes CLI, antoniorodr/memo) — needed by the apple-notes /
-    # triage-apple-notes agent skills. Not in nixpkgs, and its brew formula's
+    # memo (Apple Notes CLI, antoniorodr/memo) — needed by the apple-notes and
+    # compliance agent skills. Not in nixpkgs, and its brew formula's
     # python was broken, so run it uv-style: uvx resolves from git once and
     # reuses the cached env (refresh = `uvx --refresh --from … memo`).
     (pkgs.writeShellApplication {
