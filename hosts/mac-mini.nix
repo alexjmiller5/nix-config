@@ -145,16 +145,6 @@ in
     user = username;
     url = "https://screentime-dashboard.nqipomyrjb.workers.dev";
   };
-  # Media Center YouTube offline copies. A subscription has exactly one
-  # consumer, so only this always-on Mac runs it (the laptop never does). The
-  # job's own hub token lives in the login Keychain (manual step below).
-  services.media-center.youtube-offline = {
-    enable = true;
-    user = username;
-    hubUrl = somaHubUrl;
-    subscriptionId = "0b06361f-3efa-422c-ae97-1d671f700d3c";
-    credentialCommand = keychain "media-center.youtube-offline" "hub";
-  };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
   # tasks.dispatch; the job's own profile token (agent-dispatch-v3) is in the
@@ -494,25 +484,6 @@ in
       '';
       verify = "test -s $HOME/.local/state/friend-location-collector/handles.json";
       redo = "When the collector log reports unresolved rows, or on a replacement Mac.";
-    };
-    media-center-youtube-offline = {
-      title = "Media Center YouTube offline hub credential";
-      owner = "media-center";
-      desktop = true;
-      body = ''
-        The job's own Soma token (operator copy: `Media Center YouTube Offline
-        Soma Token` in the Media Center vault) must be in the login Keychain as
-        service `media-center.youtube-offline`, account `hub`. SSH sessions cannot
-        write the Keychain: from the desktop session (a terminal over Screen Sharing,
-        or a one-shot launchd job in `gui/$(id -u)`), pipe
-        `add-generic-password -A -U -s media-center.youtube-offline -a hub -w <token>`
-        into `security -i` on stdin. Then
-        `launchctl kickstart -k gui/$(id -u)/com.alexmiller.media-center.youtube-offline`
-        and check `~/.local/state/media-center/youtube-offline/youtube-offline.log`
-        for a `watching` line without `hub` warnings.
-      '';
-      verify = "security find-generic-password -s media-center.youtube-offline -a hub >/dev/null";
-      redo = "On a replacement Mac (mint a new token, revoke the old one) or after rotating the token.";
     };
     agent-dispatch-credential = {
       title = "Agent Dispatch hub credential";

@@ -5,7 +5,7 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "rex-server";
-  version = "1.0.1";
+  version = "1.0.0";
   src = fetchurl {
     url = "https://blob.superlogical.com/public/rex-app/stable-arm64/Rex-1.0.0-2275.dmg";
     sha256 = "c34b74e98ccdbeb318945534f23cb49330d9a45a3ec4d7e5d71f5db12479ab62";

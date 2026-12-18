@@ -13,17 +13,40 @@
     };
     # Installs and pins Homebrew itself declaratively (no curl|bash installer).
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    # Python packaging toolchain, declared once: every uv2nix-built app input
+    # below follows these three instead of locking its own copy.
+    pyproject-nix = {
+      url = "github:pyproject-nix/pyproject.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    uv2nix = {
+      url = "github:pyproject-nix/uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+    };
+    pyproject-build-systems = {
+      url = "github:pyproject-nix/build-system-pkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+    };
     # Weekly Screen Time + call history snapshots (each provides a nix-darwin module).
     screentime-backup.url = "github:alexjmiller5/screentime-backup";
     flighty-sync = {
       url = "github:alexjmiller5/flighty-sync";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     callhistory-backup.url = "github:alexjmiller5/callhistory-backup";
     # Verdict CLI and native credential helper on both Macs.
     verdict = {
       url = "github:alexjmiller5/verdict/0e33d854845cdae71d1c85929e164125230a2a74";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     hogs = {
       url = "github:alexjmiller5/hogs";
@@ -44,7 +67,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Weekly iMessage sticker sync into Documents (nix-darwin module).
-    sticker-sync.url = "github:alexjmiller5/sticker-sync";
+    sticker-sync = {
+      url = "github:alexjmiller5/sticker-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
+    };
     # Daily social-profile scraping into Soma on the mini (nix-darwin module).
     people-sync = {
       url = "github:alexjmiller5/people-sync";
@@ -97,6 +126,9 @@
     page-archiver = {
       url = "github:alexjmiller5/page-archiver";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     ota-install = {
       url = "github:alexjmiller5/ios-app";
@@ -116,26 +148,21 @@
       url = "github:alexjmiller5/media-center";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Media Center's YouTube offline job (sub-flake, nix-darwin module): keeps
-    # requested videos as offline copies in Soma by long-polling the hub.
-    media-center-youtube-offline = {
-      url = "github:alexjmiller5/media-center?dir=jobs/youtube-offline";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Rex tab.
     agent-dispatch = {
       url = "github:alexjmiller5/agent-dispatch";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     session-recovery = {
       url = "github:alexjmiller5/session-recovery";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # Native Apple Notes capture client; the mini alone scans the iCloud inbox.
-    synapse = {
-      url = "github:alexjmiller5/synapse";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     # Shared album reminder module, imported only by the mini profile.
     shared-album-reminders = {
@@ -224,7 +251,6 @@
             inputs.agenix.darwinModules.default
             inputs.screentime-backup.darwinModules.default
             inputs.screentime-dashboard.darwinModules.default
-            inputs.media-center-youtube-offline.darwinModules.default
             inputs.agent-dispatch.darwinModules.default
             inputs.flighty-sync.darwinModules.default
             inputs.callhistory-backup.darwinModules.default
