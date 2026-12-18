@@ -35,7 +35,6 @@
     ./nanogpt.nix
     ./machine-vault-git.nix
     ./people-sync-operator.nix
-    ./scratch-sweeper.nix
     ./hogs.nix
     ./automatic-updates.nix
     ./log-rotation.nix
@@ -60,7 +59,7 @@
   programs.user-clipboard.enable = true;
 
   services.session-recovery.enable = true;
-  services.scratch-sweeper.enable = true;
+  programs.hogs.sweep.enable = true;
   services.log-rotation = {
     enable = true;
     labelPrefix = "com.${username}";

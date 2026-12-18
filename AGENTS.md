@@ -177,21 +177,6 @@ The mini uses the system daemon. See README for enrollment and Rex.
   `heartbeat.nix` (`services.heartbeat`: a launchd ping to a dead-man's-switch
   URL read from a file; the mini pings its healthchecks.io check from
   nix-secrets `heartbeat/mac-mini`),
-  `scratch-sweeper.nix` (`services.scratch-sweeper`, both hosts: daily
-  launchd sweep of Chrome's per-launch bundle clones that killed Chromes
-  leave in the user temp dir's sibling `X` dir after `chromeIdleHours`
-  (12 on the mini, 24 on the laptop), and Xcode DerivedData
-  entries idle for `derivedDataMaxAgeDays`; log
-  `~/Library/Logs/scratch-sweeper.log`; script `scratch-sweeper.py`
-  (`--dry-run`, `--chrome-only`, `--protect-path`); bounded single open-file
-  inventory requires complete NUL field framing and fails closed on errors;
-  deletion uses a verified root descriptor and rechecks identities after the
-  final age walk. `.keep`/`.pending` markers at a candidate root retain it.
-  JSON logs report exact roots/candidates/skips/errors and free
-  space against configurable `workingTargetGiB` (25 by default, a reporting
-  target only). Supported `uv cache prune` is opt-in and enabled on the mini
-  as the storage-maintenance target; the laptop keeps it disabled. No arbitrary
-  cache, Trash or personal-state pruning. Test `tests/scratch-sweeper.py`),
   `macos/finder.nix` owns the shared Finder baseline and nested list defaults.
   Tags are hidden in both native default list-column layouts.
   Both hosts enable the full Finder profile through `home/common.nix`.
@@ -208,8 +193,10 @@ The mini uses the system daemon. See README for enrollment and Rex.
   and writes to the configured local or SSH clipboard; both hosts enable it,
   with the mini targeting the laptop and the laptop using its own clipboard;
   SSH failures propagate without local fallback; test: `tests/user-copy.py`),
-  `hogs.nix` (folder rules for the `hogs` disk CLI; the tool itself is the
-  `hogs` flake input),
+  `hogs.nix` (folder rules for the `hogs` disk CLI and its daily
+  `programs.hogs.sweep` launchd run of `hogs-sweep`, enabled on both hosts in
+  `common.nix`; the mini sets 12 idle Chrome hours and uv prune; the tool, the sweep
+  and its module are the `hogs` flake input),
   `scripts.nix` (standalone commands as writeShellApplication — shell-state
   functions and command shadows stay in `zsh/functions.zsh`),
   per-host `macbook-air.nix` / `mac-mini.nix`. The mini alone imports

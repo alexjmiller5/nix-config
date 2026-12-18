@@ -65,8 +65,8 @@
   };
 
   # This host is the storage-maintenance target; the laptop keeps pruning opt-in.
-  services.scratch-sweeper.chromeIdleHours = 12;
-  services.scratch-sweeper.pruneUvCache = true;
+  programs.hogs.sweep.chromeIdleHours = 12;
+  programs.hogs.sweep.pruneUvCache = true;
 
   imports = [
     ./op-broker.nix

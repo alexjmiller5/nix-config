@@ -71,7 +71,6 @@ check:
     bash tests/wifi-watchdog.sh
     python3 tests/nix-gc.py
     bash tests/op-unlock.sh
-    python3 tests/scratch-sweeper.py
 
 # Render MANUAL-<host>.md from the declared manual.steps; rewrites only when the body changed
 manual:
