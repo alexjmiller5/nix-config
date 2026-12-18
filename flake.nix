@@ -375,6 +375,7 @@
         macos-notification-prefs = ./home/macos/notification-prefs.nix;
         macos-screensaver = ./home/macos/screensaver.nix;
         heartbeat = ./home/heartbeat.nix;
+        log-rotation = ./home/log-rotation.nix;
         scratch-sweeper = ./home/scratch-sweeper.nix;
       };
     };

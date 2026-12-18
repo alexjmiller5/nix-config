@@ -37,6 +37,7 @@ in
         StartInterval = cfg.interval;
         RunAtLoad = true;
         ProcessType = "Background";
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/heartbeat.log";
         StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/heartbeat.log";
       };
     };

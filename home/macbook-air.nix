@@ -73,6 +73,7 @@ in
 
   # The interactive laptop uses Caps as Hyper; the headless mini does not.
   macos.hyperKey.enable = true;
+  macos.hyperKey.labelPrefix = "com.${username}";
   programs.tor-browser-safest.enable = true;
 
   # Local Connect on a colima VM (home/op-connect.nix); the mini enables the
@@ -499,7 +500,7 @@ in
   # (agent-config fan-out symlinks come from home/agent-config-links.nix.)
 
   # Claude auto-memory lives in agent-config/memory/<cwd-slug>/, adopted and
-  # linked by the agent-config-sync agent (home/agents.nix) — not here, so
+  # linked by the agent-config-sync agent (home/agent-config-sync.nix) — not here, so
   # adoption happens before that agent's commit rather than only at switch.
 
   # Hammerspoon profile selector — read by ~/.hammerspoon/init.lua at load.

@@ -29,6 +29,7 @@ in {
   silent = capture { output = 0; alert = 0; };
   outputOnly = capture { output = 25; };
   alertOnly = capture { alert = 45; };
+  prefixed = capture { alert = 45; labelPrefix = "com.example"; };
 }
 '''.replace("ROOT", json.dumps(str(root)))
 
@@ -48,11 +49,16 @@ with tempfile.TemporaryDirectory() as directory:
         result = values[case]
         arguments = ["/usr/bin/osascript", "-e", script]
         assert result["job"]["RunAtLoad"] is True
+        assert result["job"]["Label"] == "org.nix-community.home.macos-audio-volume"
+        log = "/tmp/audio-volume-fixture/Library/Logs/macos-audio-volume.log"
+        assert result["job"]["StandardOutPath"] == result["job"]["StandardErrorPath"] == log
         assert result["job"]["ProgramArguments"] == arguments
         assert shlex.split(result["activation"]) == ["run", *arguments]
         subprocess.run(
             ["/usr/bin/osacompile", "-o", str(Path(directory) / f"{case}.scpt"), "-e", script],
             check=True,
         )
+
+assert values["prefixed"]["job"]["Label"] == "com.example.macos-audio-volume"
 
 print("macOS audio volume: optional defaults, zero, independent levels, and AppleScript syntax passed")

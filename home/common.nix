@@ -37,6 +37,7 @@
     ./scratch-sweeper.nix
     ./hogs.nix
     ./automatic-updates.nix
+    ./log-rotation.nix
   ];
 
   # Both Macs use the full Finder profile, including desktop preferences.
@@ -48,7 +49,12 @@
 
   services.session-recovery.enable = true;
   services.scratch-sweeper.enable = true;
+  services.log-rotation = {
+    enable = true;
+    labelPrefix = "com.${username}";
+  };
   services.automatic-updates.enable = true;
+  services.automatic-updates.labelPrefix = "com.${username}";
 
   # The operator vault and the items its CLI wrappers read, by stable ID.
   opAuth = {

@@ -21,6 +21,11 @@ let
 in
 {
   options.macos.audioVolume = {
+    labelPrefix = lib.mkOption {
+      type = lib.types.str;
+      default = "org.nix-community.home";
+      description = "Reverse-DNS prefix of the launchd label (<prefix>.macos-audio-volume).";
+    };
     output = level "Default output volume percentage at activation and login.";
     alert = level "Default alert volume percentage at activation and login.";
   };
@@ -33,9 +38,11 @@ in
     launchd.agents.macos-audio-volume = {
       enable = true;
       config = {
-        Label = "org.nix-community.home.macos-audio-volume";
+        Label = "${cfg.labelPrefix}.macos-audio-volume";
         ProgramArguments = command;
         RunAtLoad = true;
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/macos-audio-volume.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/macos-audio-volume.log";
       };
     };
   };

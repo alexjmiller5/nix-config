@@ -41,6 +41,11 @@ in
 
   options.macos.hyperKey = {
     enable = lib.mkEnableOption "Caps Lock as F19 for Hammerspoon Hyper";
+    labelPrefix = lib.mkOption {
+      type = lib.types.str;
+      default = "org.nix-community.home";
+      description = "Reverse-DNS prefix of the launchd label (<prefix>.native-hyper-key).";
+    };
     keyboardKey = lib.mkOption {
       type = lib.types.strMatching "(0|[1-9][0-9]*)-(0|[1-9][0-9]*)-[01]";
       default = "0-0-0";
@@ -107,10 +112,12 @@ in
     launchd.agents.native-hyper-key = {
       enable = true;
       config = {
-        Label = "org.nix-community.home.native-hyper-key";
+        Label = "${cfg.labelPrefix}.native-hyper-key";
         ProgramArguments = [ "${apply}" ];
         RunAtLoad = true;
         StartInterval = 60;
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/native-hyper-key.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/native-hyper-key.log";
       };
     };
   };
