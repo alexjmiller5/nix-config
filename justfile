@@ -62,18 +62,8 @@ check:
     bash tests/gog-access-token.sh
     bash tests/claude-memory.sh
     bash tests/wait-for-remote.sh
-    bun test ./tests/herdr-sidebar.test.js ./tests/herdr-tabs.test.js
-    bun tests/herdr-drag-focus.js
-    bun tests/herdr-close-worker.js
-    python3 tests/herdr-launch.py
-    python3 tests/herdr-retire-bridge.py
-    python3 tests/herdr-native.py
     python3 tests/rex-tab-title.py
     python3 tests/rex-startup.py
-    python3 tests/herdr-spaces.py
-    python3 tests/herdr-navigate.py
-    python3 tests/herdr-takeover.py
-    python3 tests/herdr-codex.py
     bash tests/wifi-watchdog.sh
     python3 tests/nix-gc.py
     bash tests/op-unlock.sh

@@ -32,8 +32,8 @@
   ]
   ++ lib.optional config.aiAgent.withOp config.opConnect.cliPackage;
 
-  # Switches never upgrade casks; a stale codex cask breaks herdr-codex's
-  # `app-server daemon start` (pre-0.160 demanded the standalone installer).
+  # Switches never upgrade casks, so a daily job keeps the agent CLI casks
+  # (claude, codex) current and strips their quarantine flags.
   config.launchd.agents.brew-upgrade-agents = {
     enable = true;
     config = {

@@ -2,7 +2,7 @@
 
 # Wi-Fi watchdog for a Mac whose only uplink is Wi-Fi. A link can stay
 # associated on either band while dropping most packets: Tailscale still
-# lists the Mac online, but ssh and Herdr time out. A fresh association
+# lists the Mac online, but ssh and Rex time out. A fresh association
 # clears it. Every 2 minutes a root LaunchDaemon pings the default gateway
 # over Wi-Fi and power-cycles Wi-Fi when it answers fewer than 15 of 20
 # (see wifi-watchdog.sh); idle while ethernet carries the default route.

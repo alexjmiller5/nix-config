@@ -40,7 +40,7 @@
       # uv-installed tools
       export PATH="$HOME/.local/bin:$PATH"
       # Homebrew casks (claude, codex, ...) for EVERY shell, not only the
-      # interactive .zshrc: a Herdr server started through `zsh -lc`, launchd
+      # interactive .zshrc: a Rex server started through `zsh -lc`, launchd
       # jobs and `ssh host cmd` must find them too. brew shellenv (.zshrc)
       # skips the prepend when the dir is already present.
       [[ -d /opt/homebrew/bin ]] && export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"

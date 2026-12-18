@@ -187,7 +187,7 @@ in
   programs.user-clipboard.targetHost = lib.mkDefault "macbook-air-tailscale";
 
   home.sessionVariables.CHROME_CONTROL_HOST = "local";
-  # Same reach as AGENT_MACHINE: Herdr panes here are non-login shells.
+  # Same reach as AGENT_MACHINE: Rex panes here are non-login shells.
   programs.zsh.envExtra = lib.mkAfter "export CHROME_CONTROL_HOST=local\n";
 
   # Explicit initial cloning only (home/machine-vault-git.nix): the mini's

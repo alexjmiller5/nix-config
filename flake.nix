@@ -119,9 +119,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Networth finance host (sub-flake, nix-darwin module): long-polls the
-    # Networth site for finance review runs and launches an agent in Herdr.
+    # Networth site for finance review runs and launches an agent in Rex.
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
-    # for tasks marked dispatch Requested and opens an agent in a Herdr tab.
+    # for tasks marked dispatch Requested and opens an agent in a Rex tab.
     agent-dispatch = {
       url = "github:alexjmiller5/agent-dispatch";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -338,10 +338,6 @@
         mobile-traffic-capture = ./home/mobile-traffic-capture.nix;
         rust = ./home/rust.nix;
         go = ./home/go.nix;
-        herdr = ./home/herdr.nix;
-        herdr-app = ./home/herdr-app.nix;
-        herdr-codex = ./home/herdr-codex.nix;
-        herdr-takeover = ./home/herdr-takeover.nix;
         rex-server = ./home/rex-server.nix;
         rex-launcher = ./home/rex-launcher.nix;
         agent-config-links = ./home/agent-config-links.nix;

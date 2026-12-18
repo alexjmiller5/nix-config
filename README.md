@@ -43,110 +43,6 @@ to the same account in Rex under Settings > Tailscale. Reuse the saved
 hosts or scan each Mac's `rex server tailscale pair` code. The MacBook's
 SSH shortcut to the mini remains available independently.
 
-## Native Herdr and phone access
-
-The native Herdr iOS app connects directly to Herdr Core and shares its sessions
-with the desktop app. Existing sessions remain owned by Core when a client disconnects.
-
-In the Terminals layout, press Cmd+N to create and name a space on the
-selected machine. Right-click a space and choose Rename, or press
-Cmd+Option+R for the current space. Drag a session in the sidebar
-to another space on the same machine. Drop on its heading to append, or drop
-between its sessions to choose a position.
-
-`hdr` opens the native desktop app locally. Over SSH, it uses Core's own terminal
-picker and attach interface. `hdr attach <terminal-id>` attaches directly.
-
-`hdr new` opens a window in the Mac mini's Rex Default session. For example,
-`hdr new codex --no-daemon` starts Codex there. Existing Herdr Core sessions
-remain available to native desktop and iOS clients. Other arguments pass to
-`herdr-core`, for example `hdr ls`.
-
-In a Rex shell, `cdx` launches Codex directly so its session hook can name
-that tab. The tab starts with the shell login name, shows `cdx` while Codex
-starts, then takes the conversation's title. Resuming restores the saved task
-title or the conversation's Codex title. Manually named tabs keep their labels.
-
-After a Mac reboots, Herdr Core restores kept terminal shells. The configured
-zsh hook resumes registered Codex, Claude, and Pi conversations in their
-original panes from the local transcript. Regular shells return to their prompt.
-
-Synapse's exact `$ agent` context sets `dispatch = Requested`. The mini's
-Agent Dispatch service uses the native core and the configured native space,
-so dispatched work appears in the desktop and phone picker. Runtime selection
-and space assignment are declared in `services.agent-dispatch`.
-
-Moshi can also open native Herdr Core spaces directly from its session picker.
-The mini runs the declared `moshi-hook` service (0.4.45 or newer required);
-reconnect the phone after upgrading. Check discovery with
-`moshi-hook mux ls --json`. Core provides the shared sessions; clients provide their own view and scrolling.
-
-## Legacy Herdr in Ghostty
-
-Run the standalone `herdr` shell function from a project directory to open a dedicated Ghostty
-window; in an ssh or Moshi shell on the mini it attaches to Herdr in place. Hammerspoon (`herdrHotkeys.lua`) gives that window macOS-style shortcuts,
-typing Herdr's ctrl+b prefix for each one:
-
-| Shortcut | Action |
-| --- | --- |
-| Cmd+T | New tab |
-| Cmd+Shift+[ / ] | Previous / next tab |
-| Cmd+1 through 9 | Jump to tab |
-| Cmd+W | Close tab |
-| Cmd+D / Cmd+Shift+D | Split right / down |
-| Cmd+[ / ] | Previous / next pane |
-| Cmd+Shift+Enter | Toggle pane zoom |
-| Cmd+Shift+N | New workspace |
-| Cmd+P | Workspace and tab picker |
-| Cmd+Option+[ / ] | Previous / next agent |
-| Cmd+Backslash | Toggle sidebar |
-| Cmd+Shift+W | Detach, leaving processes running |
-| Cmd+, | Settings |
-
-Ordinary Ghostty windows keep their native shortcuts: the hotkeys are enabled
-only while a window `herdr-window` opened is focused (it claims the window
-through a sentinel file that Hammerspoon consumes). A Ghostty key table would
-also work, but an active one paints an indicator pill Ghostty cannot hide. To
-adopt a herdr window opened before this - or any other way - focus it and run
-`hs -c 'require("herdrHotkeys").markFocusedWindow()'`. The prefix keys the
-hotkeys type are pinned in `home/herdr.nix`, so a changed Herdr default cannot
-silently move a shortcut. Bare `herdr` is a shell function that runs
-`herdr-window` too, so the shortcuts are never missed by forgetting the alias;
-`herdr <subcommand>` still hits the real binary, as does any host without
-Ghostty. Preferences
-are managed in `home/herdr.nix`; edit that module rather than saving changes
-in Herdr's settings screen. Closing a client preserves running processes;
-a machine restart restores saved layout and resumes supported Claude/Codex
-conversations captured by Claude's SessionStart integration or Codex's pane-local
-relay. Start or resume those agents inside Herdr so their IDs are captured.
-`python3 tests/herdr-integrations.py` checks the installed hooks against an
-isolated socket. Codex may request review of a changed hook in `/hooks`.
-
-Codex launches inside Herdr use the PATH wrapper from exported
-`homeModules.herdr-codex`. It relays the terminal client's connection to the
-existing shared daemon and registers only thread IDs returned to that client
-by start, resume or fork. Native queue/wake operations and other CLI commands
-pass through. Explicit remote endpoints and `--no-daemon` also pass through.
-`programs.herdrCodex.executable` selects the underlying native executable.
-Codex SessionStart hooks do not report pane identity because their environment
-belongs to the shared daemon. Existing terminals adopt the wrapper on their next launch; no daemon restart
-is needed. `python3 tests/herdr-codex.py` verifies registration selection.
-
-[Auto Title](https://github.com/kryptamine/herdr-auto-title) provides fallback
-tab names from directory and terminal context, capped at 24 columns. Agent names
-are omitted because the sidebar already shows them. Agents following the global
-AGENTS.md name their own tabs with 2-3 words describing the task, at most 24
-characters. These names stay stable during the task and omit position numbers;
-Cmd+1 through 9 still selects tabs by their current position. Auto Title preserves
-agent-written and manual names; clear a name to resume fallback naming.
-The plugin and its configuration are managed by `home/herdr.nix` on both Macs.
-It starts with the Herdr server. For the first activation into an already-running
-server, invoke `herdr plugin action invoke herdr.auto-title.start` once, after
-checking `herdr plugin log list --plugin herdr.auto-title` has no running entry.
-This starts naming without stopping any panes. Configuration is read on plugin
-startup, from `~/Library/Application Support/herdr-auto-title/config.env` on macOS
-or `$XDG_CONFIG_HOME/herdr-auto-title/config.env` on Linux.
-
 ## Manual setup steps (per host)
 
 Everything nix *cannot* do, per machine — TCC grants, first-boot quirks,
@@ -175,7 +71,7 @@ Superpowers and Ponytail integrations. It uses the companion agent-config
 repo's live instructions, skills, writable settings and lifecycle adapter,
 and the same declarative MCP server registry as the other agents.
 
-Run `pi` in Herdr. `/calm` toggles quiet tool rendering; `/codex-fast on`
+Run `pi` in a Rex tab. `/calm` toggles quiet tool rendering; `/codex-fast on`
 requests the priority tier on supported Codex models. `/codex-fast off`
 returns to the normal tier. No terminal-title extension is installed.
 Provider sign-in is native user state; see the generated machine manual.

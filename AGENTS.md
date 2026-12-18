@@ -31,8 +31,6 @@ The mini uses the system daemon. See README for enrollment and Rex.
 * `home/` — home-manager modules by concern: `common` (base identity; pulls
   `git.nix`, `git-signing.nix`, `git-hooks.nix`, `scripts.nix`, `cli-tools.nix`, `op-wrappers.nix`,
   `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
-  `herdr-app.nix` (native app/core, shared keys/themes and opt-in pinned Threads/Pasture examples and a minimal Terminals sidebar grouped by machine and space, including ordinary terminal panes, persistent configured machines, agent logos and native status dots, with always-available local navigation, a collapsible top tab bar, shared range selection, and drag reordering for tabs and spaces in the sidebar),
-  `herdr-codex.nix` (exported pane-local TUI Codex registration relay over the shared daemon; native core clients run without the daemon and interactive launches discard inherited NO_COLOR so input shading remains visible; their Herdr marker forwards copies to attached viewers while stale TUI pane/socket identity is cleared),
   `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, and file transfer is disabled),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   `agent-env.nix` (shared credential initialization in `.zshenv` and
@@ -102,7 +100,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   agent-config/pi, with shared AGENTS.md, native ~/.agents/skills discovery
   and the native MCP registry; apple-agent adds short Pi discovery summaries
   pointing to the original Apple instructions;
-  activation installs the native Herdr and Moshi Pi adapters),
+  activation installs the native Moshi Pi adapter),
   `codex.nix` (Codex CLI - the ChatGPT-subscription seat; skills and
   AGENTS.md are left to `agent-config-links.nix` so both stay editable
   without a rebuild, and `programs.codex.context` stays at its "" default
@@ -125,77 +123,6 @@ The mini uses the system daemon. See README for enrollment and Rex.
   Nix-provided uv to launch its own locked mitmproxy runtime on demand),
   `dev-tools.nix` (portable dev toolbox + memo wrapper, shared by BOTH
   hosts — laptop-only tooling stays in `macbook-air.nix`),
-  `herdr-app.nix` (exported `programs.herdr-desktop`: pinned, signed native
-  app on the laptop and herdr-core on both Macs. The app uses a separate
-  runtime from the TUI. Native key bindings live in
-  `dotfiles/herdr-app/keys.json`; Cmd+Shift+W closes the window safely,
-  Cmd+Alt+[/] selects agents, Cmd+[/] selects left/right panes.
-  Cmd+P and Cmd+K both open the agent/session picker.
-  Native Catppuccin Latte/Mocha themes follow system appearance; the
-  magenta accent is part of each palette. Declared `settings` merge during
-  activation without making native settings read-only. Herdr is pinned
-  immediately after VS Code in the laptop Dock.
-  `herdr-navigate next/previous` uses the native command API to cycle every
-  open tab across all machines/spaces, including shells, in display order.
-  Hammerspoon dispatches Cmd+Shift+[/] directly to the custom layout for
-  in-process global traversal, with `herdr-navigate` as the fallback for other
-  layouts. Native hotkeys launch installed executables without login shells.
-  Remote create/restore/split/pane shortcuts use an asynchronous bounded read-only
-  connection preflight; restore resolves its saved machine by stable ID.
-  Close relies on its own durable snapshot and exact identity revalidation,
-  reuses the selected tab list and overlaps independent metadata reads.
-  Explicit close ends captured processes even when advisory agent status remains working.
-  Local navigation and reconnect remain available offline.
-  Naming has an independent lock, so it cannot delay close/restore; redundant
-  activation refreshes skip a naming pass already in progress. Session metadata
-  uses Core's full terminal-list snapshot rather than per-terminal CLI reads;
-  reopen duplicate checks query the saved identity labels directly.
-  Tests: `tests/herdr-navigate.py`, `tests/herdr-native.py`.
-  `herdr-native` registers exact Claude/Codex/Pi conversation identities.
-  `close-session --agent <kind> --session <identity> [--dry-run]` safely
-  closes only the caller's single-pane tab through Core on headless hosts,
-  matching the exact terminal in the versioned layout, saving its resume
-  snapshot and rejecting document-version conflicts.
-  It records Cmd+W closures and resumes them through Cmd+Shift+T with tab names,
-  pane working directories and split topology. Unregistered Codex/Claude tabs reopen through their resume picker.
-  It refuses malformed identities and duplicate/uncertain restores; it never replays arbitrary foreground jobs.
-  After a macOS reboot, the root shell in a kept Core terminal resumes a unique
-  registered Claude, Codex, or Pi conversation in place when its saved directory
-  and nonempty transcript are available. The first-prompt hook makes one attempt
-  per boot and works without a desktop viewer or offsite backup.
-  Shells reopen as fresh shells. Native close buttons bypass the undo snapshot.
-  Native agent task titles are validated without truncating prompts or longer names. The sidebar shows all spaces. In the Terminals layout, Shift-click selects a range in either bar. The sidebar moves selected tabs within or between spaces on the same machine, previews the new order immediately, and restores the saved order on failure. Drops on another machine explain that the session stays on its host. The sidebar qualifies matching space names across machines, and the Core watcher suffixes duplicate names on the same host without changing space IDs or tabs. For automation, pass the exact existing destination space ID to `tab.new`, prefixed with the machine alias for remote spaces. Omitting it can place work in the viewer’s local Home. Drag a space heading to reorder spaces on its machine. Cmd+Shift+B toggles the top tab bar. Cmd+B toggles the sidebar. When both are hidden, a narrow left gutter clears the macOS window controls. Cmd+N creates and names a space, and Cmd+Option+R renames the active space. Native shell tabs retain the last command through a shared zsh title hook; manual tab names are preserved.
-  Both Macs run the event-driven `herdr-native-titles` launchd agent. It persists local task names through version-checked Core document writes even without a desktop viewer, adopts live dispatched terminals into their labeled spaces once, then refreshes visible app tabs from
-  explicit agent-written task labels (exactly two complete words, at most 24 characters), or `New Session` until named,
-  preserving manual labels. Hammerspoon activation refreshes names on reopen.
-  Cmd+[/] cycles panes, including mod panes; Cmd+Shift+R reconnects the selected
-  remote core. Native identities are resolved before TUI fallback by the shared
-  lifecycle helper. Legacy adapters ignore core terminals; zsh clears inherited
-  TUI context. Pi emits native OSC 7501 state from the shared adapter.
-  `hdr` opens existing Herdr sessions in the native desktop locally or
-  through Core over SSH. `hdr new [command...]` opens a new Rex window
-  in the Mac mini's Default session. The MacBook declares the mini as a Rex
-  host in Home Manager.
-  `programs.herdr-desktop.spaces` ensures named Core spaces at activation while preserving their tabs. New Agent Dispatch workers use Rex on the mini.
-  App/core versions are Nix-owned; do not apply in-app updates.
-  Option+H launches the app through Hammerspoon; Option+T keeps Ghostty),
-  `herdr.nix` (native `programs.herdr` settings and Claude/Codex session
-  restoration hooks shared by both hosts; Claude's installer runs during
-  activation against its writable settings, while Codex hooks are HM-managed;
-  `ghostty.nix` adds `herdr-window`, which claims its window for the
-  Hammerspoon hotkeys that translate macOS tab/split shortcuts into Herdr
-  prefix keys (pinned in `herdr.nix`). The pinned Undo Close plugin
-  restores closed tabs through Cmd+Shift+T, mapped to prefix+t. Cmd+W snapshots
-  the current agent sessions before closing; the plugin patch adds this action
-  and Codex resume support. Closed panes are excluded from its history.
-  Native selection copying stays enabled; clipboard feedback comes from
-  Hammerspoon, so Herdr's clipboard toast is disabled. The pinned Auto Title
-  plugin provides fallback top-tab names capped at 24 columns, omits redundant
-  agent names, and preserves custom labels. Agents follow global AGENTS.md to
-  write their own 2-3 word task names without separate model calls.
-  The packaged `herdr.auto-title.start` action can start it in a live server;
-  check plugin logs first to avoid starting a duplicate),
-  `herdr-takeover.nix` (optional Claude mirroring module; neither host enables it),
   `agents.nix` (launchd: companion-repo sync (agent-config + agent-config-public), weekly updates, login items;
   both hosts' repo-sync jobs set `AGENT_SHELL=repo-sync` so the gh wrapper
   uses the independently enrolled AI Agent token without shell startup; the

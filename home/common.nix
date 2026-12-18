@@ -66,10 +66,6 @@
       AGENT_WAKE_UNLOCK_CHECK = ''
         case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
       '';
-      AGENT_WAKE_HERDR_SESSION_COMMAND = builtins.toJSON [
-        (lib.getExe pkgs.python3)
-        "${config.xdg.configHome}/agent-config/scripts/herdr-session.py"
-      ];
       VERDICT_URL = config.programs.verdict.url;
       VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
     };
