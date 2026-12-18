@@ -25,14 +25,12 @@ let
       ggshield
     ];
     text = ''
-      ${builtins.readFile ./agent-detect.sh}
-      ${builtins.readFile ./agent-op-env.sh}
+      ${config.opAuth.shellSeams}
       gitguardian_op_ref=op://${config.opAuth.vaultId}/${config.opAuth.items.gitguardian}/credential
       ${builtins.readFile ./git-pre-commit.sh}
     '';
   };
 in
 {
-  imports = [ ./op-connect.nix ];
   programs.git.hooks.pre-commit = "${preCommit}/bin/git-pre-commit";
 }

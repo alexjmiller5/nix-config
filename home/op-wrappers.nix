@@ -17,11 +17,12 @@
 #    it runs; the file is removed after the run and survives only when the
 #    write-back to 1Password failed (the next run's retry needs it).
 #
-# Shared shape: caller-set env vars win → agent-detect.sh maps agent CLIs to
-# AGENT_SHELL → agent-op-env.sh arms the SA token in agent contexts and
-# defines op_has_auth → op read (desktop-app auth, Touch ID, in the owner's own
-# terminals) → exec the real binary. Both seams are interpolated
-# (builtins.readFile) because wrapper callers may skip zshrc entirely.
+# Shared shape: caller-set env vars win → opAuth.shellSeams (from
+# agent-1password-auth) maps agent CLIs to AGENT_SHELL, arms the SA token in
+# agent contexts and defines op_has_auth → op read (desktop-app auth, Touch ID,
+# in the owner's own terminals) → exec the real binary. The seams are
+# interpolated because wrapper callers may skip zshrc entirely. The plain
+# env-var wrappers are the opAuth.envWrappers table below.
 # opAuth.package is the op they call: it selects local Connect for supported
 # operator-vault reads when enabled; document operations and writes keep
 # direct authentication.
@@ -41,41 +42,7 @@ let
   op = config.opAuth.package;
   items = config.opAuth.items;
   ref = item: field: "op://${config.opAuth.vaultId}/${items.${item}}/${field}";
-  authSeams = ''
-    ${builtins.readFile ./agent-detect.sh}
-    ${builtins.readFile ./agent-op-env.sh}
-  '';
-  # The env-var wrappers' one shape: when any `unlessSet` variable is already
-  # set the caller's credentials win; otherwise every `env` variable is read
-  # from its op:// ref and exported only if all of them came back non-empty.
-  # `run` is the tail that execs the real binary.
-  mkOpEnvWrapper =
-    {
-      name,
-      env,
-      unlessSet,
-      run,
-      runtimeInputs ? [ ],
-    }:
-    let
-      vars = builtins.attrNames env;
-    in
-    pkgs.writeShellApplication {
-      inherit name;
-      runtimeInputs = [ op ] ++ runtimeInputs;
-      text = ''
-        if [ -z "${lib.concatMapStrings (v: "\${${v}:-}") unlessSet}" ]; then
-          ${authSeams}
-          if op_has_auth; then
-            ${lib.concatMapStringsSep "\n" (v: "${v}=\"$(op read '${env.${v}}')\"") vars}
-            if ${
-              lib.concatMapStringsSep " && " (v: "[ -n \"\$${v}\" ]") vars
-            }; then export ${toString vars}; fi
-          fi
-        fi
-        ${run}
-      '';
-    };
+  authSeams = config.opAuth.shellSeams;
   # gogcli from the openclaw flake - tracks upstream releases; nixpkgs' copy
   # lags months behind at gog's weekly cadence.
   gogcliPkg = nix-openclaw-tools.packages.${pkgs.stdenv.hostPlatform.system}.gogcli;
@@ -122,42 +89,25 @@ let
   };
 in
 {
-  imports = [
-    ../modules/manual-steps.nix
-    ./op-connect.nix
-  ];
-  xdg.dataFile."posthog/skills".source = "${posthogCli.skills}/skills";
-  home.packages = [
-    # Agent-wide PostHog access, using the existing broad personal API key.
-    (pkgs.writeShellApplication {
-      name = "posthog-cli";
-      runtimeInputs = [ op ];
-      text = ''
-        ${authSeams}
-        posthog_op_ref=${ref "posthog" "credential"}
-        ${builtins.readFile ./posthog-auth.sh}
-        exec ${posthogCli}/bin/posthog-cli "$@"
-      '';
-    })
+  imports = [ ../modules/manual-steps.nix ];
 
+  opAuth.envWrappers = {
     # gh, ALWAYS authed via 1Password (PAT item in the operator vault) - the
     # keyring is not used.
-    (mkOpEnvWrapper {
-      name = "gh";
+    gh = {
       unlessSet = [
         "GH_TOKEN"
         "GITHUB_TOKEN"
       ];
       env.GH_TOKEN = ref "github" "token";
       run = ''exec ${pkgs.gh}/bin/gh "$@"'';
-    })
+    };
 
     # modal, ALWAYS authed via 1Password (operator vault) - ~/.modal.toml is
     # never written. Inside a uv project the project's pinned modal wins; the
     # sentinel stops `uv run modal` re-entering this wrapper when the project
     # has no modal dependency.
-    (mkOpEnvWrapper {
-      name = "modal";
+    modal = {
       runtimeInputs = [ pkgs.uv ];
       unlessSet = [ "MODAL_TOKEN_ID" ];
       env = {
@@ -177,7 +127,46 @@ in
         export _MODAL_WRAPPED=1
         exec uv run modal "$@"
       '';
+    };
+
+    # wrangler, ALWAYS authed via 1Password (the operator's Cloudflare API
+    # token) - CLOUDFLARE_API_TOKEN takes precedence over wrangler's cached
+    # OAuth config, so ~/.wrangler/config/default.toml is never written or read.
+    # The token is account-scoped, so wrangler infers the account ID itself.
+    wrangler = {
+      unlessSet = [ "CLOUDFLARE_API_TOKEN" ];
+      env.CLOUDFLARE_API_TOKEN = ref "cloudflare" "credential";
+      run = ''exec ${pkgs.wrangler}/bin/wrangler "$@"'';
+    };
+
+    # ntn (Notion CLI), ALWAYS authed via 1Password (the operator's Notion
+    # internal-integration secret). NOTION_API_TOKEN overrides ntn's own
+    # workspace login, which is deliberately never established.
+    # The binary is a Homebrew cask (not in nixpkgs), so this execs it by
+    # absolute path; the nix profile sorts ahead of Homebrew on PATH, so
+    # plain `ntn` resolves to this wrapper.
+    ntn = {
+      unlessSet = [ "NOTION_API_TOKEN" ];
+      env.NOTION_API_TOKEN = ref "notion" "credential";
+      run = ''exec "''${HOMEBREW_PREFIX:-/opt/homebrew}/bin/ntn" "$@"'';
+    };
+  };
+
+  xdg.dataFile."posthog/skills".source = "${posthogCli.skills}/skills";
+  home.packages = [
+    # Agent-wide PostHog access, using the existing broad personal API key.
+    (pkgs.writeShellApplication {
+      name = "posthog-cli";
+      runtimeInputs = [ op ];
+      text = ''
+        ${authSeams}
+        posthog_op_ref=${ref "posthog" "credential"}
+        ${builtins.readFile ./posthog-auth.sh}
+        exec ${posthogCli}/bin/posthog-cli "$@"
+      '';
     })
+
+
 
     # gog (Google CLI), wrapped with 1P-ONLY credential storage: gog itself
     # never sees a refresh token. gogAccessToken (above) owns the OAuth
@@ -234,16 +223,6 @@ in
       '';
     })
 
-    # wrangler, ALWAYS authed via 1Password (the operator's Cloudflare API
-    # token) - CLOUDFLARE_API_TOKEN takes precedence over wrangler's cached
-    # OAuth config, so ~/.wrangler/config/default.toml is never written or read.
-    # The token is account-scoped, so wrangler infers the account ID itself.
-    (mkOpEnvWrapper {
-      name = "wrangler";
-      unlessSet = [ "CLOUDFLARE_API_TOKEN" ];
-      env.CLOUDFLARE_API_TOKEN = ref "cloudflare" "credential";
-      run = ''exec ${pkgs.wrangler}/bin/wrangler "$@"'';
-    })
 
     # gcloud, ALWAYS authed via 1Password (GCP SA key item in the operator
     # vault). Replaces the brew gcloud-cli cask and the interactive-only op
@@ -269,19 +248,6 @@ in
       '';
     })
 
-    # ntn (Notion CLI), ALWAYS authed via 1Password (the operator's Notion
-    # internal-integration secret). NOTION_API_TOKEN overrides ntn's own
-    # workspace login, which is deliberately never established - without this
-    # wrapper every caller had to paste the op:// ref out of a skill.
-    # The binary is a Homebrew cask (not in nixpkgs), so this execs it by
-    # absolute path; the nix profile sorts ahead of Homebrew on PATH, so
-    # plain `ntn` resolves to this wrapper.
-    (mkOpEnvWrapper {
-      name = "ntn";
-      unlessSet = [ "NOTION_API_TOKEN" ];
-      env.NOTION_API_TOKEN = ref "notion" "credential";
-      run = ''exec "''${HOMEBREW_PREFIX:-/opt/homebrew}/bin/ntn" "$@"'';
-    })
   ];
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).

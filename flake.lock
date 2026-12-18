@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "agent-1password-auth": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797636341,
+        "narHash": "sha256-msgNATrCjBIIDVzeFzBuiYXL/NolZZiIJKyy5gHQeHs=",
+        "owner": "alexjmiller5",
+        "repo": "agent-1password-auth",
+        "rev": "435c239939ebc02ae2e0dfbc0120074979a45427",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "agent-1password-auth",
+        "type": "github"
+      }
+    },
     "agent-dispatch": {
       "inputs": {
         "nixpkgs": [
@@ -764,6 +784,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "agent-1password-auth": "agent-1password-auth",
         "agent-dispatch": "agent-dispatch",
         "agent-wake": "agent-wake",
         "bookmark-mirror": "bookmark-mirror",

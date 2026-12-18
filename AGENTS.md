@@ -33,23 +33,15 @@ The mini uses the system daemon. See README for enrollment and Rex.
   `agent-config-links.nix`, `machine-vault-git.nix`, `mcp.nix`),
   `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, and file transfer is disabled),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
-  `agent-env.nix` (shared credential initialization in `.zshenv` and
-  `~/.config/agent-shell/env.sh`; Claude's native SessionStart environment
-  hook supplies its session ID and sources this initializer for each tool call),
-  `op-broker.nix` (exported `programs.op-broker`, enabled on the mini only:
-  the laptop has the 1Password app. Holds the `op-unlock` session in memory in
-  a private op config dir, so other op clients' daemons cannot end it; every
-  user-auth call goes through it; reads run at once, every other command
-  and `op run` wait up to 3 days for `op-approve` or the laptop Hammerspoon
-  popup (`opApprove.lua`, fed by `notifyCommand`). A broker restart (a switch
-  that changes it) locks the window. Test `tests/op-broker.py`),
-  `op-auth.nix` (exported operator auth module; installs `op`, `op-personal`
-  and `op-auth`. Confirmed direct-SA quota errors select desktop mode for
-  that session, with one retry for reads. Writes and `op run` are never
-  replayed. Explicit project credentials retain their scope. Only a mode
-  marker is persisted under `$XDG_STATE_HOME/op/auth-sessions`;
-  `op-auth desktop` selects it and `op-auth status` inspects it),
-  `git-signing.nix` (shared signing settings, `.agents/skills` signer),
+  1Password agent auth (the `op` router, `op-personal`, `op-auth`, the agent
+  shell initializer, op-broker, op-unlock, local Connect, op-ssh-sign) comes
+  from the `agent-1password-auth` input (its README and AGENTS.md own the
+  mechanics). This repo only sets `opAuth.vaultId`, `opAuth.items` and the
+  Connect IDs (`common.nix`, host files), enables op-broker/op-unlock on the
+  mini with the laptop request and approval-popup commands, and declares the
+  `opAuth.envWrappers` table in `op-wrappers.nix`. Approving a broker request
+  takes the account password (the laptop popup asks for it),
+  `git-signing.nix` (signing key, and `programs.op-ssh-sign` with the AI Agent key ref),
   `git-hooks.nix` (global `core.hooksPath` pre-commit: ggshield scans every
   staged change with GitGuardian's detectors using the AI Agent vault scan
   key read at commit time; fails closed without auth; `FALSE_POSITIVE="<what
@@ -63,29 +55,16 @@ The mini uses the system daemon. See README for enrollment and Rex.
   not fetch/build dependencies; direct Codex MCP entries stay app-owned),
   `op-wrappers.nix` (the op-authed CLI shadow family: gh, modal, gog, wacli,
   wrangler, gcloud, ntn, posthog-cli - operator vault creds in every context, read per call.
-  The env-var wrappers share `mkOpEnvWrapper` and keep the credential in memory;
+  The env-var wrappers are the `opAuth.envWrappers` table and keep the credential in memory;
   gcloud's key file and wacli's session.db exist on disk only while the command
   runs (wacli keeps its file when the write-back failed). The vault is
   `opAuth.vaultId` and every item `opAuth.items.<key>`, both set in `common.nix`.
   Every op call in the family sits
-  behind `op_has_auth` (agent-op-env.sh) - with no auth source at all, op
+  behind `op_has_auth` (`opAuth.shellSeams`) - with no auth source at all, op
   prompts on /dev/tty and hangs headless callers. `opAuth.package`
   routes supported operator vault reads through local Connect when enabled.
   Writes, documents, other vaults, explicit project SAs and desktop auth
   keep the direct path. Direct SA rate limits are handled by the shared auth router),
-  `op-connect.nix` (opt-in, exported local Connect deployment on a colima VM,
-  enabled on both hosts. Official API/sync images share Connect's encrypted cache;
-  API binds only 127.0.0.1. A login service restores the encrypted credentials
-  Document when absent, reads the Connect token once through the independently
-  enrolled agent SA (never the machine bootstrap SA),
-  starts colima and runs Compose. The token stays in memory behind a 0600
-  Unix socket, delivered only to the op child process. No token in shell init,
-  Docker environment, Git, Nix store or an additional plaintext file.
-  `op-connect-start` restarts the login service after rotation or failure;
-  supported reads fail closed when it is unavailable. `op run`/`inject` and
-  item reads without explicit vault ID plus JSON format remain direct.
-  Its launch PATH includes /usr/bin, /usr/sbin and /sbin: colima shells out
-  to macOS ssh and the Lima tooling by name),
   `posthog-auth.sh` (PostHog credential aliases and API-host normalization;
   the agent CLI uses the existing broad AI Agent key. Explicit
   `POSTHOG_CLI_API_KEY` / `POSTHOG_CLI_HOST` override it; an app's public
@@ -152,7 +131,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   10 MB to one of 3 gzip generations and truncates it in place. Copy-truncate
   because launchd never reopens a job's log and newsyslog can only rename;
   script `log-rotate.sh`, test `tests/log-rotate.sh`),
-  `ai-agent.nix` (node for hooks, `op` on PATH and `agent-env.nix` for
+  `ai-agent.nix` (node for hooks, `op` on PATH and the agent shell initializer for
   independently enrolled operator credentials. The existing 0600
   `~/.local/state/op/agent-sa-token` interface serves agent shells
   and Connect without a login Keychain. Enrollment/rotation belongs to the

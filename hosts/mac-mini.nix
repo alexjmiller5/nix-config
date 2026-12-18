@@ -27,7 +27,7 @@ in
   manual.docs = [
     "docs/machine-vaults.md"
     "docs/tcc.md"
-    "docs/op-auth.md"
+    "https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-auth.md"
   ];
 
   # Headless box: never sleep, come back after power loss.

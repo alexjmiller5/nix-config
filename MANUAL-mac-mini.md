@@ -175,7 +175,7 @@ The credential owner enrolls that token into the existing file with private
 permissions, using hidden input rather than a shell-history literal. This
 is separate from Nix bootstrap; do not recover from a machine-vault copy or
 substitute a machine SA. No additional credential cache is needed. After
-rotation, restart agent sessions and follow [Connect recovery](docs/op-connect.md).
+rotation, restart agent sessions and follow [Connect recovery](https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-connect.md).
 On the headless mini the `op-unlock` / `op-personal` user-session path is the way to retrieve it.
 
 Verify: `test -s ~/.local/state/op/agent-sa-token`
@@ -453,7 +453,8 @@ account name in the sidebar → Manage Accounts → the account → Set Up
 Another Device, or the Emergency Kit PDF). Afterwards `op-unlock [hours]`
 from any ssh shell (phone terminal included) gives agent sessions
 time-boxed vault reads via `op-personal`, with each write or `op run`
-waiting for `op-approve` or the laptop popup; `op-unlock lock` ends
+waiting for `op-approve` or the laptop popup, each with the account
+password; `op-unlock lock` ends
 it, `op-unlock status` checks. From an agent session here,
 `op-unlock request "<reason>"` pops the password prompt on the laptop
 (Hammerspoon `opUnlock.lua`); from a phone, run `op-unlock` in any ssh shell.
@@ -746,4 +747,4 @@ Verify: `capture-snapshot tcc --diff /nix/store/333k4vpqcvyrxq7mk9prsd1vkdnw5kw6
 
 - [docs/machine-vaults.md](docs/machine-vaults.md)
 - [docs/tcc.md](docs/tcc.md)
-- [docs/op-auth.md](docs/op-auth.md)
+- [https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-auth.md](https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-auth.md)

@@ -60,6 +60,10 @@
       url = "github:alexjmiller5/agent-wake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    agent-1password-auth = {
+      url = "github:alexjmiller5/agent-1password-auth";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Screentime Dashboard's ingest job: rebuilds the dashboard's series from
     # the mini's snapshots on request (nix-darwin module + screentime-ingest).
     screentime-dashboard = {
@@ -282,6 +286,7 @@
                 inputs.ota-install.homeModules.default
                 inputs.verdict.homeModules.default
                 inputs.agent-wake.homeManagerModules.default
+                inputs.agent-1password-auth.homeManagerModules.default
                 inputs.hogs.homeManagerModules.default
                 inputs.places-sync.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
@@ -365,18 +370,16 @@
       homeModules = {
         git = ./home/git.nix;
         git-signing = ./home/git-signing.nix;
-        # git-hooks needs op-auth/op-connect (imported) for the commit-time key read
+        # git-hooks, git-signing, op-wrappers, spotify-player and ai-agent need
+        # agent-1password-auth's homeManagerModules.default
         git-hooks = ./home/git-hooks.nix;
         zsh = ./home/zsh.nix;
         scripts = ./home/scripts.nix;
         user-clipboard = ./home/user-clipboard.nix;
-        op-auth = ./home/op-auth.nix;
-        op-broker = ./home/op-broker.nix;
-        op-connect = ./home/op-connect.nix;
+        agent-1password-auth = inputs.agent-1password-auth.homeManagerModules.default;
         ai-agent = ./home/ai-agent.nix;
         automatic-updates = ./home/automatic-updates.nix;
         claude-rc = ./home/claude-rc.nix;
-        agent-env = ./home/agent-env.nix;
         agent-machine = ./home/agent-machine.nix;
         # needs an Xcode 27 install on the host (modules/xcode-agent.nix)
         apple-agent = ./home/apple-agent.nix;

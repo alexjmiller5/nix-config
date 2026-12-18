@@ -69,7 +69,6 @@
   programs.hogs.sweep.pruneUvCache = true;
 
   imports = [
-    ./op-broker.nix
     shared-album-reminders.homeModules.default
     ./common.nix
     ./rex-server.nix
@@ -138,7 +137,7 @@
   # Capability sheet this machine's agent sessions load (home/agent-machine.nix).
   agentMachine.profile = lib.mkDefault "mini";
 
-  # Local Connect for this machine's agent reads (home/op-connect.nix), its own
+  # Local Connect for this machine's agent reads (agent-1password-auth op-connect), its own
   # server and token: routine reads never touch the account SA quota.
   opConnect = {
     serverItemId = "5c5nayec7aqs6dai5l4amj725a";
@@ -170,19 +169,16 @@
     notifyCommand = "ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'mkdir -p ~/.local/state/op-approve && cat > ~/.local/state/op-approve/request'";
   };
 
-  home.packages = [
-    # Headless user auth for agents. Alex runs `op-unlock` from any ssh shell
-    # (or answers the laptop prompt that `op-unlock request` raises) and the
-    # session goes to op-broker, in memory only: reads run at once, every
-    # write and `op run` waits for op-approve or the laptop popup. Body in
-    # op-unlock.sh, test in tests/op-unlock.sh; broker in home/op-broker.nix.
-    (pkgs.writeShellApplication {
-      name = "op-unlock";
-      text = ''
-        ${builtins.readFile ./op-unlock.sh}
-      '';
-    })
-  ];
+  # Headless user auth for agents. Alex runs `op-unlock` from any ssh shell
+  # (or answers the laptop prompt that `op-unlock request` raises) and the
+  # session goes to op-broker, in memory only: reads run at once, every write
+  # and `op run` waits for op-approve or the laptop popup, each with the
+  # account password (agent-1password-auth). The laptop's Hammerspoon
+  # opUnlock.lua watches the request file.
+  programs.op-unlock = {
+    enable = true;
+    requestCommand = "AGENT_SHELL=\"\${AGENT_SHELL:-claude}\" ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'mkdir -p ~/.local/state/op-unlock && cat > ~/.local/state/op-unlock/request'";
+  };
 
   # 30min after the laptop's run, so the two rarely race. Claude Code
   # rewrites claude/settings.json in place on this host (model, theme) and the
@@ -260,7 +256,8 @@
         Another Device, or the Emergency Kit PDF). Afterwards `op-unlock [hours]`
         from any ssh shell (phone terminal included) gives agent sessions
         time-boxed vault reads via `op-personal`, with each write or `op run`
-        waiting for `op-approve` or the laptop popup; `op-unlock lock` ends
+        waiting for `op-approve` or the laptop popup, each with the account
+        password; `op-unlock lock` ends
         it, `op-unlock status` checks. From an agent session here,
         `op-unlock request "<reason>"` pops the password prompt on the laptop
         (Hammerspoon `opUnlock.lua`); from a phone, run `op-unlock` in any ssh shell.

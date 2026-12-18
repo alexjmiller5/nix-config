@@ -29,7 +29,7 @@
     "docs/sip.md"
     "docs/tcc.md"
     "docs/notifications.md"
-    "docs/op-connect.md"
+    "https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-connect.md"
   ];
 
   # The laptop's ONE agenix secret: the macbook-air-machine 1P service-account

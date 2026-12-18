@@ -65,7 +65,7 @@ in
   macos.hyperKey.labelPrefix = "com.${username}";
   programs.tor-browser-safest.enable = true;
 
-  # Local Connect on a colima VM (home/op-connect.nix); the mini enables the
+  # Local Connect on a colima VM (agent-1password-auth op-connect); the mini enables the
   # same module with its own server.
   opConnect = {
     serverItemId = "ztahtbkzccclf3nvchiwmrb7ci";

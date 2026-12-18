@@ -69,8 +69,7 @@ let
           -C | --cache-folder | --cache-folder=*) exec ${spotify-player}/bin/spotify_player "$@" ;;
         esac
       done
-      ${builtins.readFile ./agent-detect.sh}
-      ${builtins.readFile ./agent-op-env.sh}
+      ${config.opAuth.shellSeams}
       spotify_player_bin=${spotify-player}/bin/spotify_player
       op_vault_id=${config.opAuth.vaultId}
       spotify_item_id=${config.opAuth.items.spotify-player}
@@ -80,7 +79,6 @@ let
   };
 in
 {
-  imports = [ ./op-connect.nix ];
   programs.spotify-player = {
     enable = true;
     package = wrapped;

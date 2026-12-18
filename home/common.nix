@@ -88,7 +88,7 @@
     };
   };
 
-  # Local Connect for agent reads (home/op-connect.nix). Each host adds its
+  # Local Connect for agent reads (agent-1password-auth op-connect). Each host adds its
   # own server item and token reference.
   opConnect = {
     enable = true;

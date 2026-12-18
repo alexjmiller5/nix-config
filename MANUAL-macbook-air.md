@@ -107,7 +107,7 @@ The credential owner enrolls that token into the existing file with private
 permissions, using hidden input rather than a shell-history literal. This
 is separate from Nix bootstrap; do not recover from a machine-vault copy or
 substitute a machine SA. No additional credential cache is needed. After
-rotation, restart agent sessions and follow [Connect recovery](docs/op-connect.md).
+rotation, restart agent sessions and follow [Connect recovery](https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-connect.md).
 On the headless mini the `op-unlock` / `op-personal` user-session path is the way to retrieve it.
 
 Verify: `test -s ~/.local/state/op/agent-sa-token`
@@ -608,4 +608,4 @@ Verify: `capture-snapshot tcc --diff /nix/store/mhmdf1gsskm8ah88srx57xfajhmb6dc3
 - [docs/sip.md](docs/sip.md)
 - [docs/tcc.md](docs/tcc.md)
 - [docs/notifications.md](docs/notifications.md)
-- [docs/op-connect.md](docs/op-connect.md)
+- [https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-connect.md](https://github.com/alexjmiller5/agent-1password-auth/blob/main/docs/op-connect.md)

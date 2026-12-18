@@ -6,12 +6,6 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-detected=$(
-  env -i PATH="$PATH" CODEX_SESSION_ID=test-session \
-    sh -c '. ./home/agent-detect.sh; printf "%s" "${AGENT_SHELL:-}"'
-)
-[ "$detected" = codex ] || fail "Codex session did not select the agent credential seam"
-
 # Exercise the actual noninteractive zsh startup configuration, not just
 # detection in isolation. An interactive-only hook leaves SSH on desktop auth.
 scratch=$(mktemp -d)
