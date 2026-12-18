@@ -698,6 +698,26 @@
         "type": "github"
       }
     },
+    "places-sync": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797635525,
+        "narHash": "sha256-IbD5jJVxztrMIf7XfKarUXnMJHtvzrKfAfKIHmGM3Yo=",
+        "owner": "alexjmiller5",
+        "repo": "places-sync",
+        "rev": "c3b4c9964ea3a43377d20d7aac37902ae749ef17",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "places-sync",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1100,6 +1120,7 @@
         "pi-calm": "pi-calm",
         "pi-fast-mode": "pi-fast-mode",
         "pi-web-access": "pi-web-access",
+        "places-sync": "places-sync",
         "receptor": "receptor",
         "screentime-backup": "screentime-backup",
         "screentime-dashboard": "screentime-dashboard",

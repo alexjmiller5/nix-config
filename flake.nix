@@ -29,6 +29,10 @@
       url = "github:alexjmiller5/hogs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    places-sync = {
+      url = "github:alexjmiller5/places-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     agent-wake = {
       url = "github:alexjmiller5/agent-wake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -253,6 +257,7 @@
                 inputs.verdict.homeModules.default
                 inputs.agent-wake.homeManagerModules.default
                 inputs.hogs.homeManagerModules.default
+                inputs.places-sync.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
                 inputs.agent-dispatch.homeModules.agent-accounts
               ];

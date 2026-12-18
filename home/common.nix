@@ -60,6 +60,7 @@
 
   services.session-recovery.enable = true;
   programs.hogs.sweep.enable = true;
+  programs.places-sync.enable = true;
   services.log-rotation = {
     enable = true;
     labelPrefix = "com.${username}";
