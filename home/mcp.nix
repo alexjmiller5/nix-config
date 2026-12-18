@@ -16,8 +16,9 @@ let
     description = "Shared declarative MCP servers";
     mcpServers = "./.mcp.json";
   };
-  plugin =
-    (pkgs.linkFarm "mcp" [
+  plugin = import ./agent-plugin.nix { inherit pkgs; } {
+    inherit manifest;
+    entries = [
       {
         name = ".mcp.json";
         path =
@@ -26,20 +27,12 @@ let
           else
             config.xdg.configFile."mcp/mcp.json".source;
       }
-      {
-        name = ".claude-plugin/plugin.json";
-        path = json.generate "claude-mcp-plugin.json" manifest;
-      }
-      {
-        name = ".codex-plugin/plugin.json";
-        path = json.generate "codex-mcp-plugin.json" manifest;
-      }
-    ])
-    // {
-      inherit (manifest) version;
-    };
+    ];
+  };
 in
 {
+  imports = [ ./agent-config.nix ];
+
   programs.mcp = {
     enable = true;
     servers.nixos = {
@@ -51,5 +44,5 @@ in
     };
   };
   programs.codex.plugins = lib.mkIf config.programs.codex.enable [ plugin ];
-  home.file.".config/agent-config/skills/mcp".source = plugin;
+  home.file."${config.agentConfig.path}/skills/mcp".source = plugin;
 }

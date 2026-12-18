@@ -10,12 +10,15 @@
 }:
 let
   cfg = config.programs.pi-coding-agent;
-  agentConfig = "${config.xdg.configHome}/agent-config";
+  agentConfig = config.agentConfig.path;
   link = config.lib.file.mkOutOfStoreSymlink;
   web = pkgs.callPackage ../pkgs/pi-web-access.nix { source = pi-web-access; };
 in
 {
-  imports = [ ../modules/manual-steps.nix ];
+  imports = [
+    ../modules/manual-steps.nix
+    ./agent-config.nix
+  ];
 
   config = lib.mkMerge [
     {

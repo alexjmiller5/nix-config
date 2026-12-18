@@ -1,5 +1,6 @@
 {
   config,
+  osConfig,
   lib,
   username,
   pkgs,
@@ -38,6 +39,17 @@
     ./hogs.nix
     ./automatic-updates.nix
     ./log-rotation.nix
+    ./rex-launcher.nix
+    ./agent-machine.nix
+    ./ai-agent.nix
+    ./claude-rc.nix
+    ./dev-tools.nix
+    ./zsh.nix
+    ./aliases/dev.nix
+    ./aliases/ai.nix
+    ./aliases/infra.nix
+    ./spotify-player.nix
+    ./ssh.nix
   ];
 
   # Both Macs use the full Finder profile, including desktop preferences.
@@ -73,6 +85,30 @@
       spotify-oauth-client = "2gtd2wehp4iqhzhcswyvjiwlvu";
       spotify-player = "et2pkys6ffiobdbjshnz3xenpy";
       whatsapp-session = "rnq2u2njglpcgtgbaw3ijdcuau";
+    };
+  };
+
+  # Local Connect for agent reads (home/op-connect.nix). Each host adds its
+  # own server item and token reference.
+  opConnect = {
+    enable = true;
+    inherit (config.opAuth) vaultId;
+  };
+
+  # Explicit initial cloning only (home/machine-vault-git.nix). Each host adds
+  # its own machine PAT reference; the PAT is read-only on patRepos, and the
+  # public clones are anonymous.
+  machineVaultGit = {
+    patAuthFile = osConfig.age.secrets.machine-sa.path;
+    patRepos = [
+      "alexjmiller5/agent-config"
+      "alexjmiller5/nix-secrets"
+    ];
+    companionRepos = {
+      "alexjmiller5/agent-config" = config.agentConfig.path;
+      "alexjmiller5/agent-config-public" = "${config.home.homeDirectory}/.config/agent-config-public";
+      "alexjmiller5/nix-config" = "${config.home.homeDirectory}/.config/nix-config";
+      "alexjmiller5/nix-secrets" = "${config.home.homeDirectory}/.config/nix-secrets";
     };
   };
 

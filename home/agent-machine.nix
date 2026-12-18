@@ -9,6 +9,8 @@ let
   cfg = config.agentMachine;
 in
 {
+  imports = [ ./agent-config.nix ];
+
   options.agentMachine = {
     profile = lib.mkOption {
       type = lib.types.enum [
@@ -19,7 +21,7 @@ in
     };
     sheetsDir = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/.config/agent-config/machines";
+      default = "${config.agentConfig.path}/machines";
       description = "Directory holding <profile>.md capability sheets.";
     };
   };

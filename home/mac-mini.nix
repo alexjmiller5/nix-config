@@ -72,20 +72,9 @@
     ./op-broker.nix
     shared-album-reminders.homeModules.default
     ./common.nix
-    ./agent-machine.nix
-    ./ai-agent.nix
-    ./claude-rc.nix
-    ./dev-tools.nix
     ./rex-server.nix
-    ./rex-launcher.nix
     ./mobile-traffic-capture.nix
     ./apple-agent.nix
-    ./zsh.nix
-    ./aliases/dev.nix
-    ./aliases/ai.nix
-    ./aliases/infra.nix
-    ./ssh.nix
-    ./spotify-player.nix
     # Headless: no idle screen saver, so the desktop agents drive never locks.
     ./macos/screensaver.nix
     ./macos/audio-volume.nix
@@ -152,8 +141,6 @@
   # Local Connect for this machine's agent reads (home/op-connect.nix), its own
   # server and token: routine reads never touch the account SA quota.
   opConnect = {
-    enable = true;
-    inherit (config.opAuth) vaultId;
     serverItemId = "5c5nayec7aqs6dai5l4amj725a";
     tokenOpRef = "op://${config.opAuth.vaultId}/uyrwaqz6v5k7z5py7d5u7fmp2u/credential";
   };
@@ -172,18 +159,6 @@
   # resolves (infra aliases), ssh host blocks resolve.
   machineVaultGit = {
     patOpRef = "op://g532a3e4zyqqrc7b2v3lhv4zmy/k55oo3omg6yvrjmj7akdjakrwm/credential";
-    patAuthFile = osConfig.age.secrets.machine-sa.path;
-    patRepos = [
-      "alexjmiller5/agent-config"
-      "alexjmiller5/nix-secrets"
-    ];
-    companionRepos = {
-      "alexjmiller5/agent-config" = "${config.home.homeDirectory}/.config/agent-config";
-      # PUBLIC sibling of agent-config (generic skills); anonymous clone/pull.
-      "alexjmiller5/agent-config-public" = "${config.home.homeDirectory}/.config/agent-config-public";
-      "alexjmiller5/nix-config" = "${config.home.homeDirectory}/.config/nix-config";
-      "alexjmiller5/nix-secrets" = "${config.home.homeDirectory}/.config/nix-secrets";
-    };
   };
 
   # Pending write approvals pop up on the laptop (Hammerspoon opApprove.lua

@@ -31,16 +31,9 @@ in
   # Each extra Claude home keeps its own .claude.json (it holds the account);
   # seed the same home-dir trust and computer-use enablement as ~/.claude.json.
   home.activation.agentAccountClaudeTrust = lib.hm.dag.entryAfter [ "agentAccountHomes" ] (
-    lib.concatMapStrings (a: ''
-      claudeJson="$HOME/${a.home}/.claude.json"
-      [ -s "$claudeJson" ] || echo '{}' > "$claudeJson"
-      want='.projects[$d].hasTrustDialogAccepted = true
-        | .projects[$d].enabledMcpServers = ((.projects[$d].enabledMcpServers // []) as $e | $e + (["computer-use"] - $e))'
-      if [ "$(${pkgs.jq}/bin/jq -c --arg d "$HOME" "$want" "$claudeJson")" != "$(${pkgs.jq}/bin/jq -c . "$claudeJson")" ]; then
-        ${pkgs.jq}/bin/jq --arg d "$HOME" "$want" "$claudeJson" \
-          > "$claudeJson.tmp" && mv "$claudeJson.tmp" "$claudeJson" && chmod 600 "$claudeJson"
-      fi
-    '') extraClaude
+    lib.concatMapStrings (
+      a: import ./claude-trust.nix { inherit pkgs; } ''"$HOME/${a.home}/.claude.json"''
+    ) extraClaude
   );
 
   manual.steps = lib.listToAttrs (map (a: {

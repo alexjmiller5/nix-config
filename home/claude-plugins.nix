@@ -1,4 +1,5 @@
 {
+  config,
   claude-plugins-official,
   claude-plugin-ponytail,
   ...
@@ -21,12 +22,14 @@
 # carry stay available to any agent, not just Claude. Both machines: the mini
 # runs agents too, and agent-config-links.nix is already a both-machines list.
 {
+  imports = [ ./agent-config.nix ];
+
   home.file = {
-    ".config/agent-config/skills/frontend-design".source =
+    "${config.agentConfig.path}/skills/frontend-design".source =
       "${claude-plugins-official}/plugins/frontend-design";
-    ".config/agent-config/skills/skill-creator".source =
+    "${config.agentConfig.path}/skills/skill-creator".source =
       "${claude-plugins-official}/plugins/skill-creator";
-    ".config/agent-config/skills/ponytail".source = claude-plugin-ponytail;
+    "${config.agentConfig.path}/skills/ponytail".source = claude-plugin-ponytail;
     # Hide ponytail's cost/token band above the prompt (its `/ponytail band off` flag).
     ".claude/.ponytail-band".text = "off";
   };

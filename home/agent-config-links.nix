@@ -6,10 +6,12 @@
 # file added here lands on both machines; adding it to a host file instead
 # is exactly the drift the parity rule (AGENTS.md) forbids.
 let
-  agentConfig = "${config.home.homeDirectory}/.config/agent-config";
+  agentConfig = config.agentConfig.path;
   mkLink = config.lib.file.mkOutOfStoreSymlink;
 in
 {
+  imports = [ ./agent-config.nix ];
+
   home.file = {
     # skills served to BOTH the cross-agent standard location and Claude Code's
     ".agents/skills".source = mkLink "${agentConfig}/skills";

@@ -49,16 +49,9 @@
   # else in ~/.claude.json stays app-owned runtime state we never manage. A
   # claude session running during the switch may clobber the write on exit -
   # it converges at the next switch.
-  config.home.activation.claudeTrustHomeDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    claudeJson="$HOME/.claude.json"
-    [ -s "$claudeJson" ] || echo '{}' > "$claudeJson"
-    want='.projects[$d].hasTrustDialogAccepted = true
-      | .projects[$d].enabledMcpServers = ((.projects[$d].enabledMcpServers // []) as $e | $e + (["computer-use"] - $e))'
-    if [ "$(${pkgs.jq}/bin/jq -c --arg d "$HOME" "$want" "$claudeJson")" != "$(${pkgs.jq}/bin/jq -c . "$claudeJson")" ]; then
-      ${pkgs.jq}/bin/jq --arg d "$HOME" "$want" "$claudeJson" \
-        > "$claudeJson.tmp" && mv "$claudeJson.tmp" "$claudeJson" && chmod 600 "$claudeJson"
-    fi
-  '';
+  config.home.activation.claudeTrustHomeDir = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+    import ./claude-trust.nix { inherit pkgs; } ''"$HOME/.claude.json"''
+  );
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
   config.manual.steps = {

@@ -13,7 +13,6 @@
   ...
 }:
 let
-  json = pkgs.formats.json { };
   skillsDir = "${config.home.homeDirectory}/.local/state/apple-skills";
   manifest = {
     name = "apple";
@@ -27,22 +26,19 @@ let
   # Same shape as home/mcp.nix: a plugin dir Claude/Codex auto-load from the
   # shared skills dir as `apple@skills-dir`; `skills` is a state symlink that
   # activation points at the materialized plugin.
-  plugin = pkgs.linkFarm "apple-skills-plugin" [
-    {
-      name = ".claude-plugin/plugin.json";
-      path = json.generate "apple-plugin.json" manifest;
-    }
-    {
-      name = ".codex-plugin/plugin.json";
-      path = json.generate "apple-codex-plugin.json" manifest;
-    }
-    {
-      name = "skills";
-      path = skillsDir;
-    }
-  ];
+  plugin = import ./agent-plugin.nix { inherit pkgs; } {
+    inherit manifest;
+    entries = [
+      {
+        name = "skills";
+        path = skillsDir;
+      }
+    ];
+  };
 in
 {
+  imports = [ ./agent-config.nix ];
+
   programs.mcp.servers.xcode = {
     command = "xcrun";
     args = [ "mcpbridge" ];
@@ -50,7 +46,7 @@ in
 
   # A store symlink inside the agent-config clone: its target changes on every
   # rebuild, so agent-config's .gitignore lists it with the other plugin links.
-  home.file.".config/agent-config/skills/apple".source = plugin;
+  home.file."${config.agentConfig.path}/skills/apple".source = plugin;
 
   # Manage the directory as one link so activation replaces an existing skills
   # symlink instead of following it and writing into a shared source directory.

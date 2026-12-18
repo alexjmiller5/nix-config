@@ -18,7 +18,7 @@ let
   # All companion working clones live in ~/.config (out of iCloud);
   # /etc/nix-darwin symlinks to nixConfig as the canonical rebuild path.
   nixConfig = "${config.home.homeDirectory}/.config/nix-config";
-  agentConfig = "${config.home.homeDirectory}/.config/agent-config";
+  agentConfig = config.agentConfig.path;
   mkLink = path: config.lib.file.mkOutOfStoreSymlink path;
   rexMiniEndpoint = "ssh://mac-mini-tailscale";
 in
@@ -46,15 +46,6 @@ in
 
   imports = [
     ./common.nix
-    ./rex-launcher.nix
-    ./agent-machine.nix
-    ./ai-agent.nix
-    ./claude-rc.nix
-    ./dev-tools.nix
-    ./zsh.nix
-    ./aliases/dev.nix
-    ./aliases/ai.nix
-    ./aliases/infra.nix
     ./macos/menu-bar.nix
     ./macos/spotlight-raycast.nix
     ./macos/nightlight.nix
@@ -65,10 +56,8 @@ in
     ./macos/hyper-key.nix
     ./macos/tor-browser-safest.nix
     ./ghostty.nix
-    ./spotify-player.nix
     ./vscode.nix
     ./agents.nix
-    ./ssh.nix
   ];
 
   # The interactive laptop uses Caps as Hyper; the headless mini does not.
@@ -79,8 +68,6 @@ in
   # Local Connect on a colima VM (home/op-connect.nix); the mini enables the
   # same module with its own server.
   opConnect = {
-    enable = true;
-    inherit (config.opAuth) vaultId;
     serverItemId = "ztahtbkzccclf3nvchiwmrb7ci";
     tokenOpRef = "op://${config.opAuth.vaultId}/qc67dntzaer2k4n3jx6baql7va/credential";
   };
@@ -416,20 +403,7 @@ in
   # from a desktop-authenticated terminal after signing into 1Password.
   machineVaultGit = {
     patOpRef = "op://a4gdaq4rjdpewl4uppphpjqewm/kxvidplfszmwyaxke6sbwrbl5u/credential";
-    patAuthFile = osConfig.age.secrets.machine-sa.path;
-    patRepos = [
-      "alexjmiller5/agent-config"
-      "alexjmiller5/nix-secrets"
-    ];
-    companionRepos = {
-      "alexjmiller5/nix-config" = nixConfig;
-      "alexjmiller5/nix-secrets" = "${config.home.homeDirectory}/.config/nix-secrets";
-      "alexjmiller5/agent-config" = agentConfig;
-      # PUBLIC sibling of agent-config (generic skills); anonymous clone,
-      # pushes ride the gh-wrapper default helper - not the machine PAT.
-      "alexjmiller5/agent-config-public" = "${config.home.homeDirectory}/.config/agent-config-public";
-      "alexjmiller5/hammerspoon" = "${config.home.homeDirectory}/.hammerspoon";
-    };
+    companionRepos."alexjmiller5/hammerspoon" = "${config.home.homeDirectory}/.hammerspoon";
   };
 
   # Keep ~/Desktop materialized (never iCloud-evicted) — symlink targets and
