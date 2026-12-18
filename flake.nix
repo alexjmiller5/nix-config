@@ -178,10 +178,6 @@
       url = "github:anthropics/claude-plugins-official";
       flake = false;
     };
-    claude-plugin-superpowers = {
-      url = "github:obra/superpowers";
-      flake = false;
-    };
     claude-plugin-ponytail = {
       url = "github:DietrichGebert/ponytail";
       flake = false;
@@ -271,7 +267,6 @@
                   soma
                   shared-album-reminders
                   claude-plugins-official
-                  claude-plugin-superpowers
                   claude-plugin-ponytail
                   ;
               };
@@ -362,8 +357,8 @@
         pi-kimi = ./home/pi-kimi.nix;
         # needs mcp-nixos in extraSpecialArgs
         mcp = ./home/mcp.nix;
-        # claude-plugins needs the consumer to pass claude-plugins-official,
-        # claude-plugin-superpowers and claude-plugin-ponytail via extraSpecialArgs
+        # claude-plugins needs the consumer to pass claude-plugins-official
+        # and claude-plugin-ponytail via extraSpecialArgs
         claude-plugins = ./home/claude-plugins.nix;
         machine-vault-git = ./home/machine-vault-git.nix;
         people-sync-operator = ./home/people-sync-operator.nix;

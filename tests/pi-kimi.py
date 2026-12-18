@@ -1,50 +1,75 @@
 """Offline tests. Use only ephemeral credentials and loopback servers."""
-from contextlib import contextmanager
-import base64
-import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
 import shutil
 import threading
 import unittest
-import urllib.request
+import urllib.error
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlparse
 
 spec = importlib.util.spec_from_file_location("kimi", Path(__file__).resolve().parents[1] / "scripts/pi-kimi.py")
 k = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(k)
 
 
-class Tests(unittest.TestCase):
-    def test_pkce(self):
-        verifier, challenge = k.pkce()
-        self.assertEqual(challenge, base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("="))
-        self.assertNotEqual(k.pkce()[0], verifier)
+class FakeResp:
+    def __init__(self, obj):
+        self._b = json.dumps(obj).encode()
 
-    def test_callback(self):
-        @contextmanager
-        def browser(url):
-            q = parse_qs(urlparse(url).query)
-            self.assertEqual(q["code_challenge_method"], ["S256"])
-            cb = q["callback_url"][0]
-            def visit():
-                for state in ["wrong", q["state"][0]]:
-                    try:
-                        urllib.request.urlopen(cb + "?state=" + state + "&code=" + state, timeout=4).close()
-                    except urllib.error.HTTPError:
-                        continue
-            self.state = q["state"][0]
-            threading.Thread(target=visit, daemon=True).start()
-            from unittest.mock import Mock
-            yield Mock(poll=lambda:None)
-        with patch.object(k, "open_browser", browser):
-            code, verifier = k.authorize(timeout=5)
-        self.assertEqual(code, self.state)
-        self.assertGreaterEqual(len(verifier), 43)
+    def read(self, *args):
+        return self._b
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def http_error(code, obj):
+    return urllib.error.HTTPError("https://nano-gpt.com", code, "err", {}, io.BytesIO(json.dumps(obj).encode()))
+
+
+class Tests(unittest.TestCase):
+    def test_device_poll_approved(self):
+        key = "sk-nano-" + "x" * 32
+        seq = [FakeResp({"status": "authorization_pending"}), FakeResp({"status": "approved", "key": key})]
+        with patch.object(k.time, "sleep"), patch.object(k.urllib.request, "urlopen", side_effect=seq):
+            self.assertEqual(k.device_poll("dev", 1, 600), key)
+
+    def test_device_poll_expired(self):
+        with patch.object(k.time, "sleep"), patch.object(k.urllib.request, "urlopen", side_effect=http_error(410, {"status": "expired"})):
+            with self.assertRaises(RuntimeError):
+                k.device_poll("dev", 1, 600)
+
+    def test_device_poll_timeout(self):
+        with patch.object(k.time, "sleep"), patch.object(k.time, "monotonic", side_effect=[0, 10 ** 6]), \
+             patch.object(k.urllib.request, "urlopen", return_value=FakeResp({"status": "authorization_pending"})):
+            with self.assertRaises(RuntimeError):
+                k.device_poll("dev", 1, 600)
+
+    def test_login_saves_and_verifies(self):
+        saved = {}
+        info = {"device_code": "dev", "user_code": "ABCD",
+                "verification_uri_complete": "https://nano-gpt.com/cli-login/verify?code=ABCD",
+                "interval": 1, "expires_in": 600}
+        key = "sk-nano-" + "y" * 32
+
+        def fake_keychain(action, value=None):
+            if action == "save":
+                saved["v"] = value
+                return True
+            return saved.get("v")
+
+        with patch.object(k, "device_start", return_value=info), \
+             patch.object(k, "device_poll", return_value=key), \
+             patch.object(k, "keychain", side_effect=fake_keychain):
+            k.login()
+        self.assertEqual(saved["v"], key)
 
     def test_decline(self):
         with patch.object(k, "ask", return_value=False), patch.object(k, "invoke") as invoke:

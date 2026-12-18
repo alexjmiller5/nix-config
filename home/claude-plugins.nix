@@ -1,6 +1,5 @@
 {
   claude-plugins-official,
-  claude-plugin-superpowers,
   claude-plugin-ponytail,
   ...
 }:
@@ -27,7 +26,6 @@
       "${claude-plugins-official}/plugins/frontend-design";
     ".config/agent-config/skills/skill-creator".source =
       "${claude-plugins-official}/plugins/skill-creator";
-    ".config/agent-config/skills/superpowers".source = claude-plugin-superpowers;
     ".config/agent-config/skills/ponytail".source = claude-plugin-ponytail;
   };
 }

@@ -1,6 +1,5 @@
 {
   claude-plugin-ponytail,
-  claude-plugin-superpowers,
   config,
   pkgs,
   ...
@@ -34,7 +33,6 @@ in
     # Codex installation additionally activates plugin lifecycle hooks.
     plugins = [
       claude-plugin-ponytail
-      claude-plugin-superpowers
     ];
 
     # settings deliberately EMPTY so home-manager writes no ~/.codex/config.toml.

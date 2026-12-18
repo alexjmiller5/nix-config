@@ -1,21 +1,16 @@
 """Single-question Pi client. Only explicit, reviewed text reaches the provider."""
 import argparse
-from contextlib import contextmanager
-import base64
 import ctypes as c
-import hashlib
 import hmac
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 from pathlib import Path
 import re
-import secrets
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.parse
+import urllib.error
 import urllib.request
 
 BASE = "https://api.nano-gpt.com/api/v1"
@@ -55,90 +50,54 @@ def keychain(action, value=None):
         c.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation").CFRelease(item)
 
 
-def pkce():
-    verifier = secrets.token_urlsafe(48)
-    digest = hashlib.sha256(verifier.encode()).digest()
-    return verifier, base64.urlsafe_b64encode(digest).decode().rstrip("=")
+def device_start():
+    req = urllib.request.Request("https://nano-gpt.com/api/cli-login/start",
+        data=json.dumps({"client_name": "pi-kimi"}).encode(),
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.load(resp)
 
 
-@contextmanager
-def open_browser(url):
-    # A separate Chrome profile with no remote debugging or model control.
-    with tempfile.TemporaryDirectory(prefix="kimi-login-") as folder:
-        browser = subprocess.Popen(
-            ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-             "--user-data-dir=" + folder, "--no-first-run", "--no-default-browser-check",
-             "--disable-sync", "--disable-background-mode", "--incognito", url],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+def device_poll(device_code, interval, expires_in):
+    deadline = time.monotonic() + min(max(int(expires_in or 600), 1), 900)
+    wait = max(int(interval or 2), 2)
+    while time.monotonic() < deadline:
+        time.sleep(wait)
+        req = urllib.request.Request("https://nano-gpt.com/api/cli-login/poll",
+            data=json.dumps({"device_code": device_code}).encode(),
+            headers={"Content-Type": "application/json"})
         try:
-            yield browser
-        finally:
-            if browser.poll() is None:
-                browser.terminate()
-                try:
-                    browser.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    browser.kill()
-                    browser.wait()
-
-
-def authorize(timeout=480):
-    state = secrets.token_urlsafe(32)
-    verifier, challenge = pkce()
-    result = []
-    class Callback(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-        def setup(self):
-            self.request.settimeout(3)
-            super().setup()
-
-        def do_GET(self):
-            parsed = urllib.parse.urlsplit(self.path)
-            params = urllib.parse.parse_qs(parsed.query)
-            valid = (self.headers.get("Host") == host and parsed.path == "/callback"
-                     and params.get("state") == [state] and len(params.get("code", [])) == 1)
-            self.send_response(200 if valid else 400)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.end_headers()
-            if valid:
-                result.append(params["code"][0])
-                self.wfile.write(b"Return to Pi to check enrollment.")
-            else:
-                self.wfile.write(b"Invalid callback.")
-    with HTTPServer(("127.0.0.1", 0), Callback) as server:
-        host = f"127.0.0.1:{server.server_port}"
-        url = "https://nano-gpt.com/auth?" + urllib.parse.urlencode({
-            "callback_url": "http://" + host + "/callback", "state": state,
-            "scope": "api.use models.read", "code_challenge": challenge,
-            "code_challenge_method": "S256"})
-        server.timeout = 1
-        with open_browser(url) as browser:
-            deadline = time.monotonic() + timeout
-            while not result and time.monotonic() < deadline and browser.poll() is None:
-                server.handle_request()
-    if not result:
-        raise RuntimeError("Sign-in closed or timed out. No new credential saved.")
-    return result[0], verifier
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                obj = json.load(resp)
+        except urllib.error.HTTPError as err:
+            try:
+                body = json.load(err.fp)
+            except (ValueError, OSError):
+                body = {}
+            detail = body.get("status") or body.get("error") or ""
+            if err.code in (409, 410) or detail in ("expired", "consumed"):
+                raise RuntimeError("Sign-in code expired or was already used. Run pi-kimi login again.")
+            if err.code == 404 or detail == "invalid_code":
+                raise RuntimeError("Sign-in code was rejected. Run pi-kimi login again.")
+            raise
+        if obj.get("status") == "approved":
+            return obj.get("key")
+    raise RuntimeError("Sign-in timed out with no approval. No new credential saved.")
 
 
 def login():
-    print("Sign in and approve NanoGPT in the separate Chrome window on this Mac.", flush=True)
-    code, verifier = authorize()
-    req = urllib.request.Request("https://nano-gpt.com/api/v1/auth/keys",
-        data=json.dumps({"grant_type":"authorization_code","code":code,"code_verifier":verifier}).encode(),
-        headers={"Content-Type":"application/json"})
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as resp:
-        obj = json.load(resp)
-    key = obj.get("key") or obj.get("access_token")
-    if not isinstance(key,str) or not key.isascii() or len(key)<16 or any(x.isspace() for x in key):
+    info = device_start()
+    url = info.get("verification_uri_complete") or info.get("verification_uri")
+    if not url or not info.get("device_code"):
+        raise RuntimeError("NanoGPT did not return a usable sign-in request.")
+    print("Open this URL in any browser already signed in to NanoGPT", flush=True)
+    print("(your MacBook is fine - it need not be this Mac):\n", flush=True)
+    print("  " + url + "\n", flush=True)
+    if info.get("user_code"):
+        print(f"Confirm the page shows this code: {info['user_code']}\n", flush=True)
+    print("Approve there, then leave this running - it finishes on its own.", flush=True)
+    key = device_poll(info["device_code"], info.get("interval", 2), info.get("expires_in", 600))
+    if not isinstance(key, str) or not key.isascii() or len(key) < 16 or any(x.isspace() for x in key):
         raise RuntimeError("NanoGPT returned no usable credential.")
     keychain("save", key)
     if not hmac.compare_digest(keychain("read") or "", key):
