@@ -128,11 +128,11 @@
     },
     "callhistory-backup": {
       "locked": {
-        "lastModified": 1797667370,
-        "narHash": "sha256-GFNBVC3VWZg2dOZmh/l6RmTROi85JmHFFkbbrNhAjuc=",
+        "lastModified": 1797722831,
+        "narHash": "sha256-d9huPp/NOrhCeotBApO6qWyJsvUjlosTUkMjSJF9ZqQ=",
         "owner": "alexjmiller5",
         "repo": "callhistory-backup",
-        "rev": "87a2ee4415639545c233670c18154a78c869b104",
+        "rev": "d0ab73308ab3c67e499610896173a80a869d6195",
         "type": "github"
       },
       "original": {
