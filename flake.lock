@@ -167,11 +167,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797015935,
-        "narHash": "sha256-HqhzUGDkJS1Eod7RhwUkf6BWBpOVHEdS5azHj5b80Og=",
+        "lastModified": 1797722006,
+        "narHash": "sha256-Ok7dQVA8VkpqgATDEE28yjWB3/Of939Zw9nUHRlX0dQ=",
         "owner": "alexjmiller5",
         "repo": "circle",
-        "rev": "833769f2b03c60a7a8158ba22a6c51b704118599",
+        "rev": "e269698b4de16a82d7f3a8ab00978541ce5d7a40",
         "type": "github"
       },
       "original": {
@@ -630,11 +630,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797713390,
-        "narHash": "sha256-9qUKfrHuBXj/CllFCTQAvdvV75iy3aVG2M60ZtF7T0Q=",
+        "lastModified": 1797722015,
+        "narHash": "sha256-aDPVgCUMB983fhCXrdjwWnZmnPxXDN1hYMgKLfdkRKQ=",
         "owner": "alexjmiller5",
         "repo": "people-sync",
-        "rev": "63e162cc6643c64ae78a6fa5de950452c5f92378",
+        "rev": "c37564238af9c2656c7fc445456a5cc16d4a4629",
         "type": "github"
       },
       "original": {
