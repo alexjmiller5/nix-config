@@ -36,6 +36,7 @@
     ./machine-vault-git.nix
     ./people-sync-operator.nix
     ./hogs.nix
+    ./finance-scrape.nix
     ./automatic-updates.nix
     ./log-rotation.nix
     ./rex-launcher.nix

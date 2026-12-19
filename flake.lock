@@ -273,6 +273,26 @@
         "type": "github"
       }
     },
+    "finance-scrape": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797668288,
+        "narHash": "sha256-1KFmM7SFXDqK1wJHAylZ251LpcWmm7blVgdhWrgtiNY=",
+        "owner": "alexjmiller5",
+        "repo": "finance-scrape",
+        "rev": "3a0beef889ca47ddc325533e4aabec8a15f66bf4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "finance-scrape",
+        "type": "github"
+      }
+    },
     "findmy-cli": {
       "inputs": {
         "nixpkgs": [
@@ -815,6 +835,7 @@
         "claude-plugins-official": "claude-plugins-official",
         "cochlea": "cochlea",
         "compliance": "compliance",
+        "finance-scrape": "finance-scrape",
         "findmy-cli": "findmy-cli",
         "flighty-sync": "flighty-sync",
         "hogs": "hogs",
