@@ -28,6 +28,8 @@ in
 
   # The personal browser lives on the laptop; the mini only runs agent Chrome.
   programs.bookmark-mirror.enable = true;
+  # Touch ID approvals for the mini's op-broker (Hammerspoon opApprove.lua).
+  programs.op-approve-key.enable = true;
   programs.rex-launcher = {
     enable = true;
     server = rexMiniEndpoint;

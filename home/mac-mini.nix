@@ -166,8 +166,8 @@
   # Headless user auth for agents. Alex runs `op-unlock` from any ssh shell
   # (or answers the laptop prompt that `op-unlock request` raises) and the
   # session goes to op-broker, in memory only: reads run at once, every write
-  # and `op run` waits for op-approve or the laptop popup, each with the
-  # account password (agent-1password-auth). The laptop's Hammerspoon
+  # and `op run` waits for the laptop popup (Enter + Touch ID) or op-approve
+  # with the account password (agent-1password-auth). The laptop's Hammerspoon
   # opUnlock.lua watches the request file.
   programs.op-unlock = {
     enable = true;
@@ -250,8 +250,8 @@
         Another Device, or the Emergency Kit PDF). Afterwards `op-unlock [hours]`
         from any ssh shell (phone terminal included) gives agent sessions
         time-boxed vault reads via `op-personal`, with each write or `op run`
-        waiting for `op-approve` or the laptop popup, each with the account
-        password; `op-unlock lock` ends
+        waiting for the laptop popup (Enter, then Touch ID) or `op-approve`
+        with the account password; `op-unlock lock` ends
         it, `op-unlock status` checks. From an agent session here,
         `op-unlock request "<reason>"` pops the password prompt on the laptop
         (Hammerspoon `opUnlock.lua`); from a phone, run `op-unlock` in any ssh shell.
