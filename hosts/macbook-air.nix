@@ -81,6 +81,8 @@
     "Workspace.showsProgramStatusInTabs" = true;
     "Workspace.showsIdleProgramsInActivity" = true;
     "Workspace.playsProgramActivitySounds" = true;
+    # Go to Anything lists panes and processes too, not just sessions.
+    "Workspace.experiments.usesNewQuickSwitcher" = true;
   };
 
   system.defaults.CustomSystemPreferences = {
