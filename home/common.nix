@@ -64,7 +64,8 @@
   # Keep ~/Desktop materialized (never iCloud-evicted) — symlink targets and
   # working clones live under it. Both Macs share the iCloud Desktop; the mini backs up these clones.
   home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ "$(/usr/bin/xattr -p com.apple.fileprovider.pinned "$HOME/Desktop" 2>/dev/null)" != "1" ]; then
+    # File Provider may store the flag as com.apple.fileprovider.pinned#PX.
+    if ! /usr/bin/xattr "$HOME/Desktop" 2>/dev/null | /usr/bin/grep -q '^com\.apple\.fileprovider\.pinned'; then
       /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
     fi
   '';
