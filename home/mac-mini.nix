@@ -67,6 +67,8 @@
   # This host is the storage-maintenance target; the laptop keeps pruning opt-in.
   programs.hogs.sweep.chromeIdleHours = 12;
   programs.hogs.sweep.pruneUvCache = true;
+  programs.hogs.sweep.scratchRoots = [ "/private/tmp/claude-501/s" ];
+  programs.hogs.sweep.scratchIdleHours = 24;
 
   imports = [
     shared-album-reminders.homeModules.default

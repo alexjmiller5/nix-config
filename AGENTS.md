@@ -177,7 +177,8 @@ The mini uses the system daemon. See README for enrollment and Rex.
   SSH failures propagate without local fallback; test: `tests/user-copy.py`),
   `hogs.nix` (folder rules for the `hogs` disk CLI and its daily
   `programs.hogs.sweep` launchd run of `hogs-sweep`, enabled on both hosts in
-  `common.nix`; the mini sets 12 idle Chrome hours and uv prune; the tool, the sweep
+  `common.nix`; the mini sets 12 idle Chrome hours, uv prune and a
+  24-hour sweep of idle agent session scratch; the tool, the sweep
   and its module are the `hogs` flake input),
   `scripts.nix` (standalone commands as writeShellApplication — shell-state
   functions and command shadows stay in `zsh/functions.zsh`),
