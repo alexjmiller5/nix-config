@@ -131,7 +131,7 @@ in
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
   # signed .app + launchd agent; the one manual step per app is a Full Disk
-  # Access grant (`screentime-backup-fda` manual step). Output lands in iCloud-synced ~/Documents.
+  # Access grant (its own manual step). Output lands in iCloud-synced ~/Documents.
   services.screentime-backup = {
     enable = true;
     user = username;
@@ -337,78 +337,6 @@ in
       verify = "sysadminctl -screenLock status 2>&1 | grep -q 'screenLock is off'";
       redo = "On a replacement Mac.";
     };
-    flighty-sync = {
-      title = "Open Flighty and finish iCloud sync";
-      owner = "flighty-sync";
-      desktop = true;
-      body = ''
-        If activation stops at the App Store administrator prompt, open Terminal
-        through Screen Sharing and run `cd ~/.config/nix-config && just switch`;
-        enter the administrator password when the App Store helper requests it.
-        Then open Flighty on this Mac. Complete its first-run
-        screens and any Apple/iCloud sign-in or purchase-restore prompt using
-        the same account as the existing Flighty library. Allow its flights
-        to finish syncing, then compare the list with a fresh Flighty export.
-        Do not create a second account or import the existing flights again.
-        A populated local database proves local availability only; Flighty Sync
-        must separately verify source freshness and Soma enrollment before
-        its nightly sync is considered active.
-      '';
-      verify = ''
-        test -d /Applications/Flighty.app && test -s "$HOME/Library/Containers/com.flightyapp.flighty/Data/Documents/MainFlightyDatabase.db"
-      '';
-      redo = "After replacing this Mac, signing out of iCloud, or resetting Flighty data.";
-    };
-    flighty-sync-enrollment = {
-      title = "Enroll Flighty Sync and verify a complete run";
-      owner = "flighty-sync";
-      desktop = true;
-      body = ''
-        After Flighty's library has hydrated, use the installed CLI in Terminal:
-        `flighty-sync configure --hub-url ${somaHubUrl}`,
-        then `flighty-sync inspect` and `flighty-sync verify-export <csv>` on a
-        current official Flighty CSV export (kept under
-        `~/Documents/manual-backups/flighty/`). For a new machine, copy the
-        export through the normal user file interface first.
-
-        The Soma operator must publish the cataloged `flights` table and
-        mint a dedicated `flighty-sync` consumer token with exactly
-        `tables:read:flights,tables:write:flights,files:read:raw/flighty/,files:write:raw/flighty/`.
-        From an enrolled operator terminal, run `soma sync` to publish the
-        local catalog before enrollment. Then `soma token create flighty-sync
-        --scopes "$(flighty-sync scopes)"` prints the token once. Never substitute
-        an operator, full-replica or another consumer's token. Enter it without
-        shell history using:
-
-        ```zsh
-        (
-          read -rs 'flighty_sync_token?Flighty Sync consumer token: ' || exit
-          printf '\n'
-          printf '%s' "$flighty_sync_token" | flighty-sync login --token-stdin
-        )
-        ```
-
-        Login validates the grants and saves the credential in native Keychain.
-        The login Keychain must be accessible to the scheduled user agent.
-        Each run opens Flighty in the background to resume native iCloud sync;
-        hydration can finish after the snapshot and appear on the next run.
-        If source access is denied, grant `/Applications/FlightySync.app`
-        Full Disk Access in System Settings, Privacy & Security.
-        Run `flighty-sync doctor` in the mini desktop Terminal; SSH shells cannot
-        read this native Keychain credential. Then kick the installed job with
-        `launchctl kickstart gui/$(id -u)/org.flighty-sync` and inspect
-        `flighty-sync status`. A success must include verified archive readback
-        and matching Soma rows. Repeat after a known Flighty UI change and
-        verify that iCloud brings it to this mini. A successful installed-context
-        run verifies the nightly 03:30 job. iCloud freshness remains unverified
-        until a known change has propagated from another device.
-      '';
-      verify = ''
-        launchctl print gui/$(id -u)/org.flighty-sync | /usr/bin/grep -q 'last exit code = 0' &&
-        flighty-sync status | ${pkgs.jq}/bin/jq -e '.state == "success"'
-      '';
-      redo = "After replacing the Mac, resetting Keychain, changing the source or service, or revoking the consumer credential.";
-    };
     tcc-grants = {
       title = "TCC grants";
       owner = "tcc";
@@ -421,111 +349,6 @@ in
         (`capture-snapshot tcc`; refresh with `just snapshot tcc mac-mini`); audit
         and purge per docs/tcc.md.
       '';
-    };
-    screentime-backup-fda = {
-      title = "ScreenTimeBackup.app + CallHistoryBackup.app Full Disk Access";
-      owner = "screentime-backup";
-      desktop = true;
-      body = ''
-        Grant Full Disk Access once per app - System Settings → Privacy & Security →
-        **Full Disk Access** → **\[+]** → `/Applications/ScreenTimeBackup.app` and
-        `/Applications/CallHistoryBackup.app`, toggle on. Each app is re-signed with
-        its same stable cert every rebuild, so the grants persist. Verify:
-        `launchctl kickstart -k gui/$(id -u)/com.alexmiller.screentime-backup` (and
-        `...callhistory-backup`), then check `~/Library/Logs/<name>.log` for
-        `backup OK` lines (a `cannot read` line means the grant is missing).
-      '';
-      verify = "grep -q 'backup OK' ~/Library/Logs/screentime-backup.log && grep -q 'backup OK' ~/Library/Logs/callhistory-backup.log";
-    };
-    friend-location-collector-accessibility = {
-      title = "Accessibility for the Find My collector";
-      owner = "friend-location-collector";
-      desktop = true;
-      body = ''
-        Over Screen Sharing: System Settings > Privacy & Security > Accessibility,
-        switch on FriendLocationCollector (its first run adds it to the list; if it
-        is missing, + and pick `/Applications/FriendLocationCollector.app`). The
-        grant survives rebuilds: activation re-signs the app with the same
-        `friend-location-collector-signing` identity in the System keychain.
-      '';
-      verify = "test -s $HOME/Library/Logs/friend-location-collector/collector.log && ! tail -n 1 $HOME/Library/Logs/friend-location-collector/collector.log | grep -q Accessibility";
-      redo = "On a replacement Mac, or after that signing identity is removed from the System keychain.";
-    };
-    friend-location-collector-token = {
-      title = "Find My collector hub token";
-      owner = "friend-location-collector";
-      desktop = true;
-      body = ''
-        The collector's own Soma token, granted exactly
-        `streams:append:friend_city_checks` (operator copy: `People Sync Friend
-        Location Collector Hub Token` in the People Sync vault), must be in the
-        login Keychain as service `friend-location-collector`, account
-        `soma-hub`. SSH sessions cannot write the Keychain: from the desktop
-        session (a terminal over Screen Sharing, or a one-shot launchd job in
-        `gui/$(id -u)` that removes itself), pipe
-        `add-generic-password -A -U -s friend-location-collector -a soma-hub -w <token>`
-        into `security -i` on stdin. Then
-        `launchctl kickstart -k gui/$(id -u)/com.alexmiller.friend-location-collector`
-        and check that the last line of
-        `~/Library/Logs/friend-location-collector/collector.log` has `appended`
-        and no `error`.
-      '';
-      verify = "security find-generic-password -s friend-location-collector -a soma-hub >/dev/null";
-      redo = "On a replacement Mac (mint a new token, revoke the old one) or after rotating the token.";
-    };
-    friend-location-collector-handles = {
-      title = "Find My collector handle map";
-      owner = "friend-location-collector";
-      body = ''
-        `~/.local/state/friend-location-collector/handles.json` (0600) maps each
-        Find My `source_handle_key` to a person id; rows without an entry are
-        counted as `unresolved` in the collector log and never written. An agent
-        builds it (procedure: the `soma-map` skill, stream `friend_city_checks`).
-      '';
-      verify = "test -s $HOME/.local/state/friend-location-collector/handles.json";
-      redo = "When the collector log reports unresolved rows, or on a replacement Mac.";
-    };
-    agent-dispatch-credential = {
-      title = "Agent Dispatch hub credential";
-      owner = "agent-dispatch";
-      desktop = true;
-      body = ''
-        The job's own Soma token (profile `agent-dispatch-v3`, enrolled headless:
-        `soma login --profile agent-dispatch-v3 --name "Agent Dispatch Mac mini"
-        --start <state>`, approve the printed link, then `soma login --claim
-        <state> --wait`) must be in the login Keychain as service
-        `agent-dispatch`, account `hub-location-v3`. SSH sessions cannot write the Keychain:
-        from the desktop session (a terminal over Screen Sharing, or a one-shot
-        `launchctl submit` job that removes itself) pipe
-        `add-generic-password -U -T /usr/bin/security -s agent-dispatch -a hub-location-v3 -w <token>` into
-        `security -i` on stdin. Then
-        `launchctl kickstart -k gui/$(id -u)/com.alexmiller.agent-dispatch` and
-        check `~/.local/state/agent-dispatch/agent-dispatch.log` for a
-        `watching` line without `hub` warnings. The profile must advertise the
-        Agent Dispatch task-creation policy before enabling persistent triggers.
-      '';
-      verify = "security find-generic-password -s agent-dispatch -a hub-location-v3 >/dev/null";
-      redo = "On a replacement Mac (enroll a new token, revoke the old one at <hub>/login/devices).";
-    };
-    screentime-dashboard-upload = {
-      title = "Screentime Dashboard upload device";
-      owner = "screentime-dashboard";
-      desktop = true;
-      body = ''
-        Run `screentime-ingest login --no-browser`
-        in a terminal on the mini's desktop through Screen Sharing. SSH sessions
-        can reject Keychain writes with `User interaction is not allowed`.
-        Open the printed link in an authenticated
-        dashboard browser, match its approval code, and approve the upload device.
-        The CLI stores its own revocable upload credential in macOS Keychain.
-        Keep that user's login Keychain unlocked for the watcher and backup hook;
-        native Keychain prompts must be approved on the desktop. Verify an actual
-        dashboard Refresh completes, including its import stage. Replacement
-        machines enroll again; revoke the replaced uploader in Upload devices.
-        `screentime-ingest logout` revokes the current uploader and removes its
-        local credential. Neither path uses the machine bootstrap vault.
-      '';
-      redo = "on a replacement machine (revoke the old uploader)";
     };
     ssh-screen-control = {
       title = "Remote access and screen control";
@@ -628,18 +451,6 @@ in
           "$HOME/Library/Preferences/com.apple.TV.plist" 2>/dev/null)" = true ]
       '';
       redo = "After replacing this Mac or resetting TV settings.";
-    };
-    whatsapp-companion = {
-      title = "WhatsApp companion device";
-      owner = "whatsapp";
-      desktop = true;
-      body = ''
-        Via Screen Sharing,
-        open WhatsApp once → Settings on the iPhone → Linked Devices → Link a Device
-        → scan the QR on the mini's screen. The keep-alive agent keeps it running
-        afterward; no re-linking needed as long as the phone comes online every
-        14 days and the app keeps running.
-      '';
     };
     agent-chrome-login = {
       title = "Sign the agent Chrome into Claude in Chrome and Google";

@@ -195,19 +195,6 @@
 
   # Human steps nix cannot do (rendered into MANUAL-<host>.md; verified by manual-check).
   manual.steps = {
-    media-center-enroll = {
-      title = "Enroll Media Center";
-      owner = "media-center";
-      desktop = true;
-      body = ''
-        Open `/Applications/Nix Apps/MediaCenter.app`, enter the Soma HTTPS
-        address, approve in the browser page it opens and verify the device
-        code. The app keeps its own
-        device credential in the Data Protection Keychain; a replacement Mac
-        enrolls again.
-      '';
-      redo = "after replacing the Mac or revoking the device in Soma";
-    };
     claude-in-chrome-login = {
       title = "Sign into Claude in Chrome";
       owner = "claude-in-chrome";

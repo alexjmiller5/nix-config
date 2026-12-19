@@ -244,13 +244,12 @@ addresses, and per-service toggles live in nix-secrets
 
 ### Enroll Media Center (media-center · desktop)
 
-Open `/Applications/Nix Apps/MediaCenter.app`, enter the Soma HTTPS
-address, approve in the browser page it opens and verify the device
-code. The app keeps its own
+Open MediaCenter.app, enter the Soma HTTPS address, approve in the
+browser page it opens and verify the device code. The app keeps its own
 device credential in the Data Protection Keychain; a replacement Mac
 enrolls again.
 
-Redo: after replacing the Mac or revoking the device in Soma
+Redo: After replacing the Mac or revoking the device in Soma.
 
 ### Nightlight first run (nightlight · desktop)
 
@@ -300,7 +299,16 @@ The app is re-signed with the same stable cert every rebuild, so the grant persi
 `launchctl kickstart -k gui/$(id -u)/com.alexmiller.screentime-backup`, then check `~/Library/Logs/screentime-backup.log` for a success line
 (a `cannot read` line means the grant is missing).
 
+System Settings → Privacy & Security → **Full Disk Access** → **\[+]** →
+`/Applications/ScreenTimeBackup.app`, toggle on. Activation re-signs the app with the
+same stable certificate every rebuild, so the grant persists. Verify:
+`launchctl kickstart -k gui/$(id -u)/com.alexmiller.screentime-backup`, then check
+`~/Library/Logs/screentime-backup.log` for a `backup OK` line (`cannot read` means
+the grant is missing).
+
 Verify: `grep -q 'backup OK' ~/Library/Logs/screentime-backup.log`
+
+Redo: On a replacement Mac.
 
 ### SIP stays disabled; verify the Screen Time store after updates (screentime-backup · shell)
 
