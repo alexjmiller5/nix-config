@@ -63,6 +63,13 @@
   programs.hogs.sweep.enable = true;
   programs.compliance.enable = lib.mkDefault true;
   programs.places-sync.enable = true;
+  # Agents publish iPhone builds to the cloud Install Page with their own
+  # Access service token (AI Agent vault item, Install Page AGENTS.md).
+  programs.ota-install = {
+    enable = true;
+    accessCommand = "op read op://4eeyrkqibibn7k4j6rz2fbzvxm/4traubnrpxfcap5futs6ooykvq/client-id && op read op://4eeyrkqibibn7k4j6rz2fbzvxm/4traubnrpxfcap5futs6ooykvq/client-secret";
+  };
+
   services.log-rotation = {
     enable = true;
     labelPrefix = "com.${username}";

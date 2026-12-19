@@ -581,11 +581,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796328957,
-        "narHash": "sha256-3YLTDzSJuDG/8NDrcWxEs27EoxKpSRPSt45BG8F3iOM=",
+        "lastModified": 1797669420,
+        "narHash": "sha256-s5WWq3VBSHU/jei+pKWl7f21MYmMbFF8ixgi3tIKRGk=",
         "owner": "alexjmiller5",
         "repo": "ios-app",
-        "rev": "1c550e78690b013071de7ec630aa0dbd9676ed37",
+        "rev": "3a7c38fec0edfcc0042b8b81575345d206b48b95",
         "type": "github"
       },
       "original": {
