@@ -126,6 +126,12 @@
     urlFile = "${config.home.homeDirectory}/.config/nix-secrets/heartbeat/mac-mini";
   };
 
+  # Soma's Healthchecks project check for the background sync runner
+  # (10 min period, 20 min grace). The ping URL lives in the login Keychain
+  # (service soma-heartbeat-url, stored with -A so rebuilds keep access).
+  services.soma.watch.heartbeatCommand =
+    ''/usr/bin/curl -fsS -m 8 -o /dev/null "$(/usr/bin/security find-generic-password -s soma-heartbeat-url -w)"'';
+
   # Only keyed hosts use this fallback. The private Tailscale SSH host
   # blocks disable the agent. The mini has no 1Password desktop socket.
   programs.ssh.settings."*".IdentityAgent = lib.mkForce "SSH_AUTH_SOCK";

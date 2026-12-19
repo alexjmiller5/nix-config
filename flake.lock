@@ -128,11 +128,11 @@
     },
     "callhistory-backup": {
       "locked": {
-        "lastModified": 1797722831,
-        "narHash": "sha256-d9huPp/NOrhCeotBApO6qWyJsvUjlosTUkMjSJF9ZqQ=",
+        "lastModified": 1797723923,
+        "narHash": "sha256-Fd68lv+f+eZvm7JaJVLeOzjePND3ZpkdS3OfvdgDlnc=",
         "owner": "alexjmiller5",
         "repo": "callhistory-backup",
-        "rev": "d0ab73308ab3c67e499610896173a80a869d6195",
+        "rev": "ec4d208683868bc6283fa7af3f4c8663f35df785",
         "type": "github"
       },
       "original": {
@@ -367,11 +367,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797667374,
-        "narHash": "sha256-xYpMUd1m79XfCb5BfGr82nNY5Q8P+caRIh4DhCbIAdw=",
+        "lastModified": 1797723926,
+        "narHash": "sha256-TIQ11pUeT0dUzk8hLYGnletzbvGOtuAuxR23dKReUXc=",
         "owner": "alexjmiller5",
         "repo": "flighty-sync",
-        "rev": "c2453ff76008d21861f8d4b1fd39142fbcb2b87a",
+        "rev": "74b0db8796d25cf742140d3ce8036bba7c1300d3",
         "type": "github"
       },
       "original": {
