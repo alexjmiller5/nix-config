@@ -56,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797724190,
-        "narHash": "sha256-7wYADOvGJC2ZimqCQSDgsmZBN+5lo+HqShKobQx8HcM=",
+        "lastModified": 1797724604,
+        "narHash": "sha256-8xhBo4M+rzXNMJF3m38uk23p7qPeYSoDCMAeGzpLqHg=",
         "owner": "alexjmiller5",
         "repo": "agent-dispatch",
-        "rev": "797d66b28bc03136817a0d5636fb0e885b068bc8",
+        "rev": "70ffb4394bc51a2a7b422d77559e5960fe0e6c56",
         "type": "github"
       },
       "original": {
@@ -850,11 +850,11 @@
     },
     "screentime-backup": {
       "locked": {
-        "lastModified": 1797667367,
-        "narHash": "sha256-9vZww9E7Z2rQXK3hGQnE8AN9YJESd7hpKiaiCcDyWoA=",
+        "lastModified": 1797724546,
+        "narHash": "sha256-5nVw8yx5Mh7/mv9MAPz+C+LD8nv63F/c4eLMhmi8d/I=",
         "owner": "alexjmiller5",
         "repo": "screentime-backup",
-        "rev": "be62c2180de58795bfa1e07c6018698350b5d0c5",
+        "rev": "9e15430257593d1067bb36c3c7882e7aa6009068",
         "type": "github"
       },
       "original": {

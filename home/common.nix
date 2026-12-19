@@ -61,14 +61,16 @@
 
   services.session-recovery.enable = true;
 
-  # Keep ~/Desktop materialized (never iCloud-evicted) — symlink targets and
-  # working clones live under it. Both Macs share the iCloud Desktop; the mini backs up these clones.
+  # Keep the shared iCloud ~/Desktop materialized (never evicted): symlink
+  # targets and working clones live under it, and Session Recovery reads
+  # their Git metadata from launchd, which cannot download dataless files.
   home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # File Provider may store the flag as com.apple.fileprovider.pinned#PX.
     if ! /usr/bin/xattr "$HOME/Desktop" 2>/dev/null | /usr/bin/grep -q '^com\.apple\.fileprovider\.pinned'; then
       /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
     fi
   '';
+
   programs.hogs.sweep.enable = true;
   programs.compliance.enable = lib.mkDefault true;
   programs.places-sync.enable = true;
