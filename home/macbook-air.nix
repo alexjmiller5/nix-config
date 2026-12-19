@@ -408,14 +408,6 @@ in
     companionRepos."alexjmiller5/hammerspoon" = "${config.home.homeDirectory}/.hammerspoon";
   };
 
-  # Keep ~/Desktop materialized (never iCloud-evicted) — symlink targets and
-  # working clones live under it. Laptop-personal, so not a home/macos module.
-  home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ "$(/usr/bin/xattr -p com.apple.fileprovider.pinned "$HOME/Desktop" 2>/dev/null)" != "1" ]; then
-      /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
-    fi
-  '';
-
   home.packages = [
     # Laptop-only leftovers — the portable dev toolbox lives in
     # home/dev-tools.nix (shared with the mini). What stays here: the Apple

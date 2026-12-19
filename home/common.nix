@@ -60,6 +60,14 @@
   programs.user-clipboard.enable = true;
 
   services.session-recovery.enable = true;
+
+  # Keep ~/Desktop materialized (never iCloud-evicted) — symlink targets and
+  # working clones live under it. Both Macs share the iCloud Desktop; the mini backs up these clones.
+  home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ "$(/usr/bin/xattr -p com.apple.fileprovider.pinned "$HOME/Desktop" 2>/dev/null)" != "1" ]; then
+      /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
+    fi
+  '';
   programs.hogs.sweep.enable = true;
   programs.compliance.enable = lib.mkDefault true;
   programs.places-sync.enable = true;
