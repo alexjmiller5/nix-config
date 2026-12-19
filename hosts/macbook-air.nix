@@ -82,6 +82,7 @@
     "Workspace.showsIdleProgramsInActivity" = true;
     "Workspace.playsProgramActivitySounds" = true;
     # Go to Anything lists panes and processes too, not just sessions.
+    "rex.developer-mode-enabled" = true; # the switcher below only applies with Developer Mode on
     "Workspace.experiments.usesNewQuickSwitcher" = true;
   };
 
