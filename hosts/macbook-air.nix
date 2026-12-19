@@ -124,9 +124,6 @@
     enable = true;
     migrateFromHomebrew = true;
   };
-  # Laptop only: the mini is headless and nobody reads feeds there.
-  # The app-owned darwin module installs /Applications/Nix Apps/MediaCenter.app.
-  programs.media-center.enable = true;
   # Brew-only packages: everything available in nixpkgs lives in
   # home/macbook-air.nix home.packages.
   homebrew = {

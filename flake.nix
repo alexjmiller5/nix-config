@@ -155,11 +155,6 @@
     # Circle's nearby-alert push service (mini). Keeps its own nixpkgs: the
     # service needs Swift 6, which this flake's nixpkgs pin does not have yet.
     circle.url = "github:alexjmiller5/circle";
-    # Media Center's signed Mac app (nix-darwin module, laptop only).
-    media-center = {
-      url = "github:alexjmiller5/media-center";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Rex tab.
     agent-dispatch = {
@@ -271,7 +266,6 @@
             inputs.receptor.darwinModules.default
             inputs.iris.darwinModules.default
             inputs.cochlea.darwinModules.default
-            inputs.media-center.darwinModules.default
             inputs.findmy-cli.darwinModules.default
             inputs.circle.darwinModules.default
             inputs.nix-homebrew.darwinModules.nix-homebrew

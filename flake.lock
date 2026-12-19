@@ -463,26 +463,6 @@
         "type": "github"
       }
     },
-    "media-center": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797667384,
-        "narHash": "sha256-iXDQELKhHhW2k6giv6tgeLqEnCqP679y1K+zlXI4CHk=",
-        "owner": "alexjmiller5",
-        "repo": "media-center",
-        "rev": "e4aeb44b55aafa0e334382838882c46bd9b1d8a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "alexjmiller5",
-        "repo": "media-center",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -842,7 +822,6 @@
         "home-manager": "home-manager",
         "iris": "iris",
         "mcp-nixos": "mcp-nixos",
-        "media-center": "media-center",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-openclaw-tools": "nix-openclaw-tools",
