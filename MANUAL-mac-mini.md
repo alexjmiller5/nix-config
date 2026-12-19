@@ -458,8 +458,8 @@ account name in the sidebar → Manage Accounts → the account → Set Up
 Another Device, or the Emergency Kit PDF). Afterwards `op-unlock [hours]`
 from any ssh shell (phone terminal included) gives agent sessions
 time-boxed vault reads via `op-personal`, with each write or `op run`
-waiting for `op-approve` or the laptop popup, each with the account
-password; `op-unlock lock` ends
+waiting for the laptop popup (Enter, then Touch ID) or `op-approve`
+with the account password; `op-unlock lock` ends
 it, `op-unlock status` checks. From an agent session here,
 `op-unlock request "<reason>"` pops the password prompt on the laptop
 (Hammerspoon `opUnlock.lua`); from a phone, run `op-unlock` in any ssh shell.

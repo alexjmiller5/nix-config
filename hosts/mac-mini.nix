@@ -165,6 +165,8 @@ in
     # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
     # the same native session as the dispatch credential.
     healthcheckUrlCommand = keychain "agent-dispatch" "healthchecks";
+    # Agents read their task from the local soma replica; pull it first.
+    replicaSyncCommand = [ "soma" "sync" ];
     triggers.disk-cleanup = {
       enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
