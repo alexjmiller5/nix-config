@@ -134,9 +134,10 @@ text starts with the type name). Leave the settings page afterwards: an open
 sync setup page holds the type from starting. Verify on
 `chrome://sync-internals/`: Sessions and Saved Tab Group = Running, History
 = Not Running. Then, in an agent shell on this machine, point the skill at
-its local Chrome and the phone (IDs from a first `scan browser`):
-`compliance.py connections set browser port 9222` and
-`compliance.py connections set browser phone-session <foreign_session.id>`.
+its local Chrome and the phone (IDs from a first `compliance scan browser`):
+`compliance connections set browser port 9222`,
+`compliance connections set browser phone-session <foreign_session.id>` and
+`compliance connections set browser group-script <chrome-control>/scripts/cdp-group.mjs`.
 
 ### Agent Dispatch hub credential (agent-dispatch · desktop)
 

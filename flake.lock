@@ -232,6 +232,26 @@
         "type": "github"
       }
     },
+    "compliance": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797636010,
+        "narHash": "sha256-1eEKTuFJvhV7noZC3GBnfFmeFjLQE2Rg3oKhzJZyG7w=",
+        "owner": "alexjmiller5",
+        "repo": "compliance",
+        "rev": "9edca55fed8480702851d393dc98963082bbf644",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "compliance",
+        "type": "github"
+      }
+    },
     "devshell": {
       "inputs": {
         "nixpkgs": [
@@ -794,6 +814,7 @@
         "claude-plugin-ponytail": "claude-plugin-ponytail",
         "claude-plugins-official": "claude-plugins-official",
         "cochlea": "cochlea",
+        "compliance": "compliance",
         "findmy-cli": "findmy-cli",
         "flighty-sync": "flighty-sync",
         "hogs": "hogs",

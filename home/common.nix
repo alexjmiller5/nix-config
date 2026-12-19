@@ -60,6 +60,7 @@
 
   services.session-recovery.enable = true;
   programs.hogs.sweep.enable = true;
+  programs.compliance.enable = lib.mkDefault true;
   programs.places-sync.enable = true;
   services.log-rotation = {
     enable = true;
