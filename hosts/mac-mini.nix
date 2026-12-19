@@ -161,7 +161,7 @@ in
       session = "Captures";
       createSession = true;
     };
-    path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin";
+    path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
     # the same native session as the dispatch credential.
     healthcheckUrlCommand = keychain "agent-dispatch" "healthchecks";
