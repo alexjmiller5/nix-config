@@ -168,6 +168,8 @@
     enable = true;
     label = "com.alexmiller.op-broker";
     ownerName = "Alex";
+    # The laptop's Secure Enclave approver key (op-approve-key pubkey); only it signs approvals.
+    approvalPublicKey = "BHuKPMb8B2GSdYQXA0BKpE/8TTDB+oRDSzLYzJSbroeOI3/FmbPRLd2xz2ntfa5kOIVFSA5+YfrFmfW8aqALhLA=";
     notifyCommand = "ssh -o BatchMode=yes -o ConnectTimeout=5 macbook-air-tailscale 'mkdir -p ~/.local/state/op-approve && cat > ~/.local/state/op-approve/request'";
   };
 
