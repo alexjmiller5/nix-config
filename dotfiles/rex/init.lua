@@ -14,4 +14,4 @@ rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
 
 rex.bind("cmd+k", "com.superlogical.terminal.clear")
 rex.bind("cmd+\\", "client.sidebar.toggle")
-rex.bind("shift+cmd+k", "session.switch")
+rex.bind("shift+cmd+k", "pane.go_to") -- opens the quick switcher on Blocks, so panes are searchable
