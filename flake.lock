@@ -300,11 +300,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797742945,
-        "narHash": "sha256-0pMlEI8jDVRnkJd29Y86ZgJljNvHZufTj1Z6RMgdHBg=",
+        "lastModified": 1797744027,
+        "narHash": "sha256-RSk+CcoiD6eJtKrxNXL1tgOBLSxJ+nbK/k665GkjYYU=",
         "owner": "alexjmiller5",
         "repo": "findmy-cli",
-        "rev": "caedd26c5a67824ad03f5e2dc909b58e1e90a3f9",
+        "rev": "3b129a2feb0ed90d47a3d584c596f3e3a2e4f975",
         "type": "github"
       },
       "original": {
