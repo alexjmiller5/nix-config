@@ -32,13 +32,6 @@
     };
     # Weekly Screen Time + call history snapshots (each provides a nix-darwin module).
     screentime-backup.url = "github:alexjmiller5/screentime-backup";
-    flighty-sync = {
-      url = "github:alexjmiller5/flighty-sync";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.pyproject-nix.follows = "pyproject-nix";
-      inputs.uv2nix.follows = "uv2nix";
-      inputs.pyproject-build-systems.follows = "pyproject-build-systems";
-    };
     callhistory-backup.url = "github:alexjmiller5/callhistory-backup";
     # Verdict CLI and native credential helper on both Macs.
     verdict = {
@@ -259,7 +252,6 @@
             inputs.screentime-backup.darwinModules.default
             inputs.screentime-dashboard.darwinModules.default
             inputs.agent-dispatch.darwinModules.default
-            inputs.flighty-sync.darwinModules.default
             inputs.callhistory-backup.darwinModules.default
             inputs.verdict.darwinModules.default
             inputs.sticker-sync.darwinModules.default

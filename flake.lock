@@ -351,35 +351,6 @@
         "type": "github"
       }
     },
-    "flighty-sync": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "pyproject-build-systems": [
-          "pyproject-build-systems"
-        ],
-        "pyproject-nix": [
-          "pyproject-nix"
-        ],
-        "uv2nix": [
-          "uv2nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797724144,
-        "narHash": "sha256-HXwXRP+D2tUchsC+uMuxP0q66hd4jpgC5gmL4C/pO8A=",
-        "owner": "alexjmiller5",
-        "repo": "flighty-sync",
-        "rev": "492e6218833de39ecd023dec7376e252736291d6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "alexjmiller5",
-        "repo": "flighty-sync",
-        "type": "github"
-      }
-    },
     "hogs": {
       "inputs": {
         "nixpkgs": [
@@ -817,7 +788,6 @@
         "compliance": "compliance",
         "finance-scrape": "finance-scrape",
         "findmy-cli": "findmy-cli",
-        "flighty-sync": "flighty-sync",
         "hogs": "hogs",
         "home-manager": "home-manager",
         "iris": "iris",

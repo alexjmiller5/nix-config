@@ -181,7 +181,6 @@
     # AND rm the .app manually.
     masApps = {
       "Flappy Golf 2" = 1154174205;
-      "Flighty" = 1358823008;
       "Octagon" = 691956219;
       "Telegram" = 747648890;
       "Xcode" = 497799835;
@@ -495,8 +494,7 @@
         Store extensions - install via Raycast Store or `https://raycast.com/<slug>`:
 
         `DanielSinclair/base64` · `mooxl/coffee` · `thomas/color-picker` ·
-        `priithaamer/docker` · `ron-myers/facetime` · `hrishabhn/flighty` ·
-        `josephschmitt/gif-search` · `bjrmatos/hammerspoon` · `destiner/iconify` ·
+        `priithaamer/docker` · `ron-myers/facetime` · `josephschmitt/gif-search` · `bjrmatos/hammerspoon` · `destiner/iconify` ·
         `pernielsentikaer/installed-extensions` · `shldk/macosicons` ·
         `Melvynx/qrcode-generator` · `maantje/remove-background` ·
         `tegola/remove-paywall` · `benvp/audio-device` · `mattisssa/spotify-player` ·

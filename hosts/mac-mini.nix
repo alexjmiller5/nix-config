@@ -45,7 +45,6 @@ in
       inherit lib username;
     }
     ++ [
-      { app = "/Applications/Flighty.app"; }
       { app = "/Applications/ChatGPT.app"; }
       { app = "/Applications/Xcode.app"; }
     ];
@@ -116,18 +115,6 @@ in
       restart_service = "changed";
     }
   ];
-
-  # Flighty Sync reads the mini's local Flighty copy. The laptop already
-  # installs Flighty; only the always-on mini will run the nightly mirror.
-  homebrew.masApps."Flighty" = 1358823008;
-  # MAS relies on Spotlight; the App Store receipt also proves installation.
-  # Keep the declaration so a replacement Mac still installs Flighty.
-  homebrew.masSkipInstalled = true;
-  services.flighty-sync = {
-    enable = true;
-    user = username;
-    credentialCommands.FLIGHTY_SYNC_HEALTHCHECK_URL = keychain "flighty-sync.monitor" "healthchecks";
-  };
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
   # signed .app + launchd agent; the one manual step per app is a Full Disk

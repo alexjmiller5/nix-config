@@ -289,12 +289,6 @@ in
       content_visibility = 0;
       grouping = 0;
     };
-    "com.flightyapp.flighty" = {
-      enable = false;
-      flags = 815800334;
-      content_visibility = 0;
-      grouping = 0;
-    };
     "com.google.Chrome" = {
       enable = false;
       flags = 8396814;
