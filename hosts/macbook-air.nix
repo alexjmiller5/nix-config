@@ -172,7 +172,6 @@
       "transmission"
       "visual-studio-code"
       "whatsapp"
-      "wireshark-app"
       "zoom"
     ];
     # App Store apps. Requires being
