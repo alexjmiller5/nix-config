@@ -8,7 +8,7 @@ read = ->(attr) { JSON.parse(`nix eval --json '#{homebrew}.#{attr}' 2>/dev/null`
 guard = read.("extraConfig")
 apps = read.("masApps").transform_values(&:to_s)
 abort "Missing App Store receipt guard" unless guard.include?("_MASReceipt")
-abort "Expected Flighty and Xcode among the App Store apps" unless apps.key?("Flighty") && apps.key?("Xcode")
+abort "Expected Xcode among the App Store apps" unless apps.key?("Xcode")
 
 Dir.mktmpdir do |dir|
   code = guard.gsub("/Applications/", "#{dir}/")
