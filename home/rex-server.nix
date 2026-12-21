@@ -64,7 +64,14 @@ in
       lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ] ''
         rexPlist=org.nix-community.rex-server.plist
         rexDest="$HOME/Library/LaunchAgents/$rexPlist"
-        if [ -f "$rexDest" ] && /bin/launchctl print "gui/$(id -u)/org.nix-community.rex-server" | grep 'state = running' >/dev/null; then
+        rexJob=$(/bin/launchctl print "gui/$(id -u)/org.nix-community.rex-server" 2>/dev/null || true)
+        if [ -f "$rexDest" ] && echo "$rexJob" | grep 'state = running' >/dev/null; then
+          # The running server starts every terminal through its own store
+          # path; root it so a later garbage collection cannot remove it.
+          rexRunning=$(echo "$rexJob" | grep -o '/nix/store/[^/ ]*-rex-server-[^/ ]*' | head -1 || true)
+          if [ -n "$rexRunning" ] && [ -e "$rexRunning" ]; then
+            run nix-store --realise "$rexRunning" --add-root "$HOME/.local/state/rex/running-server" >/dev/null
+          fi
           if ! cmp -s "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"; then
             run install -Dm444 -T "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"
           fi

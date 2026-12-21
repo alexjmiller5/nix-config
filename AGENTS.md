@@ -34,7 +34,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   agent and ssh modules both hosts share and the common halves of `opConnect` and
   `machineVaultGit`; hosts add only their own ids), `agent-config.nix` (`agentConfig.path`,
   the one place the agent-config checkout path is set),
-  `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, and file transfer is disabled),
+  `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, file transfer is disabled, and activation roots the running server's store path at `~/.local/state/rex/running-server` because it starts every terminal through that path),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   1Password agent auth (the `op` router, `op-personal`, `op-auth`, the agent
   shell initializer, op-broker, op-unlock, local Connect, op-ssh-sign) comes
@@ -194,7 +194,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   machine-sa secret both Macs share), `chrome-policy.nix` (declared
   extension policy on both Macs and PWAs on the laptop), `chatgpt-chrome.nix`
   (opt-in Chrome Web Store install and native messaging manifests for the
-  ChatGPT desktop app, enabled on the mini for Computer Use),
+  ChatGPT desktop app, enabled on both Macs),
   `notunes.nix` (`services.notunes.enable`, laptop only),
   `dock-apps.nix` (the Dock list both hosts import; common apps keep the same
   order, and the laptop adds Rex among its own pins),

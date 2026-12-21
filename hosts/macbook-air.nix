@@ -72,6 +72,12 @@
     user = username;
   };
 
+  # Official ChatGPT extension plus the desktop app's native host, as on the mini.
+  services.chatgpt-chrome = {
+    enable = true;
+    user = username;
+  };
+
   system.defaults.CustomUserPreferences."com.apple.TV".automaticallyDeleteVideoAssetsAfterWatching =
     true;
 
