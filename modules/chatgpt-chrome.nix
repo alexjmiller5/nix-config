@@ -53,10 +53,16 @@ in
     };
 
     home-manager.users.${cfg.user}.home.file = {
-      "Library/Application Support/Google/Chrome/${manifestPath}".source = manifest;
+      # The ChatGPT app rewrites this manifest at launch; a second backup of
+      # its copy would collide with the first and fail the activation.
+      "Library/Application Support/Google/Chrome/${manifestPath}" = {
+        source = manifest;
+        force = true;
+      };
     }
     // lib.optionalAttrs chrome.enable {
       "chatgpt-agent-chrome-native-host" = {
+        force = true;
         target = "${chrome.dataDir}/${manifestPath}";
         source = manifest;
       };
