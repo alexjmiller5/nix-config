@@ -163,6 +163,7 @@
       "dolphin"
       "ghostty"
       "hammerspoon"
+      "handy"
       "libreoffice"
       "mactex-no-gui"
       "notion-calendar"
