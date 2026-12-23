@@ -66,7 +66,8 @@
   # their Git metadata from launchd, which cannot download dataless files.
   home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # File Provider may store the flag as com.apple.fileprovider.pinned#PX.
-    if ! /usr/bin/xattr "$HOME/Desktop" 2>/dev/null | /usr/bin/grep -q '^com\.apple\.fileprovider\.pinned'; then
+    # ls lists the names even where macOS privacy denies xattr on Desktop.
+    if ! /bin/ls -ld@ "$HOME/Desktop" | /usr/bin/grep -q 'com\.apple\.fileprovider\.pinned'; then
       /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
     fi
   '';
