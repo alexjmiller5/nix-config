@@ -127,7 +127,7 @@
   };
 
   # Soma's Healthchecks project check for the background sync runner
-  # (10 min period, 20 min grace). The ping URL lives in the login Keychain
+  # (10 min period, 90 min grace). The ping URL lives in the login Keychain
   # (service soma-heartbeat-url, stored with -A so rebuilds keep access).
   services.soma.watch.heartbeatCommand =
     ''/usr/bin/curl -fsS -m 8 -o /dev/null "$(/usr/bin/security find-generic-password -s soma-heartbeat-url -w)"'';
