@@ -102,10 +102,14 @@ in
       name = "rjyo/moshi";
       trusted = true;
     }
+    {
+      name = "openclaw/tap";
+      trusted = true;
+    }
   ];
   homebrew.brews = [
     # Native UI batch automation for headless operators; no laptop UI control.
-    "steipete/tap/peekaboo"
+    "openclaw/tap/peekaboo"
     # Moshi (phone terminal) agent daemon: surfaces Claude Code sessions on
     # this Mac in the Moshi app (inbox, waiting-state pushes, diffs). Runs as
     # a brew launchd service. One-time pairing: the moshi-pairing
