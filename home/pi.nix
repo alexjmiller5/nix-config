@@ -61,10 +61,21 @@ in
             models = [
               {
                 id = "yetalabs/kimi-k3.1-pro-abliterated";
-                # shortcut: conservative context/output budget; raise if NanoGPT exposes higher for Kimi.
-                contextWindow = 131072;
-                maxTokens = 8192;
+                # shortcut: half the advertised 1M window (a 499k prompt is verified), raise if compaction is still frequent.
+                contextWindow = 524288;
+                # Also caps compaction summaries, reasoning included: too low and they fail as incomplete.
+                maxTokens = 32768;
                 input = [ "text" ];
+                # Kimi always reasons, at low, high or max only. Undeclared, it runs at
+                # the slow provider default; the starting level is in pi/settings.json.
+                reasoning = true;
+                thinkingLevelMap = {
+                  off = null;
+                  minimal = null;
+                  medium = null;
+                  max = "max";
+                };
+                compat.supportsDeveloperRole = false;
               }
             ];
           };

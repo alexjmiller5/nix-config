@@ -89,10 +89,10 @@ replacement machine, enroll again. To disconnect, revoke the key at NanoGPT and
 run `nanogpt logout`. Replacing a local key does not revoke the old server
 credential.
 
-The second Kimi agent is a full interactive Pi on standard Kimi via the custom
+The second Kimi agent is a full interactive Pi on abliterated Kimi via the custom
 `nano` provider (defined in `home/pi.nix`, additive to Pi's catalog). Launch it
-with `nanogpt exec pi --provider nano --model moonshotai/kimi-k3.1-pro
---append-system-prompt ~/.config/agent-config/pi/kimi/AGENTS.md`; `nanogpt exec`
+with `nanogpt exec pi --provider nano --model
+yetalabs/kimi-k3.1-pro-abliterated --append-system-prompt ~/.config/agent-config/pi/kimi/AGENTS.md`; `nanogpt exec`
 sets `NANOGPT_API_KEY` from the Keychain, and a wiped key prints a `run: nanogpt
 login` message instead of a raw 401. The overlay tells the agent to ask before
 sensitive actions. Use the provider's own spending limits. The ordinary `pi`
