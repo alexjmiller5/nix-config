@@ -157,6 +157,13 @@
       AGENT_WAKE_UNLOCK_CHECK = ''
         case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
       '';
+      # A closed conversation reopens on an account with usage left.
+      AGENT_WAKE_CLAUDE_COMMAND = builtins.toJSON [
+        "agent-account"
+        "run"
+        "claude"
+      ];
+      AGENT_WAKE_REX_REOPEN_SESSION = "Captures";
       VERDICT_URL = config.programs.verdict.url;
       VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
     };

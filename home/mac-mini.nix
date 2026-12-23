@@ -18,8 +18,7 @@
 # here is adopted into the repo and pushed. No iCloud is involved. Pushes
 # auth via the AI Agent vault PAT (gh wrapper), same as the laptop.
 {
-  peopleSyncOperator.commTokenReference =
-    "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/SOMA_COMM_HUB_TOKEN_MAC_MINI";
+  peopleSyncOperator.commTokenReference = "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/SOMA_COMM_HUB_TOKEN_MAC_MINI";
 
   # People Sync attaches to this machine's own shared agent Chrome.
   programs.people-sync.endpoint = "127.0.0.1:${toString osConfig.services.agent-chrome.port}";
@@ -105,6 +104,32 @@
     };
   };
 
+  # Expected email goes to the agent working on its task. Mini only: agent
+  # conversations and Agent Dispatch run here.
+  services.agent-email = {
+    enable = true;
+    url = "https://agent-email.nqipomyrjb.workers.dev";
+    tokenCommand = [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "agent-email"
+      "-a"
+      "mac-mini"
+      "-w"
+    ];
+    claudeCommand = [
+      "agent-account"
+      "run"
+      "claude"
+    ];
+    worker = {
+      enable = true;
+      launchdLabel = "com.${config.home.username}.agent-email";
+      path = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+    };
+  };
+
   # Photos discovery runs only on the mini; the app owns its baseline and enrollment.
   services.shared-album-reminders = {
     enable = true;
@@ -129,8 +154,7 @@
   # Soma's Healthchecks project check for the background sync runner
   # (10 min period, 90 min grace). The ping URL lives in the login Keychain
   # (service soma-heartbeat-url, stored with -A so rebuilds keep access).
-  services.soma.watch.heartbeatCommand =
-    ''/usr/bin/curl -fsS -m 8 -o /dev/null "$(/usr/bin/security find-generic-password -s soma-heartbeat-url -w)"'';
+  services.soma.watch.heartbeatCommand = ''/usr/bin/curl -fsS -m 8 -o /dev/null "$(/usr/bin/security find-generic-password -s soma-heartbeat-url -w)"'';
 
   # Only keyed hosts use this fallback. The private Tailscale SSH host
   # blocks disable the agent. The mini has no 1Password desktop socket.

@@ -170,7 +170,10 @@ in
     # the same native session as the dispatch credential.
     healthcheckUrlCommand = keychain "agent-dispatch" "healthchecks";
     # Agents read their task from the local soma replica; pull it first.
-    replicaSyncCommand = [ "soma" "sync" ];
+    replicaSyncCommand = [
+      "soma"
+      "sync"
+    ];
     triggers.disk-cleanup = {
       enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
@@ -308,6 +311,18 @@ in
         and use the extension's "Use passkey" prompt when a site asks for an
         existing passkey saved in an enrolled vault.
       '';
+    };
+    agent-email-token = {
+      title = "Agent Email client token";
+      owner = "agent-email";
+      desktop = true;
+      body = ''
+        In the agent-email repo run `scripts/client-token.py mac-mini`, then
+        `security add-generic-password -s agent-email -a mac-mini -T /usr/bin/security -w`
+        and paste the token at its prompt. `agent-email status` then answers.
+      '';
+      verify = "/usr/bin/security find-generic-password -s agent-email -a mac-mini -w >/dev/null";
+      redo = "On a replacement Mac.";
     };
     autologin = {
       title = "Auto-login password";

@@ -69,6 +69,26 @@
         "type": "github"
       }
     },
+    "agent-email": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798066837,
+        "narHash": "sha256-RJAnqldwB2L9wEaz0KVz0sq1E27Q6p5FWgRJpV234GA=",
+        "owner": "alexjmiller5",
+        "repo": "agent-email",
+        "rev": "01d16433fa988095376f603e4494394aa597bb0b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "agent-email",
+        "type": "github"
+      }
+    },
     "agent-wake": {
       "inputs": {
         "nixpkgs": [
@@ -76,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797717538,
-        "narHash": "sha256-0GTzr271wXZZ35JyFmk6zGuH1enqTJjawPkHvz7viTg=",
+        "lastModified": 1798064953,
+        "narHash": "sha256-nvuLU1SVQ4SEoYsHfMCK9iDzG6Udpp+t+h5/q3RVicY=",
         "owner": "alexjmiller5",
         "repo": "agent-wake",
-        "rev": "55f479de34ce9c315e893ba1f565c167073c89b6",
+        "rev": "fc9ec68a8e7b460be2cb8310594ecbb800ea576d",
         "type": "github"
       },
       "original": {
@@ -806,6 +826,7 @@
         "agenix": "agenix",
         "agent-1password-auth": "agent-1password-auth",
         "agent-dispatch": "agent-dispatch",
+        "agent-email": "agent-email",
         "agent-wake": "agent-wake",
         "bookmark-mirror": "bookmark-mirror",
         "callhistory-backup": "callhistory-backup",
