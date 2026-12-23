@@ -421,6 +421,7 @@
         macos-duti = ./home/macos/duti.nix;
         macos-finder = ./home/macos/finder.nix;
         macos-hyper-key = ./home/macos/hyper-key.nix;
+        macos-skydive-launcher = ./home/macos/skydive-launcher.nix;
         macos-window-management = ./home/macos/window-management.nix;
         macos-menu-bar = ./home/macos/menu-bar.nix;
         macos-spotlight-raycast = ./home/macos/spotlight-raycast.nix;

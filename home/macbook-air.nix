@@ -56,6 +56,7 @@ in
     ./macos/notification-prefs.nix
     ./macos/window-management.nix
     ./macos/hyper-key.nix
+    ./macos/skydive-launcher.nix
     ./macos/tor-browser-safest.nix
     ./ghostty.nix
     ./vscode.nix
@@ -65,6 +66,8 @@ in
   # The interactive laptop uses Caps as Hyper; the headless mini does not.
   macos.hyperKey.enable = true;
   macos.hyperKey.labelPrefix = "com.${username}";
+  # Hammerspoon's Hyper+Space presses the launcher's four-modifier chord.
+  macos.skydiveLauncher.enable = true;
   programs.tor-browser-safest.enable = true;
 
   # Local Connect on a colima VM (agent-1password-auth op-connect); the mini enables the

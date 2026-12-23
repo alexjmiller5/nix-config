@@ -235,7 +235,11 @@ The mini uses the system daemon. See README for enrollment and Rex.
   login, so Caps keeps arriving as the old key while `hidutil --get` already
   shows F19** (declared as a `manual.steps` entry beside the module). Enabled
   only on the interactive laptop. Mail, WhatsApp and Spotify remaps belong to
-  the personal Hammerspoon profile.
+  the personal Hammerspoon profile. The laptop also enables the exported
+  `homeModules.macos-skydive-launcher`, which writes the ChatGPT Skydive
+  launcher's shortcut preference (`com.openai.Tinysky`, JSON bytes, read at
+  app launch) as Cmd+Alt+Ctrl+Shift+Space; Hammerspoon's Hyper+Space presses
+  that chord, because Hyper is an F19 modal no app can register.
 * `secrets/` - agenix: exactly ONE secret per machine (its 1P machine-vault
   SA token). Machine vaults and their service accounts are exclusively for
   initial Nix bootstrap. Applications own enrollment, credential storage
