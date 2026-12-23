@@ -17,6 +17,8 @@ map (app: { inherit app; }) (
     "/Applications/Ghostty.app"
     "/Applications/Visual Studio Code.app"
     "/Applications/Rex.app"
+    # ChatGPT installs its Skydive launcher helper under the user's Codex home.
+    "/Users/${username}/.codex/skydive/Skydive.app"
   ]
   ++ [ "/Applications/Google Chrome.app" ]
   ++ lib.optional laptop "/Applications/Notion Calendar.app"

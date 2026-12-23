@@ -197,7 +197,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   ChatGPT desktop app, enabled on both Macs),
   `notunes.nix` (`services.notunes.enable`, laptop only),
   `dock-apps.nix` (the Dock list both hosts import; common apps keep the same
-  order, and the laptop adds Rex among its own pins),
+  order, and the laptop adds Rex and the ChatGPT Skydive helper among its own pins),
   `xcode-agent.nix` (Xcode build host setup, headless MCP grants and Apple's
   bundled WWDR public intermediates in the System keychain; private signing
   material belongs to disposable build keychains, not Nix activation),
