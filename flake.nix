@@ -42,7 +42,7 @@
     callhistory-backup.url = "github:alexjmiller5/callhistory-backup";
     # Verdict CLI and native credential helper on both Macs.
     verdict = {
-      url = "github:alexjmiller5/verdict/0e33d854845cdae71d1c85929e164125230a2a74";
+      url = "github:alexjmiller5/verdict/0ee262c5a656d3d15163e19fc998d8e1c3231b0b";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pyproject-nix.follows = "pyproject-nix";
       inputs.uv2nix.follows = "uv2nix";
