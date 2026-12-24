@@ -104,6 +104,22 @@
     };
   };
 
+  # This Mac's wakes are kept by the Agent Wake service; the worker here
+  # checks and delivers the ones whose conversations it hosts.
+  services.agent-wake.environment = {
+    AGENT_WAKE_URL = "https://agent-wake.nqipomyrjb.workers.dev";
+    AGENT_WAKE_HOST = "mac-mini";
+    AGENT_WAKE_TOKEN_COMMAND = builtins.toJSON [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "agent-wake"
+      "-a"
+      "mac-mini"
+      "-w"
+    ];
+  };
+
   # Expected email goes to the agent working on its task. Mini only: agent
   # conversations and Agent Dispatch run here.
   services.agent-email = {
