@@ -23,6 +23,22 @@ let
   rexMiniEndpoint = "ssh://mac-mini-tailscale";
 in
 {
+  # This Mac's wakes are kept by the Agent Wake service; the worker here
+  # checks and delivers the ones whose conversations it hosts.
+  services.agent-wake.environment = {
+    AGENT_WAKE_URL = "https://agent-wake.nqipomyrjb.workers.dev";
+    AGENT_WAKE_HOST = "macbook-air";
+    AGENT_WAKE_TOKEN_COMMAND = builtins.toJSON [
+      "/usr/bin/security"
+      "find-generic-password"
+      "-s"
+      "agent-wake"
+      "-a"
+      "macbook-air"
+      "-w"
+    ];
+  };
+
   peopleSyncOperator.commTokenReference =
     "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/SOMA_COMM_HUB_TOKEN_MACBOOK_AIR";
 

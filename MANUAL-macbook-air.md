@@ -82,6 +82,16 @@ sign in with the account password. Per profile, GUI-only.
 
 App settings can't be restored from backup (checksummed) - configure by hand.
 
+### Agent Wake client token (agent-wake · desktop)
+
+In the agent-wake repo run `cd cloud && ../scripts/client-token.py macbook-air`, then
+`security add-generic-password -s agent-wake -a macbook-air -T /usr/bin/security -w`
+and paste the token at its prompt. `agent-wake doctor` then lists this Mac.
+
+Verify: `/usr/bin/security find-generic-password -s agent-wake -a macbook-air -w >/dev/null`
+
+Redo: On a replacement Mac.
+
 ### Empty the System Settings login-item list (agents · desktop)
 
 Login items are declared here as RunAtLoad launchd agents, so the native
