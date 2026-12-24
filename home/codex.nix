@@ -106,6 +106,18 @@ in
           }
         ];
       }
+      {
+        # Codex can replace only MCP output; for the rest the hook tells the agent to report the secret it just saw.
+        # Last in the list: Codex keys hook trust by position.
+        hooks = [
+          {
+            type = "command";
+            command = "${hooksDir}/secret-scrub.py codex";
+            timeout = 10;
+            statusMessage = "Checking the result for secrets";
+          }
+        ];
+      }
     ];
 
     hooks.SessionStart = [
@@ -198,6 +210,18 @@ in
             type = "command";
             command = "${hooksDir}/moshi-hook.sh";
             async = true;
+          }
+        ];
+      }
+      {
+        # Blocks a prompt that holds a recognizable secret before upload.
+        # Last in the list: Codex keys hook trust by position.
+        hooks = [
+          {
+            type = "command";
+            command = "${hooksDir}/secret-scrub.py codex";
+            timeout = 10;
+            statusMessage = "Checking the message for secrets";
           }
         ];
       }
