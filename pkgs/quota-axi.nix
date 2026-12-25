@@ -34,6 +34,11 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace src/providers/codex.ts \
       --replace-fail 'piResolution = await dependencies.piCodexBroker.resolve();' \
         'piResolution = process.env.CODEX_HOME ? { status: "missing" } : await dependencies.piCodexBroker.resolve();'
+    # The Keychain-grant marker is a record of a human approval, not a cache:
+    # a cache wipe must not make Claude quota unreadable again.
+    substituteInPlace src/lib/fs.ts \
+      --replace-fail $'    cacheDirPath(),\n    `claude-keychain-access-granted' \
+        $'    process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"),\n    "quota-axi",\n    `claude-keychain-access-granted'
   '';
   nativeBuildInputs = [
     nodejs
