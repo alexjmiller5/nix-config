@@ -205,6 +205,9 @@ in
     user = username;
     hubUrl = somaHubUrl;
     tokenCommand = toString (keychain "friend-location-collector" "soma-hub");
+    # Pinged only after a check with fresh friends (Circle's nearby alerts
+    # depend on them), so any kind of outage alerts by email.
+    healthcheckUrlCommand = toString (keychain "friend-location-collector" "healthchecks");
     # Unattended: restart Find My when it stops refreshing friends.
     repair = true;
   };

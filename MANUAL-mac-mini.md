@@ -333,6 +333,17 @@ Verify: `test -s /Users/alexmiller/.local/state/friend-location-collector/handle
 
 Redo: When the collector log reports unresolved rows, or on a replacement Mac.
 
+### Find My collector ping URL (friend-location-collector · desktop)
+
+Copy the ping URL of this collector's own check and store it where
+`healthcheckUrlCommand` reads it (the example: login Keychain service
+`friend-location-collector`, account `healthchecks`), the same way as
+the hub token. The next healthy collection logs `"healthcheck":"sent"`.
+
+Verify: `/usr/bin/security find-generic-password -s friend-location-collector -a healthchecks -w >/dev/null`
+
+Redo: On a replacement Mac, or after the check is recreated.
+
 ### Find My collector hub token (friend-location-collector · desktop)
 
 Mint the collector its own Soma token granted exactly
