@@ -928,11 +928,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798243826,
-        "narHash": "sha256-g8qf4k4eLjkIp9j5Zj0drkoLN88eK4MsDT5w94lUjlo=",
+        "lastModified": 1798329699,
+        "narHash": "sha256-UALSWjRepal22kDg6HbCZqtwZ5NhYGAxxjI0NvDOHMY=",
         "owner": "alexjmiller5",
         "repo": "soma",
-        "rev": "f9322de4b7b2ecb1cfc157778b425f0c39dd51b2",
+        "rev": "826194029d9009d17b48bcda6c571eccb747cfd1",
         "type": "github"
       },
       "original": {
