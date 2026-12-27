@@ -4,13 +4,39 @@
 # caller: wacli_bin, op_vault_id, wacli_item_id (the linked-device session
 # document). session.db is on disk only while wacli runs; it stays afterwards
 # only when the write-back failed, for the next run's retry.
+store="${XDG_STATE_HOME:-$HOME/.local/state}/wacli"
+mkdir -p "$store"
+chmod 700 "$store"
+# Commands that only read wacli.db never open session.db: run them with no
+# 1Password round trip and no lock, so they work during a long pairing or sync.
+words=()
+skip=0
+for a in "$@"; do
+  if [ "$skip" = 1 ]; then skip=0; continue; fi
+  case "$a" in
+    --account | --lock-wait | --store | --timeout) skip=1 ;;   # global flags that take a value
+    -*) ;;
+    *) words+=("$a") ;;
+  esac
+done
+case "${words[0]:-} ${words[1]:-}" in
+  "messages list" | "messages search" | "messages show" | "messages context" | "messages export" | \
+    "chats list" | "chats show" | "history coverage" | "calls list" | "contacts search" | "contacts show" | "groups list")
+    WACLI_STORE_DIR="$store" exec "$wacli_bin" "$@"
+    ;;
+esac
 if ! op_has_auth; then
   echo "wacli wrapper: no 1Password auth in this shell - the linked-device session lives in 1Password, refusing to run without it" >&2
   exit 1
 fi
-store="${XDG_STATE_HOME:-$HOME/.local/state}/wacli"
-mkdir -p "$store"
-chmod 700 "$store"
+# One run at a time from fetch to write-back: an overlapping run would replace
+# the live session.db with the stored copy and delete it on exit. flock(2) on
+# fd 9, released when this shell exits.
+exec 9>"$store/.lock"
+if ! /usr/bin/lockf -s -t 0 9; then
+  echo "wacli wrapper: another wacli run holds the session - waiting for it to finish" >&2
+  /usr/bin/lockf 9
+fi
 if [ -f "$store/session.db.unsynced" ]; then
   if op document edit "$wacli_item_id" "$store/session.db" --vault "$op_vault_id" >/dev/null; then
     rm -f "$store/session.db.unsynced"
@@ -33,7 +59,7 @@ else
 fi
 before="$( { [ -f "$store/session.db" ] && sha256sum "$store/session.db"; } | cut -d' ' -f1 || true)"
 set +e
-WACLI_STORE_DIR="$store" "$wacli_bin" "$@"
+WACLI_STORE_DIR="$store" "$wacli_bin" "$@" 9>&-
 rc=$?
 set -e
 if [ -f "$store/session.db" ]; then

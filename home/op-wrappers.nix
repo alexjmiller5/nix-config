@@ -199,11 +199,14 @@ in
     # remove the local session.db. Only session.db travels; wacli.db (its
     # message mirror) stays per machine. A failed write-back keeps session.db,
     # leaves an .unsynced marker and the next run pushes before pulling, so a
-    # newer local session is never clobbered by the stale 1P copy. NEVER run
-    # wacli on two machines at the same time - nothing here serializes
-    # writers (ponytail: discipline, not a lock; add a 1P lock field if it
-    # ever bites). Caller-set WACLI_STORE_DIR bypasses the round-trip
-    # (local/manual store). Body in wacli.sh, test in tests/wacli.sh.
+    # newer local session is never clobbered by the stale 1P copy. Runs on
+    # ONE machine take turns: an exclusive lock spans fetch → run →
+    # write-back, and commands that only read wacli.db skip the session and
+    # the lock. NEVER run wacli on two machines at the same time - nothing
+    # serializes writers across machines (ponytail: discipline, not a lock;
+    # add a 1P lock field if it ever bites). Caller-set WACLI_STORE_DIR
+    # bypasses the round-trip (local/manual store). Body in wacli.sh, test in
+    # tests/wacli.sh.
     (pkgs.writeShellApplication {
       name = "wacli";
       runtimeInputs = [
