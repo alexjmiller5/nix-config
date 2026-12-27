@@ -35,7 +35,7 @@ run() {
   while [ "$1" != -- ]; do envs+=("$1"); shift; done
   shift
   env -i PATH="$work/bin:/usr/bin:/bin" WORK="$work" XDG_STATE_HOME="$work/state" HOME="$work" \
-    wacli_bin="$work/wacli" op_vault_id=vault-id wacli_item_id=item-id "${envs[@]}" \
+    wacli_bin="$work/wacli" op_vault_id=vault-id wacli_item_id=item-id ${envs[@]+"${envs[@]}"} \
     "$bashbin" --norc --noprofile -euo pipefail -c '
     op_has_auth() { [ "${AUTH:-yes}" = yes ]; }
     op() {
