@@ -282,11 +282,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798305994,
-        "narHash": "sha256-OOU2rIdcdP8+SJyNpP0ikiWr8DTAOadRxaIw1p5nRBU=",
+        "lastModified": 1798364386,
+        "narHash": "sha256-ccidVYdd+5He/5ggOuAkH2R6x9nNTs0KePwZtu2i3QM=",
         "owner": "alexjmiller5",
         "repo": "finance-scrape",
-        "rev": "66dc77a7f7f7ede0e446cde5f3605e1da8a22e06",
+        "rev": "da154fa9f92fb8adee7f3d303eedb26122df2ae1",
         "type": "github"
       },
       "original": {
