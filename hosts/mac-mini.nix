@@ -208,63 +208,6 @@ in
     # Unattended: restart Find My when it stops refreshing friends.
     repair = true;
   };
-  # Circle nearby, hangout, and saved-city arrival reminders: Find My checks + this
-  # owner's location -> APNs, sent from here with Circle's own key. Phones register
-  # over the tailnet (owner only).
-  services.circle-push = {
-    enable = true;
-    user = username;
-    hubUrl = somaHubUrl;
-    hubTokenCommand = toString (keychain "circle-push" "soma-hub-arrivals");
-    apnsKeyCommand = toString (keychain "circle-push" "apns-key");
-    teamId = "467A4PRB8F";
-    keyId = "S6T4WB56FR";
-    checksStream = "friend_city_checks";
-    locationStream = "location";
-    findMyRosterFile = "/Users/${username}/.local/state/friend-location-collector/handles.json";
-    bindings = {
-      people = {
-        table = "people";
-        fields = {
-          id = "id";
-          name = "name";
-          deleted = "deleted_at";
-          hangoutCadence = "hangout_cadence";
-        };
-      };
-      locations = {
-        table = "person_locations";
-        fields = {
-          id = "id";
-          person = "person_id";
-          city = "city";
-          country = "country";
-          end = "end";
-          deleted = "deleted_at";
-        };
-      };
-      hangouts = {
-        table = "hangouts";
-        fields = {
-          id = "id";
-          date = "date";
-          people = "person_ids";
-          deleted = "deleted_at";
-        };
-      };
-      arrivalReminders = {
-        table = "circle_arrival_reminders";
-        fields = {
-          id = "id";
-          person = "person_id";
-          city = "override_city";
-          country = "override_country";
-          deleted = "deleted_at";
-        };
-      };
-    };
-    tailscaleHttpsPort = 8445;
-  };
   services.callhistory-backup = {
     enable = true;
     user = username;

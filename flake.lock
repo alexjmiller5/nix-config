@@ -182,24 +182,6 @@
         "type": "github"
       }
     },
-    "circle": {
-      "inputs": {
-        "nixpkgs": "nixpkgs"
-      },
-      "locked": {
-        "lastModified": 1797743854,
-        "narHash": "sha256-vAj+ABbiV5RNqb91km3LKKEcqwWPyEEHcvQN8SGt96s=",
-        "owner": "alexjmiller5",
-        "repo": "circle",
-        "rev": "1017704bf2e46fc5462e40a086820b5ce94408cc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "alexjmiller5",
-        "repo": "circle",
-        "type": "github"
-      }
-    },
     "claude-plugin-ponytail": {
       "flake": false,
       "locked": {
@@ -564,22 +546,6 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791487292,
-        "narHash": "sha256-tqM7xDEsaeK1p6VvRygeZ9LkQRpUUkbRT02BHv6hnTM=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "8edc0c72e3a38faf5434e40d1f19431125fe4b30",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_2": {
-      "locked": {
         "lastModified": 1797493581,
         "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
         "owner": "NixOS",
@@ -831,7 +797,6 @@
         "bookmark-mirror": "bookmark-mirror",
         "callhistory-backup": "callhistory-backup",
         "cherri": "cherri",
-        "circle": "circle",
         "claude-plugin-ponytail": "claude-plugin-ponytail",
         "claude-plugins-official": "claude-plugins-official",
         "cochlea": "cochlea",
@@ -847,7 +812,7 @@
         "nix-homebrew": "nix-homebrew",
         "nix-openclaw-tools": "nix-openclaw-tools",
         "nix-vscode-extensions": "nix-vscode-extensions",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs",
         "ota-install": "ota-install",
         "page-archiver": "page-archiver",
         "people-sync": "people-sync",

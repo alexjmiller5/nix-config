@@ -158,9 +158,6 @@
       url = "github:alexjmiller5/findmy-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Circle's nearby-alert push service (mini). Keeps its own nixpkgs: the
-    # service needs Swift 6, which this flake's nixpkgs pin does not have yet.
-    circle.url = "github:alexjmiller5/circle";
     # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Rex tab.
     agent-dispatch = {
@@ -273,7 +270,6 @@
             inputs.iris.darwinModules.default
             inputs.cochlea.darwinModules.default
             inputs.findmy-cli.darwinModules.default
-            inputs.circle.darwinModules.default
             inputs.nix-homebrew.darwinModules.nix-homebrew
             {
               nix-homebrew = {
