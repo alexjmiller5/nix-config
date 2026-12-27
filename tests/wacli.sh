@@ -7,7 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 work="$(mktemp -d)"
-trap 'rm -r "$work"' EXIT
+# A failed check can leave a held run in the background: release it before removing its files.
+trap 'touch "$work/release"; wait; rm -r "$work"' EXIT
 bashbin=$(command -v bash)
 store="$work/state/wacli"
 
