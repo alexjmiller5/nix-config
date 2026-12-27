@@ -71,10 +71,10 @@ let
   # `wacli` on PATH must be the wrapper below, never the raw binary.
   wacliBin = pkgs.stdenvNoCC.mkDerivation rec {
     pname = "wacli";
-    version = "0.18.0";
+    version = "0.31.0";
     src = pkgs.fetchurl {
       url = "https://github.com/openclaw/wacli/releases/download/v${version}/wacli_${version}_universal_darwin_all.tar.gz";
-      hash = "sha256-oKrqBuApgmsrYZAwc2sFXZMETovnjWJUl5jKGkU5QR0=";
+      hash = "sha256-cHZwOcYnx+IhMokVGxQ/cL1MrvfN6JiI+M7u38HgekI=";
     };
     sourceRoot = ".";
     dontStrip = true;
