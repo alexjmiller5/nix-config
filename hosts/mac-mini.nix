@@ -152,6 +152,8 @@ in
     enable = true;
     user = username;
     url = "https://screentime-dashboard.nqipomyrjb.workers.dev";
+    # Read through /usr/bin/security: a rebuilt binary loses its own Keychain access.
+    credentialCommand = ''printf '{"token":"%s"}' "$(${lib.escapeShellArgs (keychain "screentime-ingest" "upload-token")})"'';
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
