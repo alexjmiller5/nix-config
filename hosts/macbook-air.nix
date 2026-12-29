@@ -70,6 +70,28 @@
   services.sticker-sync = {
     enable = true;
     user = username;
+    # The stickers live in soma's archive; the local folder is how the job
+    # knows which ones it already has.
+    postRun =
+      import ../modules/soma-upload.nix
+        {
+          inherit pkgs username;
+          hubUrl = "https://soma.nqipomyrjb.workers.dev";
+        }
+        {
+          name = "sticker-sync";
+          dir = config.services.sticker-sync.destDir;
+          prefix = "raw/ios-stickers/";
+          tokenCommand = [
+            "/usr/bin/security"
+            "find-generic-password"
+            "-s"
+            "sticker-sync"
+            "-a"
+            "soma-hub"
+            "-w"
+          ];
+        };
   };
 
   # Official ChatGPT extension plus the desktop app's native host, as on the mini.

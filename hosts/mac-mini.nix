@@ -20,6 +20,10 @@ let
     account
     "-w"
   ];
+  somaUpload = import ../modules/soma-upload.nix {
+    inherit pkgs username;
+    hubUrl = somaHubUrl;
+  };
 in
 {
   # Human steps nix cannot do render into MANUAL-mac-mini.md (modules/manual.nix).
@@ -215,6 +219,14 @@ in
     enable = true;
     user = username;
     healthcheckUrlCommand = keychain "callhistory-backup" "healthchecks";
+    # Snapshots live in soma's archive; the local copy goes once it is stored.
+    postRun = somaUpload {
+      name = "callhistory-backup";
+      dir = config.services.callhistory-backup.backupDir;
+      prefix = "raw/call-history/";
+      tokenCommand = keychain "callhistory-backup" "soma-hub";
+      removeLocal = true;
+    };
     # WhatsApp cask + keep-alive come from the module (its runtime dep for
     # third-party call durations). One-time QR link: `whatsapp-companion` manual step.
     installWhatsApp = true;
