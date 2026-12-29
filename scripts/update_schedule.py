@@ -12,9 +12,9 @@ NETWORK_ERRORS = (
 )
 
 
-def run(args, cwd=None, capture=False, *, capture_errors=False, timeout=7200):
+def run(args, cwd=None, capture=False, *, capture_errors=False, timeout=7200, env=None):
     result = subprocess.run(
-        args, cwd=cwd, text=True, timeout=timeout,
+        args, cwd=cwd, text=True, timeout=timeout, env=env,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.PIPE if capture_errors else None,
     )

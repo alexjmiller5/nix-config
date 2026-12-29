@@ -103,6 +103,33 @@ class Updates(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         sleep.assert_not_called()
 
+    def test_only_the_input_refresh_gets_the_github_token(self):
+        calls = []
+        def run(args, cwd=None, capture=False, **kwargs):
+            calls.append((args, kwargs.get('env')))
+            return subprocess.CompletedProcess(
+                args, 0, stdout='fixture-token\n' if args[0] == 'gh' else '')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'run', side_effect=run):
+            m.update(Path(tmp), 'test-host', Path(tmp) / 'state')
+        for args, env in calls:
+            self.assertNotIn('fixture-token', ' '.join(args))
+            if args == ['nix', 'flake', 'update']:
+                self.assertEqual(env['NIX_CONFIG'], 'extra-access-tokens = github.com=fixture-token')
+                self.assertEqual(env['PATH'], os.environ['PATH'])
+            else:
+                self.assertIsNone(env)
+
+    def test_input_refresh_runs_without_a_token_when_gh_has_none(self):
+        calls = []
+        def run(args, *rest, **kwargs):
+            calls.append((args, kwargs.get('env')))
+            if args[0] == 'gh':
+                raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 0, stdout='')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'run', side_effect=run):
+            m.update(Path(tmp), 'test-host', Path(tmp) / 'state')
+        self.assertIn((['nix', 'flake', 'update'], None), calls)
+
     def test_github_permission_failure_remains_an_error(self):
         command = ['nix', 'flake', 'update']
         error = subprocess.CalledProcessError(

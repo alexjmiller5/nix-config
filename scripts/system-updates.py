@@ -20,10 +20,10 @@ class GitHubUnavailable(Exception):
     pass
 
 
-def github_command(args, cwd=None, *, retry=True):
+def github_command(args, cwd=None, *, retry=True, env=None):
     for delay in (5, 30, None) if retry else (None,):
         try:
-            return run(args, cwd, capture_errors=True)
+            return run(args, cwd, capture_errors=True, env=env)
         except subprocess.CalledProcessError as exc:
             error = (exc.stderr or '').lower()
             if 'github.com' not in error and 'githubusercontent.com' not in error:
@@ -44,6 +44,17 @@ def github_command(args, cwd=None, *, retry=True):
             time.sleep(delay)
 
 
+def github_api_env():
+    """Sign nix's GitHub API lookups in as gh: signed out, the home IP shares 60 an hour.
+    The token stays in one command's environment, never on disk or in arguments."""
+    try:
+        token = run(['gh', 'auth', 'token'], capture=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        print('No GitHub token from gh. Refreshing inputs signed out.', flush=True)
+        return None
+    return {**os.environ, 'NIX_CONFIG': f'extra-access-tokens = github.com={token}'}
+
+
 def update(repo, host, state, force=False):
     state.mkdir(parents=True, exist_ok=True)
     success = state / 'last-success'
@@ -54,7 +65,7 @@ def update(repo, host, state, force=False):
     origin = run(['git', 'remote', 'get-url', 'origin'], repo, True).stdout.strip()
     with tempfile.TemporaryDirectory(prefix='system-updates-') as tmp:
         github_command(['git', 'clone', '--depth', '1', '--branch', 'main', origin, tmp])
-        github_command(['nix', 'flake', 'update'], tmp)
+        github_command(['nix', 'flake', 'update'], tmp, env=github_api_env())
         run(['just', 'manual'], tmp)
         run(['nix', 'flake', 'check'], tmp)
         run(['nix', 'build', f'.#darwinConfigurations.{host}.system', '--no-link', '--max-jobs', '1', '--cores', '2'], tmp)

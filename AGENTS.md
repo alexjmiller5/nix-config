@@ -265,6 +265,8 @@ The mini uses the system daemon. See README for enrollment and Rex.
   the flake, and builds the host before pushing the lockfile and changed manuals
   together. It then switches with passwordless sudo. Failed checks, builds, or
   pushes never switch.
+  The input refresh signs its GitHub API lookups in with `gh auth token`, passed
+  only in that command's environment; without a token it runs signed out.
   GitHub connection errors during clone or input refresh get two short retries.
   Both jobs have two later attempts, four and eight hours after the first.
   Recognized network failures and GitHub rate limits defer to the next
