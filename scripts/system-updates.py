@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -108,6 +109,12 @@ if __name__ == '__main__':
     parser.add_argument('--state', type=Path, required=True)
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--ping-url-file', type=Path)
+    parser.add_argument('--own-session', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if not args.own_session:
+        # The switch reloads this job's own agent, and launchd then kills the job's
+        # process group. The work runs in a separate session so it can finish.
+        raise SystemExit(subprocess.run(
+            [sys.executable, *sys.argv, '--own-session'], start_new_session=True).returncode)
     raise SystemExit(run_with_ping(
         lambda: scheduled_update(args.repo, args.host, args.state, args.force), args.ping_url_file))

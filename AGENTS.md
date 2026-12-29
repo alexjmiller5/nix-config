@@ -265,6 +265,9 @@ The mini uses the system daemon. See README for enrollment and Rex.
   the flake, and builds the host before pushing the lockfile and changed manuals
   together. It then switches with passwordless sudo. Failed checks, builds, or
   pushes never switch.
+  The switch reloads the job's own launchd agent, so the script does its work in
+  a separate session that survives the reload (`tests/system-updates-reload.py`).
+  Stopping the agent therefore does not stop a running update.
   The input refresh signs its GitHub API lookups in with `gh auth token`, passed
   only in that command's environment; without a token it runs signed out.
   GitHub connection errors during clone or input refresh get two short retries.
