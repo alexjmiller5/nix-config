@@ -65,7 +65,7 @@
 
   # iMessage sticker sync: MacBook only (the mini has no Messages sign-in).
   # Weekly copy of the sticker drawer + chat sticker attachments into
-  # ~/Documents/ios-stickers/synced. One manual step after first rebuild:
+  # ~/Library/Application Support/sticker-sync/stickers. One manual step after first rebuild:
   # grant /Applications/StickerSync.app Full Disk Access (sticker-sync-fda manual step below).
   services.sticker-sync = {
     enable = true;

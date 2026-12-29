@@ -135,7 +135,7 @@ in
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
   # signed .app + launchd agent; the one manual step per app is a Full Disk
-  # Access grant (its own manual step). Output lands in iCloud-synced ~/Documents.
+  # Access grant (its own manual step). Only Screen Time still writes to iCloud-synced ~/Documents.
   services.screentime-backup = {
     enable = true;
     user = username;
