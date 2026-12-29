@@ -67,8 +67,14 @@
   home.activation.pinDesktop = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     # File Provider may store the flag as com.apple.fileprovider.pinned#PX.
     # ls lists the names even where macOS privacy denies xattr on Desktop.
-    if ! /bin/ls -ld@ "$HOME/Desktop" | /usr/bin/grep -q 'com\.apple\.fileprovider\.pinned'; then
-      /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
+    # In a background switch macOS may ask for Desktop access first, and ls
+    # waits for the answer: give up so the switch finishes; the next one retries.
+    if desktopFlags=$(${pkgs.coreutils}/bin/timeout -k 5 10 /bin/ls -ld@ "$HOME/Desktop"); then
+      if [[ "$desktopFlags" != *com.apple.fileprovider.pinned* ]]; then
+        /usr/bin/xattr -w com.apple.fileprovider.pinned 1 "$HOME/Desktop"
+      fi
+    else
+      warnEcho "Could not read the Desktop folder's flags; left its iCloud pin as is"
     fi
   '';
 
