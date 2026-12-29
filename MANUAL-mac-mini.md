@@ -306,7 +306,7 @@ matching Soma rows. iCloud freshness stays unverified until a known
 Flighty change has propagated from another device.
 
 Verify: `launchctl print gui/$(id -u)/org.flighty-sync | /usr/bin/grep -q 'last exit code = 0' &&
-flighty-sync status | /nix/store/xv44n7bki7hpd3iax3jakyapa2p3nkpb-jq-1.8.2-bin/bin/jq -e '.state == "success"'
+flighty-sync status | /nix/store/nwp9pavbqk5pwrs0l9avqlc2km0vkihk-jq-1.8.2-bin/bin/jq -e '.state == "success"'
 `
 
 Redo: After replacing the Mac, resetting Keychain, changing the source or service, or revoking the consumer credential.
