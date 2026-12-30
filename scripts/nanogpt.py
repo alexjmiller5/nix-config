@@ -12,45 +12,56 @@ import ctypes as c
 import hmac
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 
-SERVICE = b"NanoGPT"
-ACCOUNT = b"api"
+SERVICE = "NanoGPT"
+ACCOUNT = "api"
+SECURITY = "/usr/bin/security"
+NOT_FOUND = 44
 REAUTH = "NanoGPT sign-in missing or expired. Run: nanogpt login"
 
 
-def keychain(action, value=None):
+def unlocked():
+    # Asked first: `security` would block on a password sheet for a locked Keychain.
+    status = c.c_uint32()
     lib = c.CDLL("/System/Library/Frameworks/Security.framework/Security")
-    lib.SecKeychainSetUserInteractionAllowed(False)
-    item, data, size = c.c_void_p(), c.c_void_p(), c.c_uint32()
-    args = (None, len(SERVICE), SERVICE, len(ACCOUNT), ACCOUNT)
-    status = lib.SecKeychainFindGenericPassword(*args, c.byref(size), c.byref(data), c.byref(item))
-    if status == -25300:
-        if action != "save":
+    return lib.SecKeychainGetStatus(None, c.byref(status)) == 0 and bool(status.value & 1)
+
+
+def security(*args, stdin=None):
+    return subprocess.run(
+        [SECURITY, *args], input=stdin, capture_output=True, text=True, check=False
+    )
+
+
+def keychain(action, value=None):
+    """Go through Apple's `security`: macOS ties an item to the program that made
+    it, and a Nix Python is a different program after every update."""
+    if not unlocked():
+        raise RuntimeError("Keychain is locked. Unlock it on this Mac and retry.")
+    item = ("-s", SERVICE, "-a", ACCOUNT)
+    if action == "read":
+        found = security("find-generic-password", *item, "-w")
+        if found.returncode == NOT_FOUND:
             return None
-        blob = value.encode()
-        status = lib.SecKeychainAddGenericPassword(*args, len(blob), blob, None)
-        if not status:
-            return True
-    if status:
-        raise RuntimeError(f"Keychain unavailable ({status}). Unlock it on this Mac and retry.")
-    try:
-        if action == "read":
-            return c.string_at(data, size.value).decode()
-        if action == "delete":
-            status = lib.SecKeychainItemDelete(item)
-        elif action == "save":
-            blob = value.encode()
-            status = lib.SecKeychainItemModifyAttributesAndData(item, None, len(blob), blob)
-        if status:
-            raise RuntimeError(f"Keychain change failed ({status}).")
-        return True
-    finally:
-        lib.SecKeychainItemFreeContent(None, data)
-        c.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation").CFRelease(item)
+        if found.returncode:
+            raise RuntimeError(f"Keychain read failed ({found.returncode}).")
+        return found.stdout.removesuffix("\n")
+    gone = security("delete-generic-password", *item)
+    if gone.returncode not in (0, NOT_FOUND):
+        raise RuntimeError(f"Keychain change failed ({gone.returncode}).")
+    if action == "save":
+        # Over stdin, so the key never reaches argv. login() reads it back.
+        security(
+            "-i",
+            stdin=f"add-generic-password -s {SERVICE} -a {ACCOUNT} -T {SECURITY} -w {value}\n",
+        )
+    return True
 
 
 def device_start():
@@ -106,12 +117,7 @@ def login():
         print(f"Confirm the page shows this code: {info['user_code']}\n", flush=True)
     print("Approve there, then leave this running - it finishes on its own.", flush=True)
     key = device_poll(info["device_code"], info.get("interval", 2), info.get("expires_in", 600))
-    if (
-        not isinstance(key, str)
-        or not key.isascii()
-        or len(key) < 16
-        or any(x.isspace() for x in key)
-    ):
+    if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9._~+/=-]{16,}", key):
         raise RuntimeError("NanoGPT returned no usable credential.")
     keychain("save", key)
     if not hmac.compare_digest(keychain("read") or "", key):

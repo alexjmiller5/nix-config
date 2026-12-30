@@ -96,6 +96,44 @@ class Tests(unittest.TestCase):
             k.login()
         self.assertEqual(saved["v"], key)
 
+    def test_keychain_uses_security_and_keeps_key_out_of_argv(self):
+        key = "sk-nano-" + "s" * 32
+        calls = []
+
+        def fake_run(argv, **kw):
+            calls.append((argv, kw.get("input")))
+            return k.subprocess.CompletedProcess(argv, 0, stdout=key + "\n", stderr="")
+
+        with (
+            patch.object(k, "unlocked", return_value=True),
+            patch.object(k.subprocess, "run", side_effect=fake_run),
+        ):
+            k.keychain("save", key)
+            self.assertEqual(k.keychain("read"), key)
+        self.assertTrue(all(argv[0] == "/usr/bin/security" for argv, _ in calls))
+        self.assertFalse(any(key in part for argv, _ in calls for part in argv))
+        self.assertTrue(any(key in (stdin or "") for _, stdin in calls))
+
+    def test_locked_keychain_never_starts_security(self):
+        with (
+            patch.object(k, "unlocked", return_value=False),
+            patch.object(k.subprocess, "run") as run,
+        ):
+            with self.assertRaises(RuntimeError):
+                k.keychain("read")
+        run.assert_not_called()
+
+    def test_login_rejects_key_with_shell_or_quote_characters(self):
+        info = {"device_code": "dev", "verification_uri": "https://nano-gpt.com/x"}
+        with (
+            patch.object(k, "device_start", return_value=info),
+            patch.object(k, "device_poll", return_value="sk-nano-aaaaaaaaaaaa\n-A"),
+            patch.object(k, "keychain") as store,
+        ):
+            with self.assertRaises(RuntimeError):
+                k.login()
+        store.assert_not_called()
+
     def test_print_key_missing_exits(self):
         with (
             patch.object(k, "keychain", return_value=None),
