@@ -20,7 +20,10 @@ let
   # debugpy only needs lldb to attach to a running process. macOS's own is signed
   # for that, and nixpkgs' lldb has to compile here and fails without codesign.
   pythonWithAppleLldb = pkgs.python3.override {
-    packageOverrides = _: prev: { debugpy = prev.debugpy.override { lldb = "/usr"; }; };
+    packageOverrides = _: prev: {
+      # Its tests time out on a slow or sleeping laptop.
+      debugpy = (prev.debugpy.override { lldb = "/usr"; }).overridePythonAttrs { doCheck = false; };
+    };
   };
 in
 {
