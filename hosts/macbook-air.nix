@@ -13,6 +13,22 @@
 # system networking, callhistory backup). Home profile: home/macbook-air.nix.
 # Shared base (stateVersion, unfree predicate, /etc/nix-darwin, brew zap, …)
 # comes from modules/darwin-base.nix via mkHost.
+let
+  # argv that prints one login Keychain secret
+  keychain = service: account: [
+    "/usr/bin/security"
+    "find-generic-password"
+    "-s"
+    service
+    "-a"
+    account
+    "-w"
+  ];
+  somaUpload = import ../modules/soma-upload.nix {
+    inherit pkgs username;
+    hubUrl = "https://soma.nqipomyrjb.workers.dev";
+  };
+in
 {
   imports = [
     ../modules/tailscale-ssh.nix
@@ -55,12 +71,24 @@
   # DeviceActivity/Cloud segments carry the cross-device per-app AND per-site
   # usage (incl. iPhone web domains) that the mini (26.3, vaulted) cannot
   # capture. dirSuffix keeps same-day runs from colliding in the shared
-  # iCloud folder. One manual step after first rebuild: grant
+  # archive. One manual step after first rebuild: grant
   # /Applications/ScreenTimeBackup.app Full Disk Access (screentime-backup-fda manual step below).
   services.screentime-backup = {
     enable = true;
     user = username;
     dirSuffix = "-macbook";
+    healthcheckUrlCommand = keychain "screentime-backup" "healthchecks";
+    postRun = somaUpload {
+      name = "screentime-backup";
+      dir = config.services.screentime-backup.backupDir;
+      prefix = "raw/screen-time/";
+      tokenCommand = keychain "screentime-backup" "soma-hub";
+      removeLocal = true;
+      loader = {
+        url = "https://chbvgukgpk--screentime-backup-load.modal.run";
+        tokenCommand = keychain "screentime-backup" "loader";
+      };
+    };
   };
 
   # iMessage sticker sync: MacBook only (the mini has no Messages sign-in).
@@ -72,26 +100,12 @@
     user = username;
     # The stickers live in soma's archive; the local folder is how the job
     # knows which ones it already has.
-    postRun =
-      import ../modules/soma-upload.nix
-        {
-          inherit pkgs username;
-          hubUrl = "https://soma.nqipomyrjb.workers.dev";
-        }
-        {
-          name = "sticker-sync";
-          dir = config.services.sticker-sync.destDir;
-          prefix = "raw/ios-stickers/";
-          tokenCommand = [
-            "/usr/bin/security"
-            "find-generic-password"
-            "-s"
-            "sticker-sync"
-            "-a"
-            "soma-hub"
-            "-w"
-          ];
-        };
+    postRun = somaUpload {
+      name = "sticker-sync";
+      dir = config.services.sticker-sync.destDir;
+      prefix = "raw/ios-stickers/";
+      tokenCommand = keychain "sticker-sync" "soma-hub";
+    };
   };
 
   # Official ChatGPT extension plus the desktop app's native host, as on the mini.
@@ -369,18 +383,6 @@
         → middle of the three (medium); extensions → see "Raycast extensions"
         section below.
       '';
-    };
-    screentime-backup-fda = {
-      title = "ScreenTimeBackup.app Full Disk Access";
-      owner = "screentime-backup";
-      desktop = true;
-      body = ''
-        System Settings → Privacy & Security → **Full Disk Access** → [+] → `/Applications/ScreenTimeBackup.app`, toggle on.
-        The app is re-signed with the same stable cert every rebuild, so the grant persists. Kick it once:
-        `launchctl kickstart -k gui/$(id -u)/com.alexmiller.screentime-backup`, then check `~/Library/Logs/screentime-backup.log` for a success line
-        (a `cannot read` line means the grant is missing).
-      '';
-      verify = "grep -q 'backup OK' ~/Library/Logs/screentime-backup.log";
     };
     sticker-sync-fda = {
       title = "StickerSync.app Full Disk Access";

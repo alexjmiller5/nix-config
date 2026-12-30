@@ -139,21 +139,23 @@ in
 
   # Weekly Apple-data snapshots (Sun 05:00 / 05:05). Each module installs a
   # signed .app + launchd agent; the one manual step per app is a Full Disk
-  # Access grant (its own manual step). Only Screen Time still writes to iCloud-synced ~/Documents.
+  # Access grant (its own manual step).
   services.screentime-backup = {
     enable = true;
     user = username;
-    # After every snapshot (weekly, or kicked by a dashboard refresh) rebuild
-    # and push the dashboard's series - inside the FDA-holding backup process.
-    postRun = config.services.screentime-ingest.syncCommand;
-    skipDumpFlag = config.services.screentime-ingest.skipDumpFlag;
-  };
-  services.screentime-ingest = {
-    enable = true;
-    user = username;
-    url = "https://screentime-dashboard.nqipomyrjb.workers.dev";
-    # Read through /usr/bin/security: a rebuilt binary loses its own Keychain access.
-    credentialCommand = ''printf '{"token":"%s"}' "$(${lib.escapeShellArgs (keychain "screentime-ingest" "upload-token")})"'';
+    healthcheckUrlCommand = keychain "screentime-backup" "healthchecks";
+    # Snapshots live in soma's archive; once stored, the cloud loader fills the tables.
+    postRun = somaUpload {
+      name = "screentime-backup";
+      dir = config.services.screentime-backup.backupDir;
+      prefix = "raw/screen-time/";
+      tokenCommand = keychain "screentime-backup" "soma-hub";
+      removeLocal = true;
+      loader = {
+        url = "https://chbvgukgpk--screentime-backup-load.modal.run";
+        tokenCommand = keychain "screentime-backup" "loader";
+      };
+    };
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
@@ -228,6 +230,10 @@ in
       prefix = "raw/call-history/";
       tokenCommand = keychain "callhistory-backup" "soma-hub";
       removeLocal = true;
+      loader = {
+        url = "https://chbvgukgpk--callhistory-backup-load.modal.run";
+        tokenCommand = keychain "callhistory-backup" "loader";
+      };
     };
     # WhatsApp cask + keep-alive come from the module (its runtime dep for
     # third-party call durations). One-time QR link: `whatsapp-companion` manual step.

@@ -836,11 +836,11 @@
     },
     "screentime-backup": {
       "locked": {
-        "lastModified": 1797724546,
-        "narHash": "sha256-5nVw8yx5Mh7/mv9MAPz+C+LD8nv63F/c4eLMhmi8d/I=",
+        "lastModified": 1798636541,
+        "narHash": "sha256-zCokC1zLjluz5ZQ+7jvXbrLex/0m2yfQp7a4yLtSwLM=",
         "owner": "alexjmiller5",
         "repo": "screentime-backup",
-        "rev": "9e15430257593d1067bb36c3c7882e7aa6009068",
+        "rev": "2484a9879127ea3c69a20316ce7f52b4ab29307f",
         "type": "github"
       },
       "original": {
