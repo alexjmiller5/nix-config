@@ -3,6 +3,8 @@
 # checks the stored bytes, so a rerun after a failure is safe.
 #   removeLocal: drop each local file once stored (snapshots nobody reads here).
 #   Otherwise uploaded names are kept in <dir>.uploaded so they go up once.
+#   loader = { url; tokenCommand; }: once every file is stored, call the endpoint that
+#   loads them into tables. A failed load fails the job.
 {
   pkgs,
   username,
@@ -14,6 +16,7 @@
   prefix,
   tokenCommand,
   removeLocal ? false,
+  loader ? null,
 }:
 toString (
   pkgs.writeShellScript "${name}-soma-upload" ''
@@ -42,6 +45,16 @@ toString (
       fi
     done < <(/usr/bin/find . -type f ! -name .DS_Store | /usr/bin/sort)
     ${pkgs.lib.optionalString removeLocal ''/usr/bin/find . -mindepth 1 -type d -empty -delete; /bin/rm -f "$uploaded"''}
+    ${pkgs.lib.optionalString (loader != null) ''
+      if [ "$failed" = 0 ]; then
+        # The token goes in on stdin, never in the arguments. A long load answers with redirects.
+        token="$(${pkgs.lib.escapeShellArgs loader.tokenCommand})"
+        printf 'header = "Authorization: Bearer %s"\n' "$token" |
+          /usr/bin/curl --disable --config - --fail --silent --show-error --location --data "" \
+            --proto '=https' --max-time 900 ${pkgs.lib.escapeShellArg loader.url} || failed=1
+        echo
+      fi
+    ''}
     exit "$failed"
   ''
 )
