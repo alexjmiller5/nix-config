@@ -139,6 +139,15 @@
       "run"
       "claude"
     ];
+    # Soma trigger rows name a source; this Mac has the command for each.
+    watch = {
+      enable = true;
+      interval = 600;
+      launchdLabel = "com.${config.home.username}.agent-email.watch";
+      sources.messenger = [
+        "${config.home.homeDirectory}/.claude/skills/marketplace-listing/scripts/marketplace-inbox"
+      ];
+    };
     worker = {
       enable = true;
       launchdLabel = "com.${config.home.username}.agent-email";
