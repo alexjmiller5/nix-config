@@ -157,15 +157,15 @@ in
   };
   # Tasks marked dispatch Requested (Synapse's `$ agent` context) open an agent in
   # a new Rex window here. Outbound long poll on the hub subscription over
-  # tasks.dispatch; the job's own profile token (agent-dispatch-v3) is in the
+  # tasks.dispatch; the job's own profile token (axon-v1) is in the
   # login Keychain (manual step below). The prompt template is user state at
-  # ~/.config/agent-dispatch/prompt.md (absent = the built-in default).
-  services.agent-dispatch = {
+  # ~/.config/axon/prompt.md (absent = the built-in default).
+  services.axon = {
     enable = true;
     user = username;
     hubUrl = somaHubUrl;
     subscriptionId = "32f827d5-59d0-47c5-a613-e7df09daba01";
-    credentialCommand = keychain "agent-dispatch" "hub-location-v3";
+    credentialCommand = keychain "axon" "soma-hub";
     runtime = "rex";
     rex = {
       session = "Captures";
@@ -174,7 +174,7 @@ in
     path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     # Dedicated Healthchecks ping URL. Enroll it in the login Keychain in
     # the same native session as the dispatch credential.
-    healthcheckUrlCommand = keychain "agent-dispatch" "healthchecks";
+    healthcheckUrlCommand = keychain "axon" "healthchecks";
     # Agents read their task from the local soma replica; pull it first.
     replicaSyncCommand = [
       "soma"

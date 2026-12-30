@@ -1,5 +1,5 @@
 # Agent accounts: which Claude and Codex logins agents may use, in preference
-# order. agent-account (agent-dispatch's homeModules.agent-accounts) picks the
+# order. agent-account (axon's homeModules.agent-accounts) picks the
 # first one with usage left; `claude` and `cc` start through it, `cc-<n>` pins
 # one. Extra homes share conversations and settings with the default home, so
 # any account can resume any session. Docs: agent-config docs/agent-accounts.md.

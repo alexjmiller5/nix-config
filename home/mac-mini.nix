@@ -121,7 +121,7 @@
   };
 
   # Expected email goes to the agent working on its task. Mini only: agent
-  # conversations and Agent Dispatch run here.
+  # conversations and Axon run here.
   services.agent-email = {
     enable = true;
     url = "https://agent-email.nqipomyrjb.workers.dev";

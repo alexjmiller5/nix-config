@@ -158,10 +158,10 @@
       url = "github:alexjmiller5/findmy-cli";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Agent Dispatch (nix-darwin module, mini only): long-polls the Soma hub
+    # Axon (nix-darwin module, mini only): long-polls the Soma hub
     # for tasks marked dispatch Requested and opens an agent in a Rex tab.
-    agent-dispatch = {
-      url = "github:alexjmiller5/agent-dispatch";
+    axon = {
+      url = "github:alexjmiller5/axon";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pyproject-nix.follows = "pyproject-nix";
       inputs.uv2nix.follows = "uv2nix";
@@ -261,7 +261,7 @@
             inputs.agenix.darwinModules.default
             inputs.screentime-backup.darwinModules.default
             inputs.screentime-dashboard.darwinModules.default
-            inputs.agent-dispatch.darwinModules.default
+            inputs.axon.darwinModules.default
             inputs.flighty-sync.darwinModules.default
             inputs.callhistory-backup.darwinModules.default
             inputs.verdict.darwinModules.default
@@ -297,7 +297,7 @@
                 inputs.compliance.homeManagerModules.default
                 inputs.places-sync.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
-                inputs.agent-dispatch.homeModules.agent-accounts
+                inputs.axon.homeModules.agent-accounts
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each
               # exported homeModule documents exactly what a consumer must pass.
@@ -397,7 +397,7 @@
         rex-server = ./home/rex-server.nix;
         rex-launcher = ./home/rex-launcher.nix;
         agent-config-links = ./home/agent-config-links.nix;
-        # needs agent-dispatch's homeModules.agent-accounts
+        # needs axon's homeModules.agent-accounts
         agent-accounts = ./home/agent-accounts.nix;
         agent-wake = inputs.agent-wake.homeManagerModules.default;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
