@@ -295,11 +295,6 @@ section below.
 
 ### ScreenTimeBackup.app Full Disk Access (screentime-backup · desktop)
 
-System Settings → Privacy & Security → **Full Disk Access** → [+] → `/Applications/ScreenTimeBackup.app`, toggle on.
-The app is re-signed with the same stable cert every rebuild, so the grant persists. Kick it once:
-`launchctl kickstart -k gui/$(id -u)/com.alexmiller.screentime-backup`, then check `~/Library/Logs/screentime-backup.log` for a success line
-(a `cannot read` line means the grant is missing).
-
 System Settings → Privacy & Security → **Full Disk Access** → **\[+]** →
 `/Applications/ScreenTimeBackup.app`, toggle on. Activation re-signs the app with the
 same stable certificate every rebuild, so the grant persists. Verify:
