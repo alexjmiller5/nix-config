@@ -40,7 +40,8 @@ in
         cat > "$receiver" <<'EOF'
         #!/bin/sh
         set -eu
-        exec nanogpt exec pi --provider nano --model yetalabs/kimi-k3.1-pro-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md"
+        prompt=$(cat "$HOME/.config/axon/continuation-prompt.md")
+        exec rex --autostart=false run -s Default -c "$HOME" --label Continue --focus=false --keep-open --shell=none --json -- nanogpt exec pi --provider nano --model yetalabs/kimi-k3.1-pro-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md" "$prompt $1"
         EOF
         mv "$receiver" "$HOME/.config/axon/pi-continuation-receiver"
       '';
