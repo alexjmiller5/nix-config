@@ -96,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798649124,
-        "narHash": "sha256-YFHp65Zvcfvo9q+QntyNVCjW5oHfXop5oeKjb9W7yKg=",
+        "lastModified": 1798655166,
+        "narHash": "sha256-ineMzsbA3ivDiak5hy5XHJq5MtuAydhXWFluUf2jIwM=",
         "owner": "alexjmiller5",
         "repo": "axon",
-        "rev": "74195647ea3ae4b1a5c3047eea80f91dc0f4bed4",
+        "rev": "3d7cb8168ccea65724491c8a22bbc07d751bd518",
         "type": "github"
       },
       "original": {
