@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798582799,
-        "narHash": "sha256-KXmSsNLg8cOJkVyMtTZlzc7RDzI641flRuVLAl2a7qc=",
+        "lastModified": 1798670892,
+        "narHash": "sha256-UPDPmdwOkHBCpNXcmXB58IaB28CyDuWQqRkfG1INmLs=",
         "owner": "alexjmiller5",
         "repo": "agent-1password-auth",
-        "rev": "2c8457e918fb0d5b847191d8d4f876688699c222",
+        "rev": "9a14bad422dbfc9255d431ab38e0f0dc1df7888d",
         "type": "github"
       },
       "original": {
