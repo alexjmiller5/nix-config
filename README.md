@@ -78,7 +78,7 @@ Provider sign-in is native user state; see the generated machine manual.
 App-bundled Codex/Claude tools and plugins are specific to those hosts;
 portable skills and their installed CLI/browser tools remain available.
 
-### Optional Kimi (NanoGPT) Pi agent on macOS
+### Optional NanoGPT Pi agent on macOS
 
 With the `nanogpt` module enabled, run `nanogpt login` on each Mac. It prints a
 NanoGPT approval URL and a short code; approve in any browser signed in to
@@ -89,10 +89,10 @@ replacement machine, enroll again. To disconnect, revoke the key at NanoGPT and
 run `nanogpt logout`. Replacing a local key does not revoke the old server
 credential.
 
-The second Kimi agent is a full interactive Pi on abliterated Kimi via the custom
+The second agent is a full interactive Pi on abliterated DeepSeek via the custom
 `nano` provider (defined in `home/pi.nix`, additive to Pi's catalog). Launch it
 with `nanogpt exec pi --provider nano --model
-yetalabs/kimi-k3.1-pro-abliterated --append-system-prompt ~/.config/agent-config/pi/kimi/AGENTS.md`; `nanogpt exec`
+deepseek/deepseek-v4.1-flash-1214-abliterated --append-system-prompt ~/.config/agent-config/pi/kimi/AGENTS.md`; `nanogpt exec`
 sets `NANOGPT_API_KEY` from the Keychain, and a wiped key prints a `run: nanogpt
 login` message instead of a raw 401. The overlay tells the agent to ask before
 sensitive actions. Use the provider's own spending limits. The ordinary `pi`

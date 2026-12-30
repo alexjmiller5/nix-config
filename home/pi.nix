@@ -41,7 +41,7 @@ in
         #!/bin/sh
         set -eu
         prompt=$(cat "$HOME/.config/axon/continuation-prompt.md")
-        exec rex --autostart=false run -s Default -c "$HOME" --label Continue --focus=false --keep-open --shell=none --json -- nanogpt exec pi --provider nano --model yetalabs/kimi-k3.1-pro-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md" "$prompt $1"
+        exec rex --autostart=false run -s Default -c "$HOME" --label Continue --focus=false --keep-open --shell=none --json -- nanogpt exec pi --provider nano --model deepseek/deepseek-v4.1-flash-1214-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md" "$prompt $1"
         EOF
         mv "$receiver" "$HOME/.config/axon/pi-continuation-receiver"
       '';
@@ -58,6 +58,7 @@ in
               source = config.xdg.configFile."mcp/mcp.json".source;
             };
         "${cfg.configDir}/extensions/agent-config.ts".source = link "${agentConfig}/pi/agent-config.ts";
+        "${cfg.configDir}/extensions/compaction.ts".source = link "${agentConfig}/pi/compaction.ts";
         "${cfg.configDir}/extensions/agent-wake.ts".source =
           "${config.services.agent-wake.package}/share/agent-wake/pi/agent-wake.ts";
         "${cfg.configDir}/extensions/calm".source = "${pi-calm}/home/.pi/agent/extensions/calm";
@@ -77,20 +78,23 @@ in
             apiKey = "$NANOGPT_API_KEY";
             models = [
               {
-                id = "yetalabs/kimi-k3.1-pro-abliterated";
-                # shortcut: half the advertised 1M window (a 499k prompt is verified), raise if compaction is still frequent.
-                contextWindow = 524288;
+                id = "deepseek/deepseek-v4.1-flash-1214-abliterated";
+                # Far below the real 1M: every call resends the context against the weekly
+                # allowance. With the 40960 reserve in pi/settings.json, compaction starts at 120k.
+                contextWindow = 160960;
                 # Also caps compaction summaries, reasoning included: too low and they fail as incomplete.
                 maxTokens = 32768;
-                input = [ "text" ];
-                # Kimi always reasons, at low, high or max only. Undeclared, it runs at
-                # the slow provider default; the starting level is in pi/settings.json.
+                input = [
+                  "text"
+                  "image"
+                ];
+                # NanoGPT offers reasoning on or off for this model, no effort levels.
                 reasoning = true;
                 thinkingLevelMap = {
                   off = null;
                   minimal = null;
+                  low = null;
                   medium = null;
-                  max = "max";
                 };
                 compat.supportsDeveloperRole = false;
               }
