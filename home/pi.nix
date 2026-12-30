@@ -35,11 +35,14 @@ in
         '')
       ];
       home.activation.piContinuationReceiver = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        install -m 700 /dev/stdin "$HOME/.config/axon/pi-continuation-receiver" <<'EOF'
+        receiver=$(mktemp "$HOME/.config/axon/.pi-continuation-receiver.XXXXXX")
+        chmod 700 "$receiver"
+        cat > "$receiver" <<'EOF'
         #!/bin/sh
         set -eu
         exec nanogpt exec pi --provider nano --model yetalabs/kimi-k3.1-pro-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md"
         EOF
+        mv "$receiver" "$HOME/.config/axon/pi-continuation-receiver"
       '';
       home.file = {
         "${cfg.configDir}/AGENTS.md".source = link "${agentConfig}/AGENTS.md";
