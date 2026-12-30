@@ -178,7 +178,7 @@ in
         hooks = [
           {
             type = "command";
-            command = "agent-wake rex-hook codex stop";
+            command = "axon rex-hook codex stop";
             timeout = 15;
           }
         ];
@@ -199,7 +199,7 @@ in
         hooks = [
           {
             type = "command";
-            command = "agent-wake rex-hook codex start";
+            command = "axon rex-hook codex start";
             timeout = 15;
           }
         ];

@@ -139,6 +139,8 @@
       "run"
       "claude"
     ];
+    # A finished Cortex page goes to the conversation that published it.
+    hooks.cortex = "Cortex page {key} is done. Read it with `cortex show {key}`, apply the answers, then `cortex close {key}`.";
     # Soma trigger rows name a source; this Mac has the command for each.
     watch = {
       enable = true;

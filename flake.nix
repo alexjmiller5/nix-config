@@ -298,6 +298,7 @@
                 inputs.places-sync.homeManagerModules.default
                 inputs.session-recovery.homeModules.default
                 inputs.axon.homeModules.agent-accounts
+                inputs.axon.homeModules.tabs
               ];
               # Explicit per-input args (not `inherit inputs`) on purpose: each
               # exported homeModule documents exactly what a consumer must pass.

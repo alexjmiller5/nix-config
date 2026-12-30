@@ -169,6 +169,18 @@ in
     subscriptionId = "32f827d5-59d0-47c5-a613-e7df09daba01";
     credentialCommand = keychain "axon" "soma-hub";
     runtime = "rex";
+    # A task that requires a Pi agent continues its Pi session through NanoGPT.
+    piCommand = [
+      "nanogpt"
+      "exec"
+      "pi"
+      "--provider"
+      "nano"
+      "--tui-mode"
+      "regular"
+      "--append-system-prompt"
+      "/Users/${username}/.config/agent-config/pi/kimi/AGENTS.md"
+    ];
     rex = {
       session = "Captures";
       createSession = true;

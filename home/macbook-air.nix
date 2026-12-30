@@ -23,6 +23,9 @@ let
   rexMiniEndpoint = "ssh://mac-mini-tailscale";
 in
 {
+  # No Axon daemon here: install the command and close waiting tabs.
+  programs.axon-tabs.standalone = true;
+
   # This Mac's wakes are kept by the Agent Wake service; the worker here
   # checks and delivers the ones whose conversations it hosts.
   services.agent-wake.environment = {
