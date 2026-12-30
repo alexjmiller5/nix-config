@@ -17,6 +17,11 @@
 # nix-vscode-extensions input bump.
 let
   mkt = nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.vscode-marketplace;
+  # debugpy only needs lldb to attach to a running process. macOS's own is signed
+  # for that, and nixpkgs' lldb has to compile here and fails without codesign.
+  pythonWithAppleLldb = pkgs.python3.override {
+    packageOverrides = _: prev: { debugpy = prev.debugpy.override { lldb = "/usr"; }; };
+  };
 in
 {
   # Home Manager skips registry invalidation when the app is Cask-owned.
@@ -61,11 +66,10 @@ in
         ms-vscode.remote-server
         tailscale.vscode-tailscale
 
-        # --- Python (uv/ruff stack; pylance comes from nixpkgs below) ---
+        # --- Python (uv/ruff stack; python and pylance come from nixpkgs below) ---
         charliermarsh.ruff
         kevinrose.vsc-python-indent
         ms-python.debugpy
-        ms-python.python
         ms-python.vscode-python-envs
         ms-toolsai.jupyter
         ms-toolsai.jupyter-keymap
@@ -116,7 +120,9 @@ in
         idleberg.jxa
         virgilsisoe.hammerspoon
         virgilsisoe.hammerspoon-snippets
-        sumneko.lua # hammerspoon configs
+        # hammerspoon configs. 4.x skips chmod when the mode is already right, as it
+        # is in the nix store, so the packaged no-chmod patch no longer applies.
+        (sumneko.lua.overrideAttrs { patches = [ ]; })
         dnicolson.binary-plist
         electrikmilk.cherri-vscode-extension
 
@@ -156,6 +162,7 @@ in
         # serve on aarch64-darwin — nixpkgs packages these properly (all unfree;
         # covered by the vscode-extension- prefix in the host's unfree predicate).
         anthropic.claude-code
+        (ms-python.python.override { python3 = pythonWithAppleLldb; }) # the mirror's build cannot take it
         ms-python.vscode-pylance
         ms-vscode-remote.remote-containers
         ms-vscode-remote.remote-ssh
