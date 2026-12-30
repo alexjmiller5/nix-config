@@ -28,6 +28,19 @@ in
       };
     }
     (lib.mkIf cfg.enable {
+      home.packages = [
+        (pkgs.writeShellScriptBin "task-continue" ''
+          test "$#" -eq 1
+        exec "$HOME/.config/axon/pi-continuation-receiver" "$1"
+        '')
+      ];
+      home.activation.piContinuationReceiver = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        install -m 700 /dev/stdin "$HOME/.config/axon/pi-continuation-receiver" <<'EOF'
+        #!/bin/sh
+        set -eu
+        exec nanogpt exec pi --provider nano --model yetalabs/kimi-k3.1-pro-abliterated --tui-mode regular --append-system-prompt "$HOME/.config/agent-config/pi/kimi/AGENTS.md"
+        EOF
+      '';
       home.file = {
         "${cfg.configDir}/AGENTS.md".source = link "${agentConfig}/AGENTS.md";
         # Pi discovers the shared ~/.agents/skills natively. Its own skills
