@@ -34,7 +34,7 @@ The mini uses the system daemon. See README for enrollment and Rex.
   agent and ssh modules both hosts share and the common halves of `opConnect` and
   `machineVaultGit`; hosts add only their own ids), `agent-config.nix` (`agentConfig.path`,
   the one place the agent-config checkout path is set),
-  `rex-server.nix` (exported owner-only launchd service on the mini, using the signed upstream server helper from a pinned download; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, file transfer is disabled, and activation roots the running server's store path at `~/.local/state/rex/running-server` because it starts every terminal through that path),
+  `rex-server.nix` (exported owner-only launchd service on the mini, running its own copy of the signed upstream server helper under `~/Applications/Rex Server/`, which keeps its privacy grants; SSH clients wait for launchd with `REX_AUTOSTART=0`, exact Codex resumes are enabled on the mini, file transfer is disabled, and activation roots the running server's store path at `~/.local/state/rex/running-server` because it starts every terminal through that path),
   `zsh.nix` (full shell + starship), `aliases/{dev,ai,infra}`,
   1Password agent auth (the `op` router, `op-personal`, `op-auth`, the agent
   shell initializer, op-broker, op-unlock, local Connect, op-ssh-sign) comes

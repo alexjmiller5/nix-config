@@ -13,12 +13,19 @@ let
       rex.set("resume.defaults", false)
     ''
   );
+  # The server runs from its own copy of the signed app: a store file is hard-linked
+  # into /nix/store/.links, and once macOS sees the running server under that name
+  # its privacy grants stop matching. One folder per version, because a running
+  # server starts every terminal through its own path.
+  appsDir = "${config.home.homeDirectory}/Applications/Rex Server";
+  appDir = "${appsDir}/${builtins.baseNameOf (builtins.unsafeDiscardStringContext (toString cfg.package))}";
+  server = "${appDir}/Rex Server.rex/Contents/MacOS/rex";
   # Launch the signed Rex binary directly (no Nix shell in between): macOS
   # credits TCC grants to the first non-Apple program launchd starts, so a
   # store-path bash here made every rebuild need fresh Screen Recording,
   # Accessibility and Automation approvals.
   serverArgs = [
-    (lib.getExe cfg.package)
+    server
     "server"
     "run"
     "--state-dir"
@@ -66,17 +73,28 @@ in
         rexDest="$HOME/Library/LaunchAgents/$rexPlist"
         rexJob=$(/bin/launchctl print "gui/$(id -u)/org.nix-community.rex-server" 2>/dev/null || true)
         if [ -f "$rexDest" ] && echo "$rexJob" | grep 'state = running' >/dev/null; then
-          # The running server starts every terminal through its own store
-          # path; root it so a later garbage collection cannot remove it.
-          rexRunning=$(echo "$rexJob" | grep -o '/nix/store/[^/ ]*-rex-server-[^/ ]*' | head -1 || true)
-          if [ -n "$rexRunning" ] && [ -e "$rexRunning" ]; then
-            run nix-store --realise "$rexRunning" --add-root "$HOME/.local/state/rex/running-server" >/dev/null
-          fi
           if ! cmp -s "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"; then
             run install -Dm444 -T "$newGenPath/LaunchAgents/$rexPlist" "$rexDest"
           fi
         fi
       '';
+
+    home.activation.rexServerApp = lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ] ''
+      if [ ! -x ${lib.escapeShellArg server} ]; then
+        run rm -rf ${lib.escapeShellArg "${appDir}.new"}
+        run mkdir -p ${lib.escapeShellArg "${appDir}.new"}
+        run /bin/cp -R ${lib.escapeShellArg "${cfg.package}/libexec/Rex Server.rex"} ${lib.escapeShellArg "${appDir}.new/"}
+        run chmod -R u+w ${lib.escapeShellArg "${appDir}.new"}
+        run /usr/bin/codesign --verify --strict ${lib.escapeShellArg "${appDir}.new/Rex Server.rex"}
+        run mv ${lib.escapeShellArg "${appDir}.new"} ${lib.escapeShellArg appDir}
+      fi
+      # Older versions go once no server runs from them.
+      for old in ${lib.escapeShellArg appsDir}/*; do
+        if [ "$old" != ${lib.escapeShellArg appDir} ] && ! /usr/bin/pgrep -f "$old/" >/dev/null; then
+          run rm -rf "$old"
+        fi
+      done
+    '';
 
     home.activation.rexServerStateDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run install -d -m 700 ${lib.escapeShellArg dataDir}
