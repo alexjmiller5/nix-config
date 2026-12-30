@@ -124,12 +124,12 @@
   # conversations and Axon run here.
   services.dendrite = {
     enable = true;
-    url = "https://agent-email.nqipomyrjb.workers.dev";
+    url = "https://dendrite.nqipomyrjb.workers.dev";
     tokenCommand = [
       "/usr/bin/security"
       "find-generic-password"
       "-s"
-      "agent-email"
+      "dendrite"
       "-a"
       "mac-mini"
       "-w"

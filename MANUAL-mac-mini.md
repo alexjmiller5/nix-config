@@ -248,10 +248,10 @@ Verify: `codex login status`
 ### Dendrite client token (dendrite · desktop)
 
 In the dendrite repo run `scripts/client-token.py mac-mini`, then
-`security add-generic-password -s agent-email -a mac-mini -T /usr/bin/security -w`
+`security add-generic-password -s dendrite -a mac-mini -T /usr/bin/security -w`
 and paste the token at its prompt. `dendrite status` then answers.
 
-Verify: `/usr/bin/security find-generic-password -s agent-email -a mac-mini -w >/dev/null`
+Verify: `/usr/bin/security find-generic-password -s dendrite -a mac-mini -w >/dev/null`
 
 Redo: On a replacement Mac.
 
