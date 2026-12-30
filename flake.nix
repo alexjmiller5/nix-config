@@ -68,10 +68,10 @@
       url = "github:alexjmiller5/agent-wake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Agent Email (home module, mini only): sends expected email to the agent
+    # Dendrite (home module, mini only): sends expected email to the agent
     # conversation whose Soma task registered for it.
-    agent-email = {
-      url = "github:alexjmiller5/agent-email";
+    dendrite = {
+      url = "github:alexjmiller5/dendrite";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agent-1password-auth = {
@@ -290,7 +290,7 @@
                 inputs.ota-install.homeModules.default
                 inputs.verdict.homeModules.default
                 inputs.agent-wake.homeManagerModules.default
-                inputs.agent-email.homeManagerModules.default
+                inputs.dendrite.homeManagerModules.default
                 inputs.agent-1password-auth.homeManagerModules.default
                 inputs.hogs.homeManagerModules.default
                 inputs.finance-scrape.homeManagerModules.default

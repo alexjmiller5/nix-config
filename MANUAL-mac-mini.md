@@ -139,16 +139,6 @@ its local Chrome and the phone (IDs from a first `compliance scan browser`):
 `compliance connections set browser phone-session <foreign_session.id>` and
 `compliance connections set browser group-script <chrome-control>/scripts/cdp-group.mjs`.
 
-### Agent Email client token (agent-email · desktop)
-
-In the agent-email repo run `scripts/client-token.py mac-mini`, then
-`security add-generic-password -s agent-email -a mac-mini -T /usr/bin/security -w`
-and paste the token at its prompt. `agent-email status` then answers.
-
-Verify: `/usr/bin/security find-generic-password -s agent-email -a mac-mini -w >/dev/null`
-
-Redo: On a replacement Mac.
-
 ### Agent Wake client token (agent-wake · desktop)
 
 In the agent-wake repo run `cd cloud && ../scripts/client-token.py mac-mini`, then
@@ -254,6 +244,16 @@ Neither the operator token nor a Nix rebuild recreates it, and it is never
 copied into 1Password (the 1password skill says why).
 
 Verify: `codex login status`
+
+### Dendrite client token (dendrite · desktop)
+
+In the dendrite repo run `scripts/client-token.py mac-mini`, then
+`security add-generic-password -s agent-email -a mac-mini -T /usr/bin/security -w`
+and paste the token at its prompt. `dendrite status` then answers.
+
+Verify: `/usr/bin/security find-generic-password -s agent-email -a mac-mini -w >/dev/null`
+
+Redo: On a replacement Mac.
 
 ### Open Flighty and finish iCloud sync (flighty-sync · desktop)
 

@@ -122,7 +122,7 @@
 
   # Expected email goes to the agent working on its task. Mini only: agent
   # conversations and Axon run here.
-  services.agent-email = {
+  services.dendrite = {
     enable = true;
     url = "https://agent-email.nqipomyrjb.workers.dev";
     tokenCommand = [
@@ -143,14 +143,14 @@
     watch = {
       enable = true;
       interval = 600;
-      launchdLabel = "com.${config.home.username}.agent-email.watch";
+      launchdLabel = "com.${config.home.username}.dendrite.watch";
       sources.messenger = [
         "${config.home.homeDirectory}/.claude/skills/marketplace-listing/scripts/marketplace-inbox"
       ];
     };
     worker = {
       enable = true;
-      launchdLabel = "com.${config.home.username}.agent-email";
+      launchdLabel = "com.${config.home.username}.dendrite";
       path = "/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     };
   };

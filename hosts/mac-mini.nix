@@ -290,14 +290,14 @@ in
       verify = "/usr/bin/security find-generic-password -s agent-wake -a mac-mini -w >/dev/null";
       redo = "On a replacement Mac.";
     };
-    agent-email-token = {
-      title = "Agent Email client token";
-      owner = "agent-email";
+    dendrite-token = {
+      title = "Dendrite client token";
+      owner = "dendrite";
       desktop = true;
       body = ''
-        In the agent-email repo run `scripts/client-token.py mac-mini`, then
+        In the dendrite repo run `scripts/client-token.py mac-mini`, then
         `security add-generic-password -s agent-email -a mac-mini -T /usr/bin/security -w`
-        and paste the token at its prompt. `agent-email status` then answers.
+        and paste the token at its prompt. `dendrite status` then answers.
       '';
       verify = "/usr/bin/security find-generic-password -s agent-email -a mac-mini -w >/dev/null";
       redo = "On a replacement Mac.";

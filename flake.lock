@@ -40,26 +40,6 @@
         "type": "github"
       }
     },
-    "agent-email": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798658940,
-        "narHash": "sha256-VHNHZ/rokPW85we7o+n1dQymZGehNWo5TPx4CEoWAgc=",
-        "owner": "alexjmiller5",
-        "repo": "agent-email",
-        "rev": "6d31ade2dfb99c4ca1c30f49486c428bcb2ca3ae",
-        "type": "github"
-      },
-      "original": {
-        "owner": "alexjmiller5",
-        "repo": "agent-email",
-        "type": "github"
-      }
-    },
     "agent-wake": {
       "inputs": {
         "nixpkgs": [
@@ -251,6 +231,26 @@
       "original": {
         "owner": "alexjmiller5",
         "repo": "compliance",
+        "type": "github"
+      }
+    },
+    "dendrite": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798668039,
+        "narHash": "sha256-mEoyJWRcI1mpAU3MyGM6gXiYViJoQIO5FwEmATZnIl8=",
+        "owner": "alexjmiller5",
+        "repo": "dendrite",
+        "rev": "a6c089e5cf496942bf9e3216f7a146be0dfa1143",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "dendrite",
         "type": "github"
       }
     },
@@ -791,7 +791,6 @@
       "inputs": {
         "agenix": "agenix",
         "agent-1password-auth": "agent-1password-auth",
-        "agent-email": "agent-email",
         "agent-wake": "agent-wake",
         "axon": "axon",
         "bookmark-mirror": "bookmark-mirror",
@@ -801,6 +800,7 @@
         "claude-plugins-official": "claude-plugins-official",
         "cochlea": "cochlea",
         "compliance": "compliance",
+        "dendrite": "dendrite",
         "finance-scrape": "finance-scrape",
         "findmy-cli": "findmy-cli",
         "flighty-sync": "flighty-sync",
