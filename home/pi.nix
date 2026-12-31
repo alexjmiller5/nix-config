@@ -35,6 +35,7 @@ in
         '')
       ];
       home.activation.piContinuationReceiver = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        mkdir -p "$HOME/.config/axon"
         receiver=$(mktemp "$HOME/.config/axon/.pi-continuation-receiver.XXXXXX")
         chmod 700 "$receiver"
         cat > "$receiver" <<'EOF'
