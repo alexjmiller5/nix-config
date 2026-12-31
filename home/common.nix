@@ -177,6 +177,13 @@
       VAGUS_UNLOCK_CHECK = ''
         case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
       '';
+      # A conversation has no open work when no open Soma task lists it.
+      VAGUS_DONE_CHECK = ''
+        case "$2" in "" | *[!A-Za-z0-9/._-]*) exit 1 ;; esac
+        ${lib.getExe' config.services.soma.package "soma"} sql "SELECT count(*) AS n FROM tasks
+          WHERE deleted_at IS NULL AND ifnull(status, ''') NOT IN ('Completed', 'Canceled')
+          AND instr(agent_sessions, '$2')" | /usr/bin/grep -q '"n": 0$'
+      '';
     };
   };
 

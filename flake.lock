@@ -56,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798741113,
-        "narHash": "sha256-cOPBsn79WfGydGq9ypEvdW2wq67H08dcGxWTIOBERD0=",
+        "lastModified": 1798745396,
+        "narHash": "sha256-V7v6geEs2pIBdHDlJPWq0ptViXbYfbbcEOSX1AyBRUY=",
         "owner": "alexjmiller5",
         "repo": "axon",
-        "rev": "ca360c4bc9648e9a311d751d6e4de7debe5bb063",
+        "rev": "48f6023f2afafa94b7e12d9fdc8bd05c923be616",
         "type": "github"
       },
       "original": {
@@ -250,11 +250,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798672401,
-        "narHash": "sha256-eWwRjqpOr+akWmcHy03SCzoCy9IE0T8SXwGci9zhofU=",
+        "lastModified": 1798745401,
+        "narHash": "sha256-lC9cAwM+3zalxHef/XtCAj+7ENxWtfB3hneUXJiaZ+A=",
         "owner": "alexjmiller5",
         "repo": "dendrite",
-        "rev": "96b02d58d5900a1cdc8995fbc21e4aeb23d18b6c",
+        "rev": "b2aa26f1f2cae141508984cadb3c89752b51b0e7",
         "type": "github"
       },
       "original": {
@@ -1040,11 +1040,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798678095,
-        "narHash": "sha256-02mChpAoCvva6/T1nAaxZP2pBkmOEsy0o0wT7XWEV04=",
+        "lastModified": 1798745399,
+        "narHash": "sha256-WGfJE3B951NHs7GWf24JLDAGLZGby6kKGxaZiGk1W68=",
         "owner": "alexjmiller5",
         "repo": "vagus",
-        "rev": "26124119dd836fdcc3122a983afcefce150ef0a1",
+        "rev": "436397e137e7f3b01707cf8cd13281208f575f34",
         "type": "github"
       },
       "original": {
