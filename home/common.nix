@@ -165,7 +165,7 @@
         "run"
         "claude"
       ];
-      rex_reopen_session = "Captures";
+      rex_reopen_session = "Default";
     };
   };
 

@@ -182,7 +182,7 @@ in
       "/Users/${username}/.config/agent-config/pi/kimi/AGENTS.md"
     ];
     rex = {
-      session = "Captures";
+      session = "Default";
       createSession = true;
     };
     path = "/etc/profiles/per-user/${username}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
