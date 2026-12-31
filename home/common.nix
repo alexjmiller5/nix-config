@@ -182,20 +182,33 @@
 
   # Both Macs use their own login Keychain with the hosted HTTPS origin.
   # Keep the origin and the command paired when changing the route.
-  programs.cortex = {
-    enable = true;
-    url = "https://cortex.nqipomyrjb.workers.dev";
-    proxyHeadersCommand = [
-      (lib.getExe' config.programs.cortex.package "cortex")
-      "macos-credentials"
-      "read"
-    ];
-    # A finished page reaches its publisher through Dendrite and Axon; the
-    # hooks only tell Axon the conversation is waiting on that page.
-    replyToCommand = [ "axon" "whoami" ];
-    publishHook = ''axon waiting $(axon whoami | cut -d" " -f1,2) --source "hook-cortex-$CORTEX_REVIEW_ID" --kind review'';
-    closeHook = ''axon waiting $(axon whoami | cut -d" " -f1,2) --source "hook-cortex-$CORTEX_REVIEW_ID" --clear'';
-  };
+  programs.cortex =
+    let
+      cortexWaiting = pkgs.writeShellScript "cortex-waiting" ''
+        who=$(axon whoami 2>/dev/null) || exit 0
+        agent=''${who%% *} rest=''${who#* }
+        session=''${rest%% *}
+        exec axon waiting "$agent" "$session" --source "hook-cortex-$CORTEX_REVIEW_ID" "$@"
+      '';
+    in
+    {
+      enable = true;
+      url = "https://cortex.nqipomyrjb.workers.dev";
+      proxyHeadersCommand = [
+        (lib.getExe' config.programs.cortex.package "cortex")
+        "macos-credentials"
+        "read"
+      ];
+      # A finished page reaches its publisher through Dendrite and Axon; the
+      # hooks only tell Axon the conversation is waiting on that page.
+      replyToCommand = [
+        "axon"
+        "whoami"
+      ];
+      # Store paths, not shell text: session variables are expanded when a shell starts.
+      publishHook = "${cortexWaiting} --kind review";
+      closeHook = "${cortexWaiting} --clear";
+    };
 
   # The generated configuration manual serializes option defaults after dropping
   # their store context. Use online option lookup; package man pages stay enabled.
