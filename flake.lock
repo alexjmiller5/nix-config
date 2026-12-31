@@ -1040,11 +1040,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798745399,
-        "narHash": "sha256-WGfJE3B951NHs7GWf24JLDAGLZGby6kKGxaZiGk1W68=",
+        "lastModified": 1798755144,
+        "narHash": "sha256-xSweVBprykqJShG25LDc9dikh7+TpGZH60RESp2QlY8=",
         "owner": "alexjmiller5",
         "repo": "vagus",
-        "rev": "436397e137e7f3b01707cf8cd13281208f575f34",
+        "rev": "9f6178b9f26096c86957c4a4497777abcb567868",
         "type": "github"
       },
       "original": {

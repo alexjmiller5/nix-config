@@ -104,21 +104,8 @@
     };
   };
 
-  # This Mac's wakes are kept by the Vagus service; the worker here
-  # checks and delivers the ones whose conversations it hosts.
-  services.vagus.environment = {
-    VAGUS_URL = "https://vagus.nqipomyrjb.workers.dev";
-    VAGUS_HOST = "mac-mini";
-    VAGUS_TOKEN_COMMAND = builtins.toJSON [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "vagus"
-      "-a"
-      "mac-mini"
-      "-w"
-    ];
-  };
+  # The name this Mac's wakes carry in the shared list.
+  services.vagus.environment.VAGUS_HOST = "mac-mini";
 
   # Expected email goes to the agent working on its task. Mini only: agent
   # conversations and Axon run here.

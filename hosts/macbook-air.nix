@@ -314,18 +314,6 @@ in
       '';
       verify = "test -x /opt/homebrew/bin/hs";
     };
-    vagus-token = {
-      title = "Vagus client token";
-      owner = "vagus";
-      desktop = true;
-      body = ''
-        In the vagus repo run `cd cloud && ../scripts/client-token.py macbook-air`, then
-        `security add-generic-password -s vagus -a macbook-air -T /usr/bin/security -w`
-        and paste the token at its prompt. `vagus doctor` then lists this Mac.
-      '';
-      verify = "/usr/bin/security find-generic-password -s vagus -a macbook-air -w >/dev/null";
-      redo = "On a replacement Mac.";
-    };
     chrome-load-unpacked = {
       title = "Chrome load-unpacked extensions and PWAs";
       owner = "chrome-policy";

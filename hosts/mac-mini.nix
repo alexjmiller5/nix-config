@@ -291,18 +291,6 @@ in
         existing passkey saved in an enrolled vault.
       '';
     };
-    vagus-token = {
-      title = "Vagus client token";
-      owner = "vagus";
-      desktop = true;
-      body = ''
-        In the vagus repo run `cd cloud && ../scripts/client-token.py mac-mini`, then
-        `security add-generic-password -s vagus -a mac-mini -T /usr/bin/security -w`
-        and paste the token at its prompt. `vagus doctor` then lists this Mac.
-      '';
-      verify = "/usr/bin/security find-generic-password -s vagus -a mac-mini -w >/dev/null";
-      redo = "On a replacement Mac.";
-    };
     dendrite-token = {
       title = "Dendrite client token";
       owner = "dendrite";

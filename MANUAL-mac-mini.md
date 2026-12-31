@@ -624,16 +624,6 @@ Verify: `[ "$(/usr/bin/plutil -extract automaticallyDeleteVideoAssetsAfterWatchi
 
 Redo: After replacing this Mac or resetting TV settings.
 
-### Vagus client token (vagus · desktop)
-
-In the vagus repo run `cd cloud && ../scripts/client-token.py mac-mini`, then
-`security add-generic-password -s vagus -a mac-mini -T /usr/bin/security -w`
-and paste the token at its prompt. `vagus doctor` then lists this Mac.
-
-Verify: `/usr/bin/security find-generic-password -s vagus -a mac-mini -w >/dev/null`
-
-Redo: On a replacement Mac.
-
 ### wacli WhatsApp linked-device pairing (wacli · shell)
 
 One pairing shared by both Macs via 1Password: `wacli auth` in a terminal, scan the QR from

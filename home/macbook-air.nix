@@ -26,21 +26,8 @@ in
   # No Axon daemon here: install the command and close waiting tabs.
   programs.axon-tabs.standalone = true;
 
-  # This Mac's wakes are kept by the Vagus service; the worker here
-  # checks and delivers the ones whose conversations it hosts.
-  services.vagus.environment = {
-    VAGUS_URL = "https://vagus.nqipomyrjb.workers.dev";
-    VAGUS_HOST = "macbook-air";
-    VAGUS_TOKEN_COMMAND = builtins.toJSON [
-      "/usr/bin/security"
-      "find-generic-password"
-      "-s"
-      "vagus"
-      "-a"
-      "macbook-air"
-      "-w"
-    ];
-  };
+  # The name this Mac's wakes carry in the shared list.
+  services.vagus.environment.VAGUS_HOST = "macbook-air";
 
   peopleSyncOperator.commTokenReference =
     "op://ug25zl4cfxnyk7rnwkyhea752i/5xs6y3x5sxkhmvbjlredlpk7oi/SOMA_COMM_HUB_TOKEN_MACBOOK_AIR";

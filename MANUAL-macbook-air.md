@@ -371,16 +371,6 @@ The app is re-signed with the same stable cert every rebuild, so the grant persi
 
 Verify: `grep -q 'sticker sync done' "$HOME/Library/Application Support/sticker-sync/launchd.log"`
 
-### Vagus client token (vagus · desktop)
-
-In the vagus repo run `cd cloud && ../scripts/client-token.py macbook-air`, then
-`security add-generic-password -s vagus -a macbook-air -T /usr/bin/security -w`
-and paste the token at its prompt. `vagus doctor` then lists this Mac.
-
-Verify: `/usr/bin/security find-generic-password -s vagus -a macbook-air -w >/dev/null`
-
-Redo: On a replacement Mac.
-
 ### Sign into VS Code (visual-studio-code · desktop)
 
 Sign into GitHub in-app (Copilot etc.). No Settings Sync -

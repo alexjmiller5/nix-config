@@ -172,6 +172,8 @@
   services.vagus = {
     enable = true;
     environment = {
+      # Every Mac's wakes are rows of the Soma `wakes` table.
+      VAGUS_SOMA_COMMAND = builtins.toJSON [ (lib.getExe' config.services.soma.package "soma") ];
       VAGUS_LAPTOP_HOST = "macbook-air-tailscale";
       VAGUS_TRIGGER_ALIASES = builtins.toJSON { op-unlock = "unlock"; };
       VAGUS_UNLOCK_CHECK = ''
