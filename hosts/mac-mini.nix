@@ -197,6 +197,7 @@ in
     triggers.disk-cleanup = {
       enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";
+      closeAfterSeconds = 120;
       source = {
         type = "disk";
         path = "/System/Volumes/Data";
