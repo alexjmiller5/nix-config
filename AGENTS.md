@@ -309,12 +309,12 @@ not enable it.
 
 ## Conventions
 
-Both Macs run the managed Verdict CLI against hosted HTTPS. In
-`home/common.nix`, keep `programs.verdict.url` and the installed
+Both Macs run the managed Cortex CLI against hosted HTTPS. In
+`home/common.nix`, keep `programs.cortex.url` and the installed
 `macos-credentials read` argv together. Each Mac enrolls its own login
-Keychain credential through Verdict. The mini has no managed Verdict
+Keychain credential through Cortex. The mini has no managed Cortex
 listener in this configuration. Test both profiles with
-`python3 tests/verdict-routing.py`.
+`python3 tests/cortex-routing.py`.
 
 * **Two-machine parity rule**: every change to a host file or per-host home
   profile must explicitly consider the OTHER machine — does this belong on

@@ -40,9 +40,9 @@
       inputs.pyproject-build-systems.follows = "pyproject-build-systems";
     };
     callhistory-backup.url = "github:alexjmiller5/callhistory-backup";
-    # Verdict CLI and native credential helper on both Macs.
-    verdict = {
-      url = "github:alexjmiller5/verdict/0ee262c5a656d3d15163e19fc998d8e1c3231b0b";
+    # Cortex CLI and native credential helper on both Macs.
+    cortex = {
+      url = "github:alexjmiller5/cortex";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pyproject-nix.follows = "pyproject-nix";
       inputs.uv2nix.follows = "uv2nix";
@@ -264,7 +264,7 @@
             inputs.axon.darwinModules.default
             inputs.flighty-sync.darwinModules.default
             inputs.callhistory-backup.darwinModules.default
-            inputs.verdict.darwinModules.default
+            inputs.cortex.darwinModules.default
             inputs.sticker-sync.darwinModules.default
             inputs.receptor.darwinModules.default
             inputs.iris.darwinModules.default
@@ -288,7 +288,7 @@
                 inputs.people-sync.homeModules.default
                 inputs.page-archiver.homeModules.default
                 inputs.ota-install.homeModules.default
-                inputs.verdict.homeModules.default
+                inputs.cortex.homeModules.default
                 inputs.agent-wake.homeManagerModules.default
                 inputs.dendrite.homeManagerModules.default
                 inputs.agent-1password-auth.homeManagerModules.default

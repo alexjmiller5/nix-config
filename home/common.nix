@@ -177,22 +177,24 @@
       AGENT_WAKE_UNLOCK_CHECK = ''
         case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
       '';
-      VERDICT_URL = config.programs.verdict.url;
-      VERDICT_PROXY_HEADERS_COMMAND = builtins.toJSON config.programs.verdict.proxyHeadersCommand;
     };
   };
 
   # Both Macs use their own login Keychain with the hosted HTTPS origin.
   # Keep the origin and the command paired when changing the route.
-  programs.verdict = {
+  programs.cortex = {
     enable = true;
-    url = "https://verdict.nqipomyrjb.workers.dev";
+    url = "https://cortex.nqipomyrjb.workers.dev";
     proxyHeadersCommand = [
-      (lib.getExe' config.programs.verdict.package "verdict")
+      (lib.getExe' config.programs.cortex.package "cortex")
       "macos-credentials"
       "read"
     ];
-    publishHook = "agent-wake publish-hook";
+    # A finished page reaches its publisher through Dendrite and Axon; the
+    # hooks only tell Axon the conversation is waiting on that page.
+    replyToCommand = [ "axon" "whoami" ];
+    publishHook = ''axon waiting $(axon whoami | cut -d" " -f1,2) --source "hook-cortex-$CORTEX_REVIEW_ID" --kind review'';
+    closeHook = ''axon waiting $(axon whoami | cut -d" " -f1,2) --source "hook-cortex-$CORTEX_REVIEW_ID" --clear'';
   };
 
   # The generated configuration manual serializes option defaults after dropping
