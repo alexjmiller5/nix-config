@@ -17,9 +17,9 @@ The mini uses the system daemon. See README for enrollment and Rex.
 * `flake.nix` — `mkHost { host, home }`; exports `homeModules.*` and
   `darwinModules.*` for external flakes; `formatter` = nixfmt-tree
   (`just fmt`)
-* `common.nix` enables the Agent Wake flake module on both Macs and supplies
-  local integration settings. The Agent Wake repository ships the CLI, login
-  worker and Rex hooks. `codex.nix` registers the hooks for Codex.
+* `common.nix` enables the Vagus flake module on both Macs and supplies
+  local integration settings. The Vagus repository ships the CLI and login
+  worker; Axon ships the Rex hooks. `codex.nix` registers the hooks for Codex.
 * `hosts/*.nix` — system layer DIFFS from `modules/darwin-base.nix`: brew
   taps/brews/casks/masApps (zap cleanup: the lists ARE the machine), power,
   per-host defaults

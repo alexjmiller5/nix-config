@@ -82,16 +82,6 @@ sign in with the account password. Per profile, GUI-only.
 
 App settings can't be restored from backup (checksummed) - configure by hand.
 
-### Agent Wake client token (agent-wake · desktop)
-
-In the agent-wake repo run `cd cloud && ../scripts/client-token.py macbook-air`, then
-`security add-generic-password -s agent-wake -a macbook-air -T /usr/bin/security -w`
-and paste the token at its prompt. `agent-wake doctor` then lists this Mac.
-
-Verify: `/usr/bin/security find-generic-password -s agent-wake -a macbook-air -w >/dev/null`
-
-Redo: On a replacement Mac.
-
 ### Empty the System Settings login-item list (agents · desktop)
 
 Login items are declared here as RunAtLoad launchd agents, so the native
@@ -380,6 +370,16 @@ The app is re-signed with the same stable cert every rebuild, so the grant persi
 (a `cannot read` line means the grant is missing).
 
 Verify: `grep -q 'sticker sync done' "$HOME/Library/Application Support/sticker-sync/launchd.log"`
+
+### Vagus client token (vagus · desktop)
+
+In the vagus repo run `cd cloud && ../scripts/client-token.py macbook-air`, then
+`security add-generic-password -s vagus -a macbook-air -T /usr/bin/security -w`
+and paste the token at its prompt. `vagus doctor` then lists this Mac.
+
+Verify: `/usr/bin/security find-generic-password -s vagus -a macbook-air -w >/dev/null`
+
+Redo: On a replacement Mac.
 
 ### Sign into VS Code (visual-studio-code · desktop)
 

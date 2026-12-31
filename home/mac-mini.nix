@@ -104,16 +104,16 @@
     };
   };
 
-  # This Mac's wakes are kept by the Agent Wake service; the worker here
+  # This Mac's wakes are kept by the Vagus service; the worker here
   # checks and delivers the ones whose conversations it hosts.
-  services.agent-wake.environment = {
-    AGENT_WAKE_URL = "https://agent-wake.nqipomyrjb.workers.dev";
-    AGENT_WAKE_HOST = "mac-mini";
-    AGENT_WAKE_TOKEN_COMMAND = builtins.toJSON [
+  services.vagus.environment = {
+    VAGUS_URL = "https://vagus.nqipomyrjb.workers.dev";
+    VAGUS_HOST = "mac-mini";
+    VAGUS_TOKEN_COMMAND = builtins.toJSON [
       "/usr/bin/security"
       "find-generic-password"
       "-s"
-      "agent-wake"
+      "vagus"
       "-a"
       "mac-mini"
       "-w"

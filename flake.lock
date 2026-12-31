@@ -40,26 +40,6 @@
         "type": "github"
       }
     },
-    "agent-wake": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798675472,
-        "narHash": "sha256-TjR1hKMkB++Wx2yEAwE+kHWw4QHcZGabnq5hVpFB4lo=",
-        "owner": "alexjmiller5",
-        "repo": "agent-wake",
-        "rev": "ed2e438e62d64ddd24153ed0121a3430ee4b2fd8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "alexjmiller5",
-        "repo": "agent-wake",
-        "type": "github"
-      }
-    },
     "axon": {
       "inputs": {
         "nixpkgs": [
@@ -76,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798676421,
-        "narHash": "sha256-XRIESxhdXUGyYSvHgbY6a1ZdGTn0K0g7/jIfKbutvqY=",
+        "lastModified": 1798676801,
+        "narHash": "sha256-jNxlcEAfJpVVlbfRfnbcqGyz1UldnBXcTH0t+Qb0VJQ=",
         "owner": "alexjmiller5",
         "repo": "axon",
-        "rev": "6f7f0eaaf9a2ce74f87a67278f4e9ec3dd8f3807",
+        "rev": "9b34b5d41043ee7aab5ebc4d842cd4bcca38a471",
         "type": "github"
       },
       "original": {
@@ -250,11 +230,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798677119,
-        "narHash": "sha256-bT2VLmMph/CbyyUp2RKZ1+LwtltxHCpqpCec5Xx+r1o=",
+        "lastModified": 1798678228,
+        "narHash": "sha256-8CQTZ2ZWMWQbiQirkJ2FMLIa0M27Z1NDBj0dlNWOd7w=",
         "owner": "alexjmiller5",
         "repo": "cortex",
-        "rev": "af53465f5ccab133c00b6953d9e5bd27c862a88f",
+        "rev": "cfdef4f2946c477a234ab7c29e4fa24114f07533",
         "type": "github"
       },
       "original": {
@@ -820,7 +800,6 @@
       "inputs": {
         "agenix": "agenix",
         "agent-1password-auth": "agent-1password-auth",
-        "agent-wake": "agent-wake",
         "axon": "axon",
         "bookmark-mirror": "bookmark-mirror",
         "callhistory-backup": "callhistory-backup",
@@ -860,7 +839,8 @@
         "shared-album-reminders": "shared-album-reminders",
         "soma": "soma",
         "sticker-sync": "sticker-sync",
-        "uv2nix": "uv2nix"
+        "uv2nix": "uv2nix",
+        "vagus": "vagus"
       }
     },
     "screentime-backup": {
@@ -1050,6 +1030,26 @@
       "original": {
         "owner": "pyproject-nix",
         "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "vagus": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798678095,
+        "narHash": "sha256-02mChpAoCvva6/T1nAaxZP2pBkmOEsy0o0wT7XWEV04=",
+        "owner": "alexjmiller5",
+        "repo": "vagus",
+        "rev": "26124119dd836fdcc3122a983afcefce150ef0a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alexjmiller5",
+        "repo": "vagus",
         "type": "github"
       }
     }

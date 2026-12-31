@@ -139,16 +139,6 @@ its local Chrome and the phone (IDs from a first `compliance scan browser`):
 `compliance connections set browser phone-session <foreign_session.id>` and
 `compliance connections set browser group-script <chrome-control>/scripts/cdp-group.mjs`.
 
-### Agent Wake client token (agent-wake · desktop)
-
-In the agent-wake repo run `cd cloud && ../scripts/client-token.py mac-mini`, then
-`security add-generic-password -s agent-wake -a mac-mini -T /usr/bin/security -w`
-and paste the token at its prompt. `agent-wake doctor` then lists this Mac.
-
-Verify: `/usr/bin/security find-generic-password -s agent-wake -a mac-mini -w >/dev/null`
-
-Redo: On a replacement Mac.
-
 ### Enroll the AI Agent operator token (ai-agent · shell)
 
 Agent tools use the independently provisioned AI Agent credential in the
@@ -633,6 +623,16 @@ Verify: `[ "$(/usr/bin/plutil -extract automaticallyDeleteVideoAssetsAfterWatchi
 `
 
 Redo: After replacing this Mac or resetting TV settings.
+
+### Vagus client token (vagus · desktop)
+
+In the vagus repo run `cd cloud && ../scripts/client-token.py mac-mini`, then
+`security add-generic-password -s vagus -a mac-mini -T /usr/bin/security -w`
+and paste the token at its prompt. `vagus doctor` then lists this Mac.
+
+Verify: `/usr/bin/security find-generic-password -s vagus -a mac-mini -w >/dev/null`
+
+Redo: On a replacement Mac.
 
 ### wacli WhatsApp linked-device pairing (wacli · shell)
 

@@ -125,7 +125,7 @@ in
         hooks = [
           {
             type = "command";
-            command = "agent-wake-rex-session-start codex";
+            command = "axon-rex-session-start codex";
             timeout = 5;
           }
         ];

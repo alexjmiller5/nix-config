@@ -64,8 +64,8 @@
       url = "github:alexjmiller5/places-sync";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    agent-wake = {
-      url = "github:alexjmiller5/agent-wake";
+    vagus = {
+      url = "github:alexjmiller5/vagus";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Dendrite (home module, mini only): sends expected email to the agent
@@ -289,7 +289,7 @@
                 inputs.page-archiver.homeModules.default
                 inputs.ota-install.homeModules.default
                 inputs.cortex.homeModules.default
-                inputs.agent-wake.homeManagerModules.default
+                inputs.vagus.homeManagerModules.default
                 inputs.dendrite.homeManagerModules.default
                 inputs.agent-1password-auth.homeManagerModules.default
                 inputs.hogs.homeManagerModules.default
@@ -400,7 +400,7 @@
         agent-config-links = ./home/agent-config-links.nix;
         # needs axon's homeModules.agent-accounts
         agent-accounts = ./home/agent-accounts.nix;
-        agent-wake = inputs.agent-wake.homeManagerModules.default;
+        vagus = inputs.vagus.homeManagerModules.default;
         # needs pi, pi-calm, pi-web-access and pi-fast-mode inputs
         pi = ./home/pi.nix;
         nanogpt = ./home/nanogpt.nix;

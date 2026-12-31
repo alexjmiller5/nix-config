@@ -158,6 +158,7 @@
   # conversation reopens on an account with usage left.
   programs.axon-tabs = {
     enable = true;
+    helpers = true;
     settings = {
       claude_command = [
         "agent-account"
@@ -168,13 +169,12 @@
     };
   };
 
-  services.agent-wake = {
+  services.vagus = {
     enable = true;
-    launchdLabel = "org.agent-config.agent-wake";
     environment = {
-      AGENT_WAKE_LAPTOP_HOST = "macbook-air-tailscale";
-      AGENT_WAKE_TRIGGER_ALIASES = builtins.toJSON { op-unlock = "unlock"; };
-      AGENT_WAKE_UNLOCK_CHECK = ''
+      VAGUS_LAPTOP_HOST = "macbook-air-tailscale";
+      VAGUS_TRIGGER_ALIASES = builtins.toJSON { op-unlock = "unlock"; };
+      VAGUS_UNLOCK_CHECK = ''
         case "$(op-unlock status)" in unlocked*) exit 0 ;; *) exit 1 ;; esac
       '';
     };

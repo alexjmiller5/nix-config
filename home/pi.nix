@@ -59,8 +59,8 @@ in
             };
         "${cfg.configDir}/extensions/agent-config.ts".source = link "${agentConfig}/pi/agent-config.ts";
         "${cfg.configDir}/extensions/compaction.ts".source = link "${agentConfig}/pi/compaction.ts";
-        "${cfg.configDir}/extensions/agent-wake.ts".source =
-          "${config.services.agent-wake.package}/share/agent-wake/pi/agent-wake.ts";
+        "${cfg.configDir}/extensions/axon.ts".source = config.programs.axon-tabs.piExtension;
+        "${cfg.configDir}/extensions/vagus.ts".source = config.services.vagus.piExtension;
         "${cfg.configDir}/extensions/calm".source = "${pi-calm}/home/.pi/agent/extensions/calm";
         "${cfg.configDir}/extensions/web-access".source = web;
         "${cfg.configDir}/extensions/codex-fast-mode.ts".source =
