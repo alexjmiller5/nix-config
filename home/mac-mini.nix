@@ -105,7 +105,16 @@
   };
 
   # The name this Mac's wakes carry in the shared list.
-  services.vagus.environment.VAGUS_HOST = "mac-mini";
+  services.vagus.environment = {
+    VAGUS_HOST = "mac-mini";
+    # This Mac checks the schedule and due-date rows of the Soma triggers table.
+    VAGUS_RULES = "1";
+    # A due date starts at the rule's time of day where the newest location fix is.
+    VAGUS_ZONE_COMMAND = builtins.toJSON [
+      "/run/current-system/sw/bin/axon"
+      "zone"
+    ];
+  };
 
   # Expected email goes to the agent working on its task. Mini only: agent
   # conversations and Axon run here.

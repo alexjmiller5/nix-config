@@ -209,11 +209,6 @@ in
     # The explicit-request task day follows the producer calendars.
     timeZone = "America/New_York";
     dayStartMinutes = 180;
-    # Automatic due-task dispatch is separate from explicit Requested tasks.
-    dueTasks = {
-      enable = true;
-      since = "2026-12-03";
-    };
     # Claude while at least 5% of its quota is left, then Codex.
     minQuotaPercent = 5;
   };
