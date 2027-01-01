@@ -194,6 +194,8 @@ in
       "soma"
       "sync"
     ];
+    # `axon route --template` is also called by jobs whose PATH has no soma.
+    somaCommand = [ "/etc/profiles/per-user/${username}/bin/soma" ];
     triggers.disk-cleanup = {
       enable = true;
       taskTemplate = "c62adcb33f8e41f5a5405be9af077018";

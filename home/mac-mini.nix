@@ -109,6 +109,8 @@
     VAGUS_HOST = "mac-mini";
     # This Mac checks the schedule and due-date rows of the Soma triggers table.
     VAGUS_RULES = "1";
+    # The worker's own PATH has no Axon; rules carry no caller environment.
+    VAGUS_AXON_COMMAND = builtins.toJSON [ "/run/current-system/sw/bin/axon" ];
     # A due date starts at the rule's time of day where the newest location fix is.
     VAGUS_ZONE_COMMAND = builtins.toJSON [
       "/run/current-system/sw/bin/axon"
