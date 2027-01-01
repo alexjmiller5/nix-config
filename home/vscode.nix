@@ -62,7 +62,6 @@ in
         eamodio.gitlens
         github.remotehub
         github.vscode-github-actions
-        github.vscode-pull-request-github
         ms-vscode.remote-repositories
 
         # --- Remote dev (remote-ssh family comes from nixpkgs below) ---
