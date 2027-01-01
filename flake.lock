@@ -250,11 +250,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798745401,
-        "narHash": "sha256-lC9cAwM+3zalxHef/XtCAj+7ENxWtfB3hneUXJiaZ+A=",
+        "lastModified": 1798820877,
+        "narHash": "sha256-D8PDIrbKkW504S+a1ZC/NtopzvTUM8wege/iBldYSeU=",
         "owner": "alexjmiller5",
         "repo": "dendrite",
-        "rev": "b2aa26f1f2cae141508984cadb3c89752b51b0e7",
+        "rev": "a26561ca4fa6893ed9eee5bef85945ebbdbdc7ef",
         "type": "github"
       },
       "original": {
